@@ -143,13 +143,15 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 @media(orientation:landscape) and (max-height:560px){.play #side{padding:8px;gap:6px}.play #pad{grid-template-columns:repeat(8,minmax(0,1fr))}.play #pad button{min-height:44px}.play #info{min-height:0;padding:8px 12px}.play :is(#games,#msg:empty,#info:has(+#msg:not(:empty))){display:none}}
 @media(orientation:landscape) and (min-height:561px) and (max-height:800px){.play #info{min-height:84px;padding-block:8px}.play #side{gap:9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-#me{display:block;width:100%;min-height:48px;margin:14px 0 4px;background:#fff;color:var(--ink)}#me:hover{background:var(--lemon)}
+/* The account button sits left of the gear, over the empty end of the title's line, so the header stays as tall as before. */
+#corner{position:relative}#me{position:absolute;top:0;right:50px}#me.on{background:var(--lemon);color:var(--ink)}
+@media(max-height:620px){#me{position:static}.home:not(.play) h1{font-size:34px}}@media(max-height:620px) and (max-width:350px){.home:not(.play) h1{font-size:28px!important}}
 #me-d p{margin:12px 0}#me-d p:empty{display:none}#me-who{font-weight:700;overflow-wrap:anywhere}#me-out label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:700}#me-age{width:24px;height:24px;margin:0;order:-1;accent-color:var(--lemon)}#me-go,#me-d .row button{width:100%;min-height:48px}#me-go{background:#fff;color:var(--ink);margin-top:14px}#me-d .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#me-yes{background:var(--red)}#me-d .fine{font-size:14px}#me-d a{color:inherit}
 </style><script>document.documentElement.classList.add('js')</script></head><body>
 <div id="sky" class="sky"></div>
 <main>
 <header><div><h1>Dezoito</h1><p>Square numbers 1 to 8 (no repeats). Diamond numbers sum to 18.</p></div>
-<div id="corner"><button id="b-how" aria-label="How to play"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.450-1.200 1-1.200 1.900M12 16.800v.1"/></svg></button><button id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3.4l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3.4l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z" transform="translate(1.2 1.2) scale(.9)"/></svg></button></div></header>
+<div id="corner"><button id="me" aria-label="Sign in" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/></svg></button><button id="b-how" aria-label="How to play"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.450-1.200 1-1.200 1.900M12 16.800v.1"/></svg></button><button id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3.4l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3.4l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z" transform="translate(1.2 1.2) scale(.9)"/></svg></button></div></header>
 <div id="static"><p><b>This game needs JavaScript.</b> Turn it on in your browser settings, then reload the page to play.</p></div>
 <div id="mode" role="group" aria-label="Edition"><button id="b-j">Junior</button><button id="b-c">Classic</button><button id="b-x">Extreme</button></div>
 <div id="lv" role="group" aria-label="Level"><button id="l1" aria-label="Level 1, beginner">Level 1</button><button id="l2">Level 2</button><button id="l3">Level 3</button><button id="l4" aria-label="Level 4, expert">Level 4</button></div>
@@ -186,7 +188,6 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <div id="me-sure" hidden><p>This deletes your login and the progress saved in it, for good. Google will ask you to confirm it’s you.</p><div class="row"><button id="me-yes">Delete my account</button><button id="me-no">Keep it</button></div></div></div>
 <p id="me-m" role="status"></p><p class="fine"><a href="privacy.html">What we keep, and your privacy</a></p></dialog>
 <dialog id="settings" aria-labelledby="set-t"><div class="top"><h2 id="set-t">Settings</h2><button id="set-x" class="x" aria-label="Close settings">Done</button></div>
-<button id="me" aria-haspopup="dialog">Sign in to save your progress</button>
 <h3 id="bg-t">Background</h3><div id="bgs" role="radiogroup" aria-labelledby="bg-t"></div>
 <label for="set-music"><span>Music</span><input id="set-music" type="checkbox" role="switch"></label>
 <div id="styles" role="radiogroup" aria-label="Music style"></div><p id="music-note" role="status"></p>
@@ -641,7 +642,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist,O}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script><script>// Fetches account.js only when it is needed.
 {const b=document.getElementById('me'),n=document.getElementById('me-m');let got;
-const load=()=>got=got||import('./account.js').catch(()=>{got=null;n.textContent='Logins couldn’t load. Check your connection, then open this again.'});
+const load=()=>got=got||fetch('./account.js',{cache:'no-cache'}).catch(()=>{}).then(()=>import('./account.js')).catch(()=>{got=null;n.textContent='Logins couldn’t load. Check your connection, then open this again.'});
 b.onclick=()=>{n.textContent='';document.getElementById('me-d').showModal();load()};
-try{if(localStorage.getItem('dezoito-account'))load()}catch{}}
+try{if(localStorage.getItem('dezoito-account')){b.classList.add('on');load()}}catch{}}
 </script></body></html>
