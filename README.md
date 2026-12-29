@@ -9,11 +9,9 @@ There is a puzzle of the day, the same for everyone, built from the date in the 
 
 ## Run it
 
-The game is in `index.html`, with one music track in `deliberate-thought.mp3`. Player logins, friends and competitions are in `account.js`, which uses Firebase, and `privacy.html` says what they keep. Logins only work on the website's own address. There is no build step and nothing to install. Open the file in a browser, or serve the folder with GitHub Pages:
+The game is in `index.html`, with one music track in `deliberate-thought.mp3`. Player logins, friends and competitions are in `account.js`, which uses Firebase, and `privacy.html` says what they keep. Logins only work on the website's own address. There is no build step and nothing to install. Open the file in a browser to try it.
 
-1. Go to **Settings**, then **Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Choose the `main` branch and the `/ (root)` folder, then save.
+A push to `main` publishes the site to Firebase Hosting, through `.github/workflows/publish.yml`. The `docs` folder is what the old GitHub Pages address serves: a page that sends players on to the new one with their progress.
 
 ## Music credit
 
