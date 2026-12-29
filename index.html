@@ -173,7 +173,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <p><b>Traditional.</b> Each level has 25 numbered puzzles, the same for everyone. Puzzles 1 to 5 are free on every board and level, and 6 to 25 are premium. Press Start to begin, and the timer runs after a short countdown. Every puzzle has one answer that logic can reach without a guess, and opens with at least two cells you can work out straight from the clues.</p>
 <p><b>Freestyle.</b> Random puzzles, made fresh each time for any board and level. This is a premium feature.</p>
 <p><b>Three boards, same rules.</b> Junior has 9 squares, classic has 16 and extreme has 21. Each one comes in levels 1 to 4, and higher levels start with fewer numbers.</p>
-<p><b>Daily.</b> The puzzle of the day is a classic level 2 puzzle, the same for everyone, that changes at midnight. Press Start when you’re ready: you get one try, so you can undo but not restart. Solve it on days in a row to build a streak. A daily time is competitive if you don’t use Hint or Check and undo at most 3 times. The game warns you before you go past that, and your time and streak still count.</p>
+<p><b>Daily.</b> The puzzle of the day is a classic level 2 puzzle, the same for everyone, that changes at midnight. Press Start when you’re ready: you get one try, so you can undo but not restart. Solve it on days in a row to build a streak. On the daily, Hint and Check count as cheats, and so does undoing more than 3 times. If you use one, your score isn’t counted as competitive, but you keep your time and your streak. The game warns you first.</p>
 <p><b>Full screen.</b> Start opens the puzzle full screen, where the timer runs. Pause stops the timer and hides the board, and so does Exit, or switching to another app. Press Resume to carry on where you left off.</p>
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, P pauses, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Your games and solved puzzles are kept in this browser. Sign in to have them on all your devices.</p>
 </div>
@@ -413,7 +413,7 @@ const tell=what=>{if(isDaily())dispatchEvent(new CustomEvent('dezoito-daily',{de
 // undoMax: how many undos the game on screen allows before the warning. g.undos counts them, and a redo gives none back.
 function undoMax(){return isDaily()&&!G().casual?3:Infinity}
 function warn(why,label,act){const g=G();if(!isDaily()||g.casual)return act();
-  $('fair-t').textContent=label+'?';$('fair-p').textContent=why+' Your time and streak will still count, but today’s time won’t be competitive.';$('fair-go').textContent=label;
+  $('fair-t').textContent=label+'?';$('fair-p').textContent=why+' your score won’t be counted as competitive today. You’ll still keep your time and your streak.';$('fair-go').textContent=label;
   $('fair-go').onclick=()=>{$('fair').close();if(G()!=g||gated())return;casual(g);save();tell('help');act()};$('fair').showModal()}
 const casual=g=>{g.casual=true;(S.comp=S.comp||{})[g.date]=false};
 // Numbered puzzles: what is solved (S.solved, best time in seconds), and where to go next.
@@ -500,7 +500,7 @@ function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getCon
   party=requestAnimationFrame(frame)}
 function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 const took=g=>O.time?` in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}`:'';
-const NOT=' This time isn’t competitive.';
+const NOT=' Your score isn’t counted as competitive.';
 function dayDone(){const n=streak();return `You solved today’s puzzle${took(G())}.${n>1?` That’s ${n} days in a row.`:''}${G().casual?NOT:''} The next one comes at midnight.`}
 // The button after a win: the next numbered puzzle, or another random one for players who have those.
 const nextName=()=>num(S.cur)&&!todo(lkey(S.cur)).length?'All puzzles':num(S.cur)||isDaily()||!canFree()?'Next puzzle':'New puzzle';
@@ -513,7 +513,7 @@ function put(n,force){if(gated())return;const i=S.sel;if(i<0)return say('Pick a 
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!gated()&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
 function step(a,b,ok){const h=H();if(!h[a].length||gated()||isDaily()&&G().done)return;
-  if(a=='u'){if(!ok&&(G().undos||0)>=undoMax())return warn(`You’ve used your ${undoMax()} undos.`,'Undo anyway',()=>step(a,b,true));G().undos=(G().undos||0)+1}
+  if(a=='u'){if(!ok&&(G().undos||0)>=undoMax())return warn(`You’ve used your ${undoMax()} free undos. If you undo again,`,'Undo anyway',()=>step(a,b,true));G().undos=(G().undos||0)+1}
   calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
 // 3, 2, 1 before a new puzzle: numbers stay hidden and the timer waits. Any tap or key skips it.
 let counting=0;
@@ -537,7 +537,7 @@ function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&
     i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`};singles(C);i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
   i=v.map((x,i)=>x?99:bits(C[i])).reduce((b,x,i,a)=>x<a[b]?i:b,0);return{i,n:G().sol[i],why:`This one takes trial and error: anything but ${G().sol[i]} leads to a dead end.`}}
 function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
-$('hint').onclick=()=>{const g=G();if(g.done||gated()||!O.hints)return;if(g.val.every(x=>x))return;warn('Hints count as help.','Use a hint',hint)};
+$('hint').onclick=()=>{const g=G();if(g.done||gated()||!O.hints)return;if(g.val.every(x=>x))return;warn('A hint counts as a cheat. If you use it,','Use a hint',hint)};
 function hint(){const g=G();
   // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
   const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
@@ -553,7 +553,7 @@ $('start').onclick=()=>{sameTry();if(!gated())return;if(num(S.cur)&&!playable(S.
 function pause(){if(!live||G().done)return;endCount();$('fair').close();live=false;draw();save();tell('pause')}
 $('pause').onclick=pause;$('again').onclick=()=>$('restart').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('check').onclick=()=>{if(!gated()&&O.hints)warn('Checking counts as help.','Check anyway',check)};
+$('check').onclick=()=>{if(!gated()&&O.hints)warn('Check counts as a cheat. If you use it,','Check anyway',check)};
 function check(){const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')}
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
