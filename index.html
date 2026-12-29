@@ -253,6 +253,67 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <p>Puzzles 1 to 5 are free on every board and level. Puzzles 6 to 25 will be a one-time purchase, and they aren’t on sale yet.</p><p>Anything you already started or solved stays open.</p><div id="trad-buy" hidden></div>
 <form id="trad-f"><label for="trad-c">Unlock code</label><div><input id="trad-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="trad-m" role="status"></p></form></dialog>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
+<script>(()=>{// Joins this device's progress (a) with the account's (b). base: the save time of each game at the last sync,
+// so a game missing on one side can be told apart: removed there, or new here.
+const T=s=>s.t||0;
+function daily(a,b){if(a.date!=b.date)return a.date>b.date?a:b;const o=!a.done!=!b.done?a.done?a:b:b.sec>a.sec?b:a;
+  // A casual try stays casual, and undos stay used, on every device.
+  const casual=a.casual||b.casual,undos=Math.max(a.undos||0,b.undos||0);return!casual==!o.casual&&undos==(o.undos||0)?o:{...o,...casual&&{casual},undos}}
+const best=(a={},b={})=>{const o={...b};for(const k in a)o[k]=Math.min(a[k],o[k]??1e9);return o};
+// Days marked competitive or not: once a day is not, it stays that way.
+const both=(a={},b={})=>{const o={...b};for(const k in a)o[k]=k in o?o[k]&&a[k]:a[k];return o};
+// The record of games, [puzzle, startedAtMs, seconds, hints, checks, undos, wrongFills, attempt, done] by game id: a finished row wins,
+// then the longer one. Both sides keep the newest 2,000, picked the same way everywhere so that they settle.
+const LOG=2000,row=(x,y)=>!x||!y?x||y:!x[8]!=!y[8]?x[8]?x:y:x[2]!=y[2]?x[2]>y[2]?x:y:JSON.stringify(x)>=JSON.stringify(y)?x:y;
+function games(a={},b={}){const ids=[...new Set([...Object.keys(a),...Object.keys(b)])],o={};for(const i of ids)o[i]=row(a[i],b[i]);
+  return ids.length<=LOG?o:Object.fromEntries(Object.entries(o).sort(([i,x],[j,y])=>y[1]-x[1]||(i<j?-1:1)).slice(0,LOG))}
+function merge(a,b,base={},keep){
+  const slots={},A=a.slots||{},B=b.slots||{};
+  for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];
+    if(x&&y)slots[k]=k=='d'?daily(x,y):T(x)!=T(y)?(T(y)>T(x)?y:x):!T(x)&&y.sec>x.sec?y:x;
+    else if(k==keep||!(k in base)||T(x||y)!=base[k])slots[k]=x||y}
+  // ...b first: anything a newer version of the game saved passes through untouched.
+  return{...b,log:games(a.log,b.log),solved:best(a.solved,b.solved),daily:best(a.daily,b.daily),comp:both(a.comp,b.comp),slots,last:{...b.last,...a.last},at:{...b.at,...a.at}}}
+// What an account keeps: only games that were started.
+const pack=S=>({log:S.log||{},solved:S.solved||{},daily:S.daily||{},comp:S.comp||{},slots:Object.fromEntries(Object.entries(S.slots).filter(([,s])=>s.started)),last:S.last||{},at:S.at||{}});
+const times=s=>Object.fromEntries(Object.entries(s).map(([k,v])=>[k,T(v)]));
+// The same text for the same progress, whatever order it was stored in.
+const text=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+
+// Runs before the game starts. The forwarding page at the old web address sends a player's saved game along in
+// the link (#moved=...); this joins it with what is saved here. Nothing in it can reach a server: it's after the #.
+const OLD=['https://zacharyreid53-byte.github.io'],m=/^#moved=([\w-]*)(?:&(.*))?$/.exec(location.hash);
+if(!m)return;
+const rest=m[2]?'#'+m[2]:'',ls=localStorage,ASK='dezoito-ask',get=k=>{try{return JSON.parse(ls.getItem(k))}catch{return null}};
+const clean=()=>{try{history.replaceState(null,'',location.pathname+location.search+rest)}catch{}};
+const whenReady=f=>document.readyState=='loading'?addEventListener('DOMContentLoaded',f):f();
+// The window is drawn once the page is there. A closed one is gone for good.
+const tell=(title,lines,buttons)=>whenReady(()=>{const d=document.createElement('dialog'),h=document.createElement('h2');d.id='moved';h.id='moved-t';h.textContent=title;d.setAttribute('aria-labelledby',h.id);d.append(h);
+  for(const l of lines){const p=document.createElement('p');p.textContent=l;d.append(p)}
+  const row=document.createElement('div');row.className=buttons.length>1?'pair':'';row.style.marginTop='14px';for(const[t,f,c]of buttons){const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=()=>{d.close();d.remove();f?.()};row.append(b)}d.append(row);document.body.append(d);d.showModal()});
+let from='';try{from=new URL(document.referrer).origin}catch{}
+let sure=OLD.includes(from);try{if(sessionStorage.getItem(ASK)==m[1].length+'')sure=true;sessionStorage.removeItem(ASK)}catch{}
+if(!m[1])return clean();
+// Someone could make a link that carries a game of their own, so ask when it didn't come from the old address.
+if(!sure){clean();return tell('Bring a saved game?',['This link carries a saved Dezoito game. Add it to the one in this browser only if you came from the game’s old web address.'],
+  [['No, thanks',null,'x'],['Add it',()=>{try{sessionStorage.setItem(ASK,m[1].length+'')}catch{}location.hash=m[0];location.reload()}]])}
+clean();
+let d;try{d=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch{return}
+// Only plain words and numbers belong in a saved game. Anything else, such as code, is refused whole.
+const plain=x=>x===null||typeof x=='number'||typeof x=='boolean'||(typeof x=='string'?/^[\w#~ .,:+-]*$/.test(x):Array.isArray(x)?x.every(plain):typeof x=='object'&&Object.entries(x).every(([k,v])=>/^[\w#~ .,:+-]*$/.test(k)&&k!='__proto__'&&plain(v)));
+const obj=x=>x&&typeof x=='object'&&!Array.isArray(x);
+if(!obj(d)||!plain(d)||!obj(d.S)||!obj(d.S.slots)||!Object.values(d.S.slots).every(obj))return;
+let h=0;for(const c of m[1])h=(h*31+c.charCodeAt(0))|0;
+if(ls.getItem('dezoito-moved')==h)return;                       // this very save came over before
+const here=get('dezoito-account')?.uid;if(here&&d.uid&&here!=d.uid)return; // someone else is signed in here
+const now=get('dezoito-v1'),old=d.S;
+try{const S=obj(now)&&obj(now.slots)?{...now,...merge(old,now,{})}:old;
+  ls.setItem('dezoito-v1',JSON.stringify(S));
+  if(!ls.getItem('dezoito-settings')&&obj(d.O)){delete d.O.pro;ls.setItem('dezoito-settings',JSON.stringify(d.O))}
+  ls.setItem('dezoito-moved',h)}
+catch{return tell('Your progress didn’t come along',['This browser wouldn’t save it. It’s still safe at the old address, so please try again later.'],[['OK',null,'x']])}
+tell('Dezoito has moved',['This is the game’s new home, and your progress came with you.',...(d.uid&&!here?['Please sign in again here, so your progress keeps saving to your account.']:[]),'If you keep Dezoito on your home screen or in your bookmarks, please save it again from this page.'],[['OK',null,'x']]);
+})();</script>
 <script>{
 // Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic and XL).
 // w is the width of the flat edges in squares: 1, or 2 on XL, whose corners are cut less. LV: see generate().
