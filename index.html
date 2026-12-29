@@ -150,6 +150,22 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 @media(max-height:620px){#me{position:static}.home:not(.play) h1{font-size:34px}}@media(max-height:620px) and (max-width:350px){.home:not(.play) h1{font-size:28px!important}}
 #me-d p{margin:12px 0}#me-d p:empty{display:none}#me-who{font-weight:700;overflow-wrap:anywhere}#me-out label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:700}#me-age{width:24px;height:24px;margin:0;order:-1;accent-color:var(--lemon)}#me-stats,#me-go,#me-d .row button{width:100%;min-height:48px}#me-go{background:#fff;color:var(--ink);margin-top:14px}#me-d .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#me-yes{background:var(--red)}#me-d .fine{font-size:14px}#me-d a{color:inherit}
 #me-d #me-stats{margin-top:14px}
+/* Friends */
+#pals{display:none;padding:20px 12px 40px}.pals #pals{display:block}.pals main,.pals #how,.play #pals{display:none}#pals>div{max-width:920px;margin:auto;padding:clamp(18px,3vw,32px);background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),var(--glass);border:1px solid #ffffff59;border-radius:24px;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
+#pals p{margin:12px 0 0;max-width:60ch}#pal-m:empty,#pal-em:empty{display:none}#pals #pal-m{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(74px + max(8px,env(safe-area-inset-bottom)));width:min(480px,calc(100% - 24px));margin:0;background:#fff;color:var(--ink);font-weight:700;border-radius:14px;padding:12px 14px;box-shadow:0 12px 30px #03132e80}
+.pal-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 32px}
+:is(#pals,#pal-e,#pal-r) .go{background:var(--lemon);color:var(--ink)}:is(#pals,#pal-e,#pal-r) .go:hover{background:#ffe573}#pal-login{margin-top:16px;min-height:52px;width:min(100%,360px)}
+.in{display:flex;gap:8px;margin-top:6px}.in input{flex:1;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink)}#pal-c{text-transform:uppercase}#pal-c::placeholder{color:#5a6785}
+:is(#pals,#pal-e) form>label{display:block;font-weight:700;margin-top:16px}.fine{font-size:14px;color:#ffffffd9}
+.card{background:var(--well);border-radius:18px;padding:16px;margin-top:16px;display:grid;gap:10px}.card p{margin:0!important}#pal-me{overflow-wrap:anywhere}#pal-code{font:700 32px/1.1 var(--hand);letter-spacing:.04em;user-select:all;-webkit-user-select:all}
+.pal{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:56px;margin-top:8px;padding:8px 14px;border-radius:14px;background:var(--deep);box-shadow:inset 0 0 0 1px #ffffff40;text-align:left}.pal b{flex:1;font:700 18px var(--hand);overflow-wrap:anywhere}.pal .see{flex:1;background:none!important;box-shadow:none;padding:4px 0;text-align:left;min-height:44px}.see b,.see span,.pal .what b,.pal .what span{display:block}.pal .what{flex:1 1 100%}.what~button{flex:1}.pal button:not(.see):not(.go){background:#ffffff1f}#pal-r .pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border:0;padding:0;margin:0 0 6px}#pal-r .pick.b{grid-template-columns:repeat(3,1fr)}#pal-r legend{font:700 17px var(--hand);margin:14px 0 8px;padding:0}#pal-r .pick label{position:relative}#pal-r .pick input{position:absolute;opacity:0}#pal-r .pick span{display:grid;place-items:center;min-height:46px;border-radius:14px;background:var(--deep);box-shadow:inset 0 0 0 1px #ffffff40;font-weight:700;cursor:pointer}#pal-r .pick input:checked+span{background:var(--tile);color:var(--ink)}#pal-r .pick input:focus-visible+span{outline:3px solid var(--lemon);outline-offset:2px}#pal-r .go{width:100%;min-height:52px;margin-top:14px}
+.pal span{font-weight:400;font-size:15px}
+#pal-t{width:100%;border-collapse:collapse;margin:12px 0 16px;font-variant-numeric:tabular-nums}#pal-t :is(th,td){padding:9px 4px;border-top:1px solid #ffffff33;text-align:right;vertical-align:top;overflow-wrap:anywhere}#pal-t tr:first-child>*{border:0}#pal-t th[scope=row],#pal-t .sec{text-align:left;font-weight:400}#pal-t .sec{font:700 17px var(--hand);padding-top:18px}#pal-t td{font-weight:700;width:30%}#pal-t small{display:block;font-weight:400}
+#pal-cut,#pal-e>button{width:100%;margin-top:14px}dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.red{background:var(--red)}
+.race #pause,.no-hint #hint,.no-check #check{display:none!important}
+#pal-r .opt{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;margin:0;border-top:1px solid #ffffff33;cursor:pointer;font-weight:400}#pal-r .opt.a{margin-top:14px}#pal-u{width:88px;text-align:center;font:700 18px "Nunito Sans",sans-serif;min-height:44px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink)}
+.news::after{content:"";position:absolute;top:5px;left:calc(50% + 11px);width:11px;height:11px;border-radius:50%;background:var(--lemon);box-shadow:0 0 0 2px var(--ink)}
+@media(max-width:380px){#tabs{gap:1px}#tabs button{padding-inline:0}}
 </style><script>document.documentElement.classList.add('js')</script></head><body>
 <div id="sky" class="sky"></div>
 <main>
@@ -178,11 +194,20 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <p><b>Freestyle.</b> Random puzzles, made fresh each time for any board and level. This is a premium feature.</p>
 <p><b>Three boards, same rules.</b> Junior has 9 squares, classic has 16 and extreme has 21. Each one comes in levels 1 to 4, and higher levels start with fewer numbers.</p>
 <p><b>Daily.</b> The puzzle of the day is a classic level 2 puzzle, the same for everyone, that changes at midnight. Press Start when you’re ready: you get one try, so you can undo but not restart. Solve it on days in a row to build a streak. On the daily, Hint and Check count as cheats, and so does undoing more than 3 times. If you use one, your score isn’t counted as competitive, but you keep your time and your streak. The game warns you first.</p>
+<p><b>Friends.</b> Sign in, pick a nickname and swap friend codes to compare streaks, puzzles solved and best times. Only friends you accept can see yours. You can also invite a friend to a competition: you both get the same new puzzle, and the faster time wins.</p>
 <p><b>Full screen.</b> Start opens the puzzle full screen, where the timer runs. Pause stops the timer and hides the board, and so does Exit, or switching to another app. Press Resume to carry on where you left off.</p>
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, P pauses, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Your games, stats and solved puzzles are kept in this browser. Sign in to have them on all your devices.</p>
 </div>
 <div id="legal"><p><a href="privacy.html">Privacy: what we keep if you sign in</a></p><p id="credit">Music: “Deliberate Thought” Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>). Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons: By Attribution 4.0 License</a>. Compressed to a smaller file for this game.</p><p>Copyright record, United States Copyright Office: “Desoito game instructions.” Type of work: Text. Registration number and date: TXu001581920, 2008-07-27. Date of creation: 2008. Copyright claimant: Jonathan David Reid. Authorship: text, artwork.</p></div></div></section>
-<nav id="tabs" aria-label="Menu"><button id="b-trad"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/></svg>Traditional</button><button id="b-d"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.5V6M16 2.5V6"/></svg>Daily</button><button id="b-free"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.9 0 3.200-1.400 4.300-3M14 9.500C15 8 16.100 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg><svg class="key" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 7h10v7H3z" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Freestyle</button></nav>
+<section id="pals"><div><h2>Friends</h2>
+<div id="pal-out"><p>Add friends who play Dezoito and see how your stats compare: daily streaks, puzzles solved and best times.</p><p>You need a login, so your friends can find you.</p><button id="pal-login" class="go">Sign in to add friends</button></div>
+<p id="pal-wait" hidden>Loading…</p>
+<form id="pal-new" hidden><p>Pick a nickname. People you add see it instead of your name or email, so you may not want to use your full name.</p><label for="pal-name">Nickname</label><div class="in"><input id="pal-name" maxlength="20" autocomplete="off" required><button class="go">Continue</button></div><p class="fine">Friends you accept can see your streaks, how many puzzles you’ve solved and your best times. You can remove them at any time.</p></form>
+<div id="pal-in" hidden><div class="pal-two"><div><div id="pal-ask"></div><div id="pal-races"></div><div id="pal-on"></div><div id="pal-wait-l"></div></div>
+<div><div class="card"><p><b id="pal-me"></b>, your friend code is</p><b id="pal-code"></b><button id="pal-share" class="go">Send my code</button><button id="pal-edit">Nickname and options</button></div>
+<form id="pal-add"><label for="pal-c">Add a friend by code</label><div class="in"><input id="pal-c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345"><button class="go">Add</button></div></form></div></div></div>
+</div><p id="pal-m" role="status"></p></section>
+<nav id="tabs" aria-label="Menu"><button id="b-trad"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/></svg>Traditional</button><button id="b-d"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.5V6M16 2.5V6"/></svg>Daily</button><button id="b-free"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.9 0 3.200-1.400 4.300-3M14 9.500C15 8 16.100 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg><svg class="key" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 7h10v7H3z" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Freestyle</button><button id="b-pals"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 19.500c.6-3.700 3-5.500 6.500-5.500s5.900 1.800 6.500 5.500M15.500 4.900a3.500 3.500 0 0 1 0 6.200M18 14.500c2 .8 3.100 2.500 3.500 5"/></svg>Friends</button></nav>
 <dialog id="me-d" aria-labelledby="me-t"><div class="top"><h2 id="me-t">Player login</h2><button id="me-x" class="x" aria-label="Close login">Done</button></div>
 <button id="me-stats" hidden>Your stats</button>
 <div id="me-out"><p>Sign in to keep your solved puzzles, games in progress and daily streak on every device you play on. You don’t need a login to play.</p>
@@ -191,6 +216,22 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <div id="me-in" hidden><p id="me-who"></p><p id="me-s" role="status"></p><div class="row"><button id="me-bye">Sign out</button><button id="me-del">Delete account</button></div>
 <div id="me-sure" hidden><p>This deletes your login and the progress saved in it, for good. Google will ask you to confirm it’s you.</p><div class="row"><button id="me-yes">Delete my account</button><button id="me-no">Keep it</button></div></div></div>
 <p id="me-m" role="status"></p><p class="fine"><a href="privacy.html">What we keep, and your privacy</a></p></dialog>
+<dialog id="pal-d" aria-labelledby="pal-h"><div class="top"><h2 id="pal-h"></h2><button class="x" aria-label="Close stats">Done</button></div><table id="pal-t"></table>
+<button id="pal-cut">Remove friend</button><div id="pal-cs" hidden><p id="pal-cq"></p><div class="row"><button id="pal-cy" class="red">Remove</button><button id="pal-cn">Keep</button></div></div></dialog>
+<dialog id="pal-e" aria-labelledby="pal-eh"><div class="top"><h2 id="pal-eh">Friends options</h2><button class="x" aria-label="Close options">Done</button></div>
+<form id="pal-ef"><label for="pal-n2">Nickname</label><div class="in"><input id="pal-n2" maxlength="20" autocomplete="off"><button class="go">Save</button></div><p id="pal-em" role="status"></p></form>
+<button id="pal-fresh">Get a new friend code</button><p class="fine">Do this if people you don’t know are sending you requests. Your friends stay.</p>
+<button id="pal-off">Turn off Friends</button><div id="pal-sure" hidden><p>This deletes your nickname, code and friends list. Your saved puzzles stay.</p><div class="row"><button id="pal-yes" class="red">Turn off</button><button id="pal-no">Keep it on</button></div></div></dialog>
+<dialog id="pal-r" aria-labelledby="pal-rh"><div class="top"><h2 id="pal-rh"></h2><button class="x" aria-label="Close competition">Close</button></div>
+<form id="pal-rf"><p>You both get the same brand new puzzle and play it whenever you like. The faster time wins.</p>
+<fieldset class="pick b"><legend>Board</legend><label><input type="radio" name="pal-b" value="j"><span>Junior</span></label><label><input type="radio" name="pal-b" value="" checked><span>Classic</span></label><label><input type="radio" name="pal-b" value="x"><span>Extreme</span></label></fieldset>
+<fieldset class="pick"><legend>Level</legend><label><input type="radio" name="pal-l" value="1"><span>1</span></label><label><input type="radio" name="pal-l" value="2" checked><span>2</span></label><label><input type="radio" name="pal-l" value="3"><span>3</span></label><label><input type="radio" name="pal-l" value="4"><span>4</span></label></fieldset>
+<label class="opt a"><span>Allow Hint</span><input id="pal-hint" type="checkbox" role="switch"></label>
+<label class="opt"><span>Allow Check</span><input id="pal-check" type="checkbox" role="switch"></label>
+<label class="opt"><span>Unlimited undos</span><input id="pal-all" type="checkbox" role="switch" checked></label>
+<label class="opt" id="pal-ul" hidden><span>Undos allowed</span><input id="pal-u" type="number" inputmode="numeric" min="0" max="99" step="1" value="3" required></label>
+<button class="go">Send invitation</button></form>
+<div id="pal-rs"><p id="pal-rp"></p><p>You get one try. The clock runs from Start until you solve it, even if you leave the game.</p><p id="pal-ro"></p><button id="pal-rgo" class="go">Start</button></div></dialog>
 <dialog id="settings" aria-labelledby="set-t"><div class="top"><h2 id="set-t">Settings</h2><button id="set-x" class="x" aria-label="Close settings">Done</button></div>
 <h3 id="bg-t">Background</h3><div id="bgs" role="radiogroup" aria-labelledby="bg-t"></div>
 <label for="set-music"><span>Music</span><input id="set-music" type="checkbox" role="switch"></label>
@@ -405,7 +446,7 @@ let S={cur:'1#1',slots:{},sel:-1,notes:false},hist={},ring=null,wrong=new Set(),
 const slot=(level,given,sol)=>({level,given,sol,val:given.slice(),notes:given.map(()=>0),sec:0,done:false,hints:0,started:false});
 // Game keys: a level is '1'-'4' for classic, 'j1'-'j4' junior, 'x1'-'x4' XL. '2#7' is that level's puzzle 7,
 // '2' alone is its random puzzle, and 'd' is the daily puzzle.
-const KEYS=/^([jx]?[1-4](#\d+)?|d)$/,bd=k=>/^[jx]/.test(k)?k[0]:'c',lkey=k=>k=='d'?''+DAILY:k.split('#')[0],lv=k=>+lkey(k).at(-1),num=k=>+k.split('#')[1]||0,key=(b,l)=>(b=='c'?'':b)+l;
+const KEYS=/^([jx]?[1-4](#\d+|~\w+)?|d)$/,isRace=k=>k.includes('~'),bd=k=>/^[jx]/.test(k)?k[0]:'c',lkey=k=>k=='d'?''+DAILY:k.split(/[#~]/)[0],lv=k=>+lkey(k).at(-1),num=k=>+k.split('#')[1]||0,key=(b,l)=>(b=='c'?'':b)+l;
 const KIND={j:['Junior',JUNIOR],c:['Classic',CLASSIC],x:['Extreme',XL]},label=k=>`${KIND[bd(k)][0]} Level ${lv(k)}`,geo=k=>KIND[bd(k)][1];
 const shortDay=()=>day(G().date).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,today=()=>ymd(new Date());
@@ -420,7 +461,7 @@ const tell=what=>{if(isDaily())dispatchEvent(new CustomEvent('dezoito-daily',{de
 // A daily time stops being competitive with the first Hint or Check, or the 4th undo. The player is warned first and can
 // go back. Once set, g.casual stays set for that day; S.comp keeps each date's result, true or false.
 // undoMax: how many undos the game on screen allows before the warning. g.undos counts them, and a redo gives none back.
-function undoMax(){return isDaily()&&!G().casual?3:Infinity}
+function undoMax(){if(isRace(S.cur)){const n=G().opts?.undo??0;return n<0?Infinity:n}return isDaily()&&!G().casual?3:Infinity}
 function warn(why,label,act){const g=G();if(!isDaily()||g.casual)return act();
   $('fair-t').textContent=label+'?';$('fair-p').textContent=why+' your score won’t be counted as competitive today. You’ll still keep your time and your streak.';$('fair-go').textContent=label;
   $('fair-go').onclick=()=>{$('fair').close();if(G()!=g||gated())return;casual(g);save();tell('help');act()};$('fair').showModal()}
@@ -461,7 +502,8 @@ function mark(t,mask){const L=[];for(let n=1;n<9;n++)if(mask>>n-1&1)L.push(n);
   rows.forEach((c,r)=>{for(let q=0;q<c;q++){const a=8+w/2+q*w,b=(k<4?26:15)+(t.dy<0?rows.length-1-r:r)*f*.86;
     const x=t.dx>0?a:100-(8+w/2+(c-1-q)*w),y=t.dy>0?b:100-b;
     o+=`<text class="n" font-size="${f}" style="font-size:${f}px" x="${(t.dx>0?t.x:t.x-1)*100+x}" y="${(t.dy>0?t.y:t.y-1)*100+y}">${L[p++]}</text>`}});return o}
-function draw(){const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+function draw(){for(const[c,on]of[['race',isRace(S.cur)],['no-hint',isRace(S.cur)&&!G().opts?.hint],['no-check',isRace(S.cur)&&!G().opts?.check]])document.documentElement.classList.toggle(c,on);const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
   const okD=DI.map(d=>d.m.every(i=>v[i]));
   cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;
     cl.toggle('given',giv);cl.toggle('ok',okD[t.di]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
@@ -474,15 +516,15 @@ function draw(){const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel
     $('sum').textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`: ${tot} so far`:'');
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')+(d.wrap?` This diamond wraps from ${d.wrap=='v'?'top to bottom':'left to right'}.`:'')}
-  $('name').innerHTML=`${label(S.cur)}<span class="c">, </span><span class="n">${isDaily()?shortDay():num(S.cur)?'Puzzle '+num(S.cur):'Freestyle'}</span>`;rules();
+  $('name').innerHTML=`${label(S.cur)}<span class="c">, </span><span class="n">${isDaily()?shortDay():num(S.cur)?'Puzzle '+num(S.cur):isRace(S.cur)?'against '+esc(G().vs):'Freestyle'}</span>`;rules();
   for(const l of '1234')$('l'+l).setAttribute('aria-pressed',key(bd(S.cur),l)==lkey(S.cur));
   for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));for(const b of ['trad','d','free'])$('b-'+b).toggleAttribute('aria-current',!helping()&&b==menu());$('board-slot').hidden=!isDaily();$('mode').hidden=$('nav').hidden=$('lv').hidden=isDaily();
   const n=num(S.cur);$('choose').textContent=`Puzzle ${n} of ${SETS[lkey(S.cur)].length}`;$('prev').hidden=$('choose').hidden=$('next').hidden=!n;$('random').hidden=!!n;$('random').textContent=`New ${label(S.cur)} puzzle`;
   $('b-free').classList.toggle('locked',!canFree());$('b-free').setAttribute('aria-label',canFree()?'Freestyle':'Freestyle, premium, locked');$('notes').setAttribute('aria-pressed',S.notes);
-  const over=isDaily()&&G().done,shut=gated();$('undo').disabled=over||!H().u.length;const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);$('redo').disabled=over||!H().r.length;clock();
-  $('restart').hidden=isDaily();$('gate').hidden=!shut;$('plate').classList.toggle('gated',shut);const held=paused();$('gate').classList.toggle('plain',!isDaily()&&!held);
-  document.documentElement.classList.toggle('live',live&&!G().done);$('start').textContent=held?'Resume':'Start';$('again').hidden=!held||isDaily();
-  if(held){$('gate-t').textContent='Paused';$('gate-p').textContent='The timer has stopped.';$('sum').textContent='Paused';$('need').textContent='Press Resume to carry on.'}
+  const over=(isDaily()||isRace(S.cur))&&G().done,shut=gated();$('undo').disabled=over||!H().u.length||isRace(S.cur)&&(G().undos||0)>=undoMax();const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);$('redo').disabled=over||!H().r.length;clock();
+  $('restart').hidden=isDaily()||isRace(S.cur);$('gate').hidden=!shut;$('plate').classList.toggle('gated',shut);const held=paused();$('gate').classList.toggle('plain',!isDaily()&&!held);
+  document.documentElement.classList.toggle('live',live&&!G().done);$('start').textContent=held?'Resume':'Start';$('again').hidden=!held||isDaily()||isRace(S.cur);
+  if(held){$('gate-t').textContent='Paused';$('gate-p').textContent=isRace(S.cur)?'The clock is still running.':'The timer has stopped.';$('sum').textContent='Paused';$('need').textContent='Press Resume to carry on.'}
   else if(shut&&!isDaily()){$('sum').textContent='Ready when you are';$('need').textContent='Press Start to begin.'}$('side').inert=shut;
   if(shut&&!held&&isDaily()){$('gate-p').textContent='You get one try at today’s puzzle. The timer starts when you do, and there’s no restart.';$('gate-t').textContent=day(G().date).toLocaleDateString('en-US',{month:'long',day:'numeric'});$('sum').textContent='Ready when you are';$('need').textContent='Press Start to see today’s puzzle.'}}
 // Every game played is kept in S.log, by its own id: [puzzle, started at (ms), seconds, hints, checks, undos,
@@ -523,18 +565,18 @@ const took=g=>O.time?` in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}`:'';
 const NOT=' Your score isn’t counted as competitive.';
 function dayDone(){const n=streak();return `You solved today’s puzzle${took(G())}.${n>1?` That’s ${n} days in a row.`:''}${G().casual?NOT:''} The next one comes at midnight.`}
 // The button after a win: the next numbered puzzle, or another random one for players who have those.
-const nextName=()=>num(S.cur)&&!todo(lkey(S.cur)).length?'All puzzles':num(S.cur)||isDaily()||!canFree()?'Next puzzle':'New puzzle';
-function onward(){if(!num(S.cur)&&!isDaily()&&canFree())return fresh();if(num(S.cur)&&!todo(lkey(S.cur)).length)return $('choose').click();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
+const nextName=()=>isRace(S.cur)?'Back to Friends':num(S.cur)&&!todo(lkey(S.cur)).length?'All puzzles':num(S.cur)||isDaily()||!canFree()?'Next puzzle':'New puzzle';
+function onward(){if(isRace(S.cur))return fill(false);if(!num(S.cur)&&!isDaily()&&canFree())return fresh();if(num(S.cur)&&!todo(lkey(S.cur)).length)return $('choose').click();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
 function finish(){const g=G(),full=g.val.every(x=>x);if(!full)g.full=false;else if(!g.full){g.full=true;if(conflicts(g.val).size)g.miss=(g.miss||0)+1}
-  if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=todo(l).length,all=SETS[l].every((_,i)=>playable(l+'#'+(i+1)));more=left?` ${left}${all?'':' free'} left in ${label(l)}.`:` That’s every ${all?'':'free '}${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');
+  if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=todo(l).length,all=SETS[l].every((_,i)=>playable(l+'#'+(i+1)));more=left?` ${left}${all?'':' free'} left in ${label(l)}.`:` That’s every ${all?'':'free '}${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');if(isRace(S.cur))return say(`Solved in about ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}. Sending your time…`),PALS.done(S.cur);
   say(`Solved${took(g)}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`+more,nextName(),onward)}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
 function put(n,force){if(gated())return;const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!gated()&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
-function step(a,b,ok){const h=H();if(!h[a].length||gated()||isDaily()&&G().done)return;
-  if(a=='u'){if(!ok&&(G().undos||0)>=undoMax())return warn(`You’ve used your ${undoMax()} free undos. If you undo again,`,'Undo anyway',()=>step(a,b,true));G().undos=(G().undos||0)+1}
+function step(a,b,ok){const h=H();if(!h[a].length||gated()||(isDaily()||isRace(S.cur))&&G().done)return;
+  if(a=='u'){if(isRace(S.cur)&&(G().undos||0)>=undoMax())return say('No undos left.');if(!ok&&(G().undos||0)>=undoMax())return warn(`You’ve used your ${undoMax()} free undos. If you undo again,`,'Undo anyway',()=>step(a,b,true));G().undos=(G().undos||0)+1}
   const p=G().prev;if(p&&a=='u'&&h.u.length==p.at){delete S.log?.[G().id];Object.assign(G(),p.was);G().undos++;delete G().prev}
   calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
 // 3, 2, 1 before a new puzzle: numbers stay hidden and the timer waits. Any tap or key skips it.
@@ -546,7 +588,7 @@ function countdown(){endCount();const p=$('plate'),b=p.getBoundingClientRect(),s
 addEventListener('click',e=>{if(!counting)return;endCount();if(!e.target.closest?.('#gear,#mode,#lv,#nav,#games,#msg,#full')){e.stopPropagation();e.preventDefault()}},true);
 addEventListener('keydown',e=>{if(!counting||e.key=='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;endCount();if(e.key=='Escape'||!e.target.closest?.('button')){e.stopImmediatePropagation();e.preventDefault()}},true);
 function go(k){live=false;calm();endCount();const was=S.cur;if(was!=k&&num(was)&&S.slots[was]&&(S.slots[was].done||!S.slots[was].started&&!touched(S.slots[was]))){delete S.slots[was];delete hist[was]}
-  S.cur=k;S.last=S.last||{};S.at=S.at||{};if(k!='d'){S.last[bd(k)]=S.lv=lkey(k);if(num(k))S.at[lkey(k)]=k}else if(stale()){delete S.slots.d;hist.d=null}use(geo(k));build();S.slots[k]=S.slots[k]||makeSlot(k);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say(k=='d'?dayDone():'You solved this one.',nextName(),onward);else finish();draw();save();tell('show')}
+  S.cur=k;S.last=S.last||{};S.at=S.at||{};if(isRace(k)){}else if(k!='d'){S.last[bd(k)]=S.lv=lkey(k);if(num(k))S.at[lkey(k)]=k}else if(stale()){delete S.slots.d;hist.d=null}use(geo(k));build();S.slots[k]=S.slots[k]||makeSlot(k);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say(k=='d'?dayDone():'You solved this one.',nextName(),onward);else finish();draw();save();tell('show')}
 function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
   if(old&&!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,255));
@@ -559,7 +601,7 @@ function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&
     i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`};singles(C);i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
   i=v.map((x,i)=>x?99:bits(C[i])).reduce((b,x,i,a)=>x<a[b]?i:b,0);return{i,n:G().sol[i],why:`This one takes trial and error: anything but ${G().sol[i]} leads to a dead end.`}}
 function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
-$('hint').onclick=()=>{const g=G();if(g.done||gated()||!O.hints)return;if(g.val.every(x=>x))return;warn('A hint counts as a cheat. If you use it,','Use a hint',hint)};
+$('hint').onclick=()=>{const g=G();if(g.done||gated()||!can('hint'))return;if(g.val.every(x=>x))return;warn('A hint counts as a cheat. If you use it,','Use a hint',hint)};
 function hint(){const g=G();
   // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
   const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
@@ -575,7 +617,7 @@ $('start').onclick=()=>{sameTry();if(!gated())return;if(num(S.cur)&&!playable(S.
 function pause(){if(!live||G().done)return;endCount();$('fair').close();live=false;draw();save();tell('pause')}
 $('pause').onclick=pause;$('again').onclick=()=>$('restart').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('check').onclick=()=>{if(!gated()&&O.hints)warn('Check counts as a cheat. If you use it,','Check anyway',check)};
+$('check').onclick=()=>{if(!gated()&&can('check'))warn('Check counts as a cheat. If you use it,','Check anyway',check)};
 function check(){G().checks=(G().checks||0)+1;const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')}
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
@@ -586,7 +628,7 @@ $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};
 // Leaving it pauses the game.
 let place=0,taken=false;const isFull=()=>document.documentElement.classList.contains('play');
 function fill(on){const r=document.documentElement;if(on==isFull())return;if(on)place=scrollY;r.classList.toggle('play',on);
-  if(on){try{r.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{})}catch{}}else{pause();taken=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});scrollTo(0,place)}}
+  if(on){try{r.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{})}catch{}}else{pause();taken=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});scrollTo(0,place);PALS.left()}}
 $('full').onclick=()=>fill(false);
 // Leaving the browser's own full screen (Esc) leaves ours too. A late report of an exit we made ourselves is ignored.
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)taken=isFull();else if(taken)fill(false)});
@@ -609,7 +651,7 @@ for(const w of ['pro','trad'])$(w+'-f').onsubmit=async e=>{e.preventDefault();co
   if(h!=PRO)return m('That code didn’t match. Check it and try again.');setOption('pro',true);$(w+'-c').value='';$(w).close();if(w=='trad')go(wanted);else if(menu()!='free')freestyle(lastLevel());draw();say('Freestyle and puzzles 6 to 25 are unlocked in this browser.')};
 // The three menus at the bottom: numbered puzzles, the daily, and random ones. Board and level choices stay inside the menu you are in.
 const menu=()=>isDaily()?'d':num(S.cur)?'trad':'free',open=l=>num(S.cur)?go(resume(l)):freestyle(l);
-const lastLevel=()=>S.lv||(isDaily()?'1':lkey(S.cur)),begun=()=>Object.keys(S.slots).find(k=>k!='d'&&!num(k)&&touched(S.slots[k])&&!S.slots[k].done);
+const lastLevel=()=>S.lv||(isDaily()?'1':lkey(S.cur)),begun=()=>Object.keys(S.slots).find(k=>k!='d'&&!num(k)&&!isRace(k)&&touched(S.slots[k])&&!S.slots[k].done);
 // The player's own stats, from what is saved in this browser. Solved puzzles, best times and streaks count the same way as friends' stats.
 const mmss=s=>(s>=3600?(s/3600|0)+':'+String((s/60|0)%60).padStart(2,'0'):(s/60|0))+':'+String(s%60).padStart(2,'0'),many=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 let shown=0;
@@ -627,19 +669,34 @@ function more(L=games()){$('st-log').insertAdjacentHTML('beforeend',L.slice(show
     return`<li><b>${name}</b><b class="t">${r[8]?mmss(r[2]):'Not finished'}</b><span>${new Date(r[1]).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${r[8]?firstWin(r)?', won on the first attempt':', won':`, ${mmss(r[2])} played`}</span><span>${help}</span></li>`}).join(''));$('st-more').hidden=shown>=L.length}
 $('st-more').onclick=()=>more();window.DZSTATS=()=>{note();stats();$('stats').showModal();$('stats').scrollTop=0};$('b-stats').hidden=!!$('me');$('b-stats').onclick=()=>{$('settings').close();DZSTATS()};
 // How to play is a page of its own, with an address, so the browser's Back button leaves it.
-const HOW='#how-to-play',helping=()=>document.documentElement.classList.contains('help');
-function help(on,quiet){const r=document.documentElement;if(on==helping())return;r.classList.toggle('help',on);r.classList.toggle('home',!on);if(!quiet)try{on?history.pushState(null,'',HOW):history.replaceState(null,'',location.pathname+location.search)}catch{}draw();scrollTo(0,0)}
-$('b-how').onclick=()=>help(true);$('how-x').onclick=()=>help(false);addEventListener('popstate',()=>help(location.hash==HOW,true));
+const VIEWS={help:'#how-to-play',pals:'#friends'},view=()=>Object.keys(VIEWS).find(v=>document.documentElement.classList.contains(v)),helping=()=>!!view();
+// An invitation link ends in #friend=CODE.
+const fromHash=()=>{const m=/^#friend=([A-Za-z0-9-]{1,20})$/.exec(location.hash);if(m){PALS.code=m[1].toUpperCase().replace(/-/g,'');try{history.replaceState(null,'','#friends')}catch{}return'pals'}return Object.keys(VIEWS).find(v=>VIEWS[v]==location.hash)||''};
+function page(v,quiet){const r=document.documentElement;if(v!=(view()||'')){for(const k in VIEWS)r.classList.toggle(k,k==v);r.classList.toggle('home',!v);if(!quiet)try{v?history.pushState(null,'',VIEWS[v]):history.replaceState(null,'',location.pathname+location.search)}catch{}draw();scrollTo(0,0)}if(v=='pals')PALS.visit()}
+const help=on=>page(on?'help':'');
+$('b-how').onclick=()=>page('help');$('how-x').onclick=()=>page('');$('b-pals').onclick=()=>page('pals');addEventListener('popstate',()=>{if(!isFull())page(fromHash(),true)});
+// Competitions: a game with a key like 2~id, on the puzzle both players got. Its clock runs from Start to the end, whatever happens
+// between, and it is only ever on screen while it is being played; leaving it goes back to the Friends page.
+window.PALS={code:'',visit(){},done(){},races:()=>Object.keys(S.slots).filter(isRace).map(k=>[k,S.slots[k]]),
+  make(l){use(geo(l));try{return generate(lv(l)).given.join('')}finally{use(geo(S.cur))}},
+  play(k,given,vs,t0,opts,first){if(!S.slots[k]){use(geo(k));const g=[...given].map(Number),C=masks(g);solve(C,3);S.slots[k]={...slot(lv(k),g,C.map(low)),started:true};use(geo(S.cur))}
+    Object.assign(S.slots[k],{vs,t0,opts});if(!isRace(S.cur))S.back=S.cur;page('');go(k);if(G().done)return PALS.left();live=true;S.sel=-1;tick();draw();save();fill(true);if(first)countdown()},
+  drop(k){if(k!=S.cur){delete S.slots[k];delete hist[k];save()}},
+  say(k,t){if(S.cur==k)say(t,nextName(),onward)},
+  left(){if(isRace(S.cur)){go(S.back&&KEYS.test(S.back)&&!isRace(S.back)?S.back:'1#1');page('pals')}}};
+// The inviter's settings for the competition on screen: hint and check on or off, and undo, a number or -1 for no limit.
+const can=w=>O.hints&&(!isRace(S.cur)||!!G().opts?.[w]);
+const tick=()=>{const g=G();g.sec=isRace(S.cur)?Math.max(0,Math.round((Date.now()-g.t0)/1000)):g.sec+1};
 for(const b of ['trad','d','free'])$('b-'+b).addEventListener('click',()=>helping()&&help(false));
 $('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').onclick=()=>menu()!='free'&&freestyle(!canFree()&&begun()||lastLevel());
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
 $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
 
-$('restart').onclick=()=>{if(isDaily())return;const g=G(),over=g.done,b=touched(g);note();
+$('restart').onclick=()=>{if(isDaily()||isRace(S.cur))return;const g=G(),over=g.done,b=touched(g);note();
   const was={sec:g.sec,hints:g.hints,checks:g.checks||0,undos:g.undos||0,miss:g.miss||0,id:g.id,from:g.from,full:g.full,tries:g.tries||0};if(!live)g.started=false;if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=g.hints=g.checks=g.undos=g.miss=0;delete g.prev;if(g.id){g.tries=was.tries+1;delete g.id}
   if(over)hist[S.cur]=null;else if(b)g.prev={at:H().u.length,was};draw();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
 for(const l of '1234')$('l'+l).onclick=()=>{const k=key(bd(S.cur),l);if(k!=lkey(S.cur))open(k)};
-addEventListener('keydown',e=>{if(dialog())return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(dialog()||helping())return;const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
   if(e.altKey)return;if(k=='escape')return fill(false);if(k=='p')return live?pause():paused()&&$('start').click();
   if(/^[1-8]$/.test(k))put(+k);else if(k=='n')$('notes').click();else if(k=='backspace'||k=='delete'){e.preventDefault();erase()}
@@ -649,7 +706,7 @@ addEventListener('keydown',e=>{if(dialog())return;const k=e.key.toLowerCase();
     T.forEach((t,i)=>{const dx=X(t)-X(o),dy=Y(t)-Y(o),al=dx*ax+dy*ay,pe=Math.abs(dx*ay)+Math.abs(dy*ax);if(al>.2&&al+2.2*pe<bs){bs=al+2.2*pe;b=i}});if(b>=0)select(b,true)}});
 // At midnight a finished or untouched daily board moves on; one in progress stays until the player leaves it.
 const moveOn=()=>S.cur=='d'&&stale()&&(G().done||G().val.every((x,i)=>x==G().given[i]));
-setInterval(()=>{if(moveOn()&&!G().late){go('d');say('A new day, a new puzzle.')}const g=G();if(g&&!g.done&&live&&!document.hidden&&!counting){g.sec++;clock();if(isDaily()||g.sec%5==0)save()}},1000);
+setInterval(()=>{if(moveOn()&&!G().late){go('d');say('A new day, a new puzzle.')}const g=G();if(g&&!g.done&&live&&!document.hidden&&!counting){tick();clock();if(isDaily()||g.sec%5==0)save()}},1000);
 // Rule pictures
 const tri=(t,ox,oy,n)=>`<path d="M${P(t.x-ox,t.y-oy)}L${P(t.x+t.dx-ox,t.y-oy)}L${P(t.x-ox,t.y+t.dy-oy)}Z" fill="${t.x%2?'#ffffff':'#a5e9ea'}" stroke="#13213f" stroke-width="3"/><text x="${(t.x+t.dx*.31-ox)*100}" y="${(t.y+t.dy*.32-oy)*100}">${n}</text>`;
 {use(CLASSIC);const s=SQ.find(s=>s.x==3&&s.y==2),nums=[6,5,8,3,2,7,4,1],o=[...s.m].sort((a,b)=>T[a].r-T[b].r||T[a].c-T[b].c||T[a].k-T[b].k);
@@ -661,16 +718,16 @@ function valid(d){return d&&d.slots&&d.cur&&d.slots[d.cur]&&Object.entries(d.slo
 function mend(S,hist={}){if(!S?.slots)return;if(typeof S.last!='object')S.last={};
   for(const k in S.slots){const s=S.slots[k];let ok=KEYS.test(k)&&s.val?.length==geo(k).T.length;
     if(ok&&num(k))ok=s.given.join('')==SETS[lkey(k)][num(k)-1];
-    if(ok&&!num(k)&&k!='d'&&!O.pro)ok=touched(s)&&!s.done;
+    if(ok&&!num(k)&&k!='d'&&!isRace(k)&&!O.pro)ok=touched(s)&&!s.done;
     if(s.started==null)s.started=s.done||s.sec>0||touched(s);
     if(k=='d'&&s.hints&&s.casual==null)s.casual=true;
     if(!ok){delete S.slots[k];delete hist[k]}}
   for(const b in S.last)if(!/^[jx]?[1-4]$/.test(S.last[b]))delete S.last[b];
   if(!S.slots[S.cur]){S.cur=(KEYS.test(S.cur)?lkey(S.cur):key(bd(S.cur),1))+'#1';S.sel=-1;S.slots[S.cur]=S.slots[S.cur]||makeSlot(S.cur)}}
-function start(d){try{const o=d?.O||JSON.parse(localStorage.getItem('dezoito-settings'))||{};for(const k in O)if(typeof o[k]==typeof O[k])O[k]=o[k]}catch{}applySettings();mend(d?.S,d?.hist);let o=valid(d?.S)?d.S:null;if(o)hist=d.hist||{};else try{o=JSON.parse(localStorage.getItem(KEY));mend(o)}catch{}
+function start(d){const off=o=>{if(o?.cur&&isRace(o.cur))o.cur=o.back&&o.slots?.[o.back]?o.back:'1#1'};off(d?.S);try{const o=d?.O||JSON.parse(localStorage.getItem('dezoito-settings'))||{};for(const k in O)if(typeof o[k]==typeof O[k])O[k]=o[k]}catch{}applySettings();mend(d?.S,d?.hist);let o=valid(d?.S)?d.S:null;if(o)hist=d.hist||{};else try{o=JSON.parse(localStorage.getItem(KEY));off(o);mend(o)}catch{}
   if(valid(o))S=o;else S.slots[S.cur]=makeSlot(S.cur);use(geo(S.cur));build();
   if(moveOn())go('d');if(gated())S.sel=-1;else if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say(S.cur=='d'?dayDone():'You solved this one.',nextName(),onward);tell('show')}
-document.documentElement.classList.add(location.hash==HOW?'help':'home');
+document.documentElement.classList.add(fromHash()||'home');
 // The game's side of player logins. Only the website loads the other side, account.js.
 window.DZ={get:()=>({S,pro:O.pro}),
   put(n,pro){if(pro&&!O.pro)setOption('pro',true);const was=G(),o=JSON.stringify(was);S.solved=n.solved;S.daily=n.daily;S.comp=n.comp;S.log=n.log;S.last=n.last;S.at=n.at;S.slots={...n.slots};S.slots[S.cur]=S.slots[S.cur]||was;
@@ -685,4 +742,7 @@ const load=()=>got=got||fetch('./account.js',{cache:'no-cache'}).catch(()=>{}).t
 const st=document.getElementById('me-stats');st.onclick=()=>{document.getElementById('me-d').close();window.DZSTATS()};
 b.onclick=()=>{n.textContent='';st.hidden=!window.DZSTATS;document.getElementById('me-d').showModal();load()};
 try{if(localStorage.getItem('dezoito-account')){b.classList.add('on');load()}}catch{}}
+</script><script>// The Friends page before account.js is there. friends.js fills in visit.
+{const $=i=>document.getElementById(i),P=window.PALS;$('pal-login').onclick=()=>$('me').click();
+let on;try{on=localStorage.getItem('dezoito-account')}catch{}if(on){$('pal-out').hidden=true;$('pal-wait').hidden=false}}
 </script></body></html>
