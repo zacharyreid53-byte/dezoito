@@ -5,7 +5,7 @@ A number puzzle for the browser. Fill the triangles so that:
 - every square holds the numbers 1 to 8, each used once
 - every diamond adds up to 18, including the half-diamonds that wrap from top to bottom and from left to right
 
-There is a puzzle of the day, the same for everyone, built from the date in the browser. There are also 300 numbered puzzles, 25 for each of four levels on junior, classic and XL boards. Each one has a single answer that logic can reach without a guess.
+There is a puzzle of the day, the same for everyone, built from the date in the browser. There are also 300 numbered puzzles, 25 for each of four levels on junior, classic and extreme boards. Each one has a single answer that logic can reach without a guess.
 
 ## Run it
 
