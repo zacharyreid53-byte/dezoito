@@ -17,7 +17,9 @@ echo "2 of 4: letting the website's publisher see the server"
 for r in cloudfunctions.viewer run.viewer; do gcloud projects add-iam-policy-binding $P --member="serviceAccount:site-publisher@$P.iam.gserviceaccount.com" --role="roles/$r" --condition=None --quiet >/dev/null || echo "Skipped $r: run tools/allow-publishing.sh first, then this again."; done
 echo "3 of 4: putting the server online (a few minutes)"
 npm ci --prefix functions --no-audit --no-fund
-$FB deploy --only functions,firestore:indexes --project $P --force
+# Permissions that Google has just switched on can take a few minutes to work, so a first failure gets two more tries.
+for i in 1 2 3; do $FB deploy --only functions,firestore:indexes --project $P --force && break
+  [ $i = 3 ] && { echo "The server couldn't be put online. Send Claude the lines above."; exit 1; }; echo "Google may still be switching things on. Trying again in 90 seconds."; sleep 90; done
 echo "4 of 4: checking"
 for i in 1 2 3 4 5 6; do R=$(curl -s -X POST https://us-central1-$P.cloudfunctions.net/api/me || true); [ "$R" = '{"error":"login"}' ] && break; sleep 10; done
 [ "$R" = '{"error":"login"}' ] && echo "Done. Tell Claude: the payment server is online with the $MODE key." || { echo "The server didn't answer as expected. Send Claude this: $R"; exit 1; }
