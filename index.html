@@ -60,6 +60,7 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 header>div:first-child{flex:1}#corner{align-self:flex-start;flex:none;display:flex;flex-direction:column-reverse;gap:6px}#corner button{width:44px;padding:0;display:grid;place-items:center}
 dialog{color:#fff;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#0006}
 .top{display:flex;justify-content:space-between;align-items:center}h3{font:700 17px var(--hand);margin:16px 0 8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.pair button{min-height:50px}
 dialog .x,dialog .x:hover{background:var(--lemon);color:var(--ink)}
 #bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 #bgs label{display:block;border:0;padding:0;cursor:pointer;text-align:center;font-size:15px}#bgs input{position:absolute;opacity:0}
@@ -168,7 +169,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <p><b>Traditional.</b> Each level has 25 numbered puzzles, the same for everyone. Press Start to begin, and the timer runs after a short countdown. Every puzzle has one answer that logic can reach without a guess, and opens with at least two cells you can work out straight from the clues.</p>
 <p><b>Freestyle.</b> Random puzzles, made fresh each time for any board and level. This is a premium feature.</p>
 <p><b>Three boards, same rules.</b> Junior has 9 squares, classic has 16 and extreme has 21. Each one comes in levels 1 to 4, and higher levels start with fewer numbers.</p>
-<p><b>Daily.</b> The puzzle of the day is a classic level 2 puzzle, the same for everyone, that changes at midnight. Press Start when you’re ready: you get one try, so you can undo but not restart. Solve it on days in a row to build a streak.</p>
+<p><b>Daily.</b> The puzzle of the day is a classic level 2 puzzle, the same for everyone, that changes at midnight. Press Start when you’re ready: you get one try, so you can undo but not restart. Solve it on days in a row to build a streak. A daily time is competitive if you don’t use Hint or Check and undo at most 3 times. The game warns you before you go past that, and your time and streak still count.</p>
 <p><b>Full screen.</b> Start opens the puzzle full screen, where the timer runs. Pause stops the timer and hides the board, and so does Exit, or switching to another app. Press Resume to carry on where you left off.</p>
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, P pauses, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Your games and solved puzzles are kept in this browser.</p>
 </div>
@@ -183,6 +184,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <label for="set-hints"><span>Show Hints and Check</span><input id="set-hints" type="checkbox" role="switch"></label>
 </dialog>
 <dialog id="pick" aria-labelledby="pick-t"><div class="top"><h2 id="pick-t"></h2><button id="pick-x" class="x">Done</button></div><p id="pick-n"></p><div id="pick-g"></div></dialog>
+<dialog id="fair" aria-labelledby="fair-t" aria-describedby="fair-p"><h2 id="fair-t"></h2><p id="fair-p"></p><div class="pair"><button id="fair-no" class="x" autofocus>Go back</button><button id="fair-go"></button></div></dialog>
 <dialog id="pro" aria-labelledby="pro-t"><div class="top"><h2 id="pro-t">Freestyle</h2><button id="pro-x" class="x">Done</button></div>
 <p>An endless supply of random puzzles for every board and level, made fresh each time. This is a premium feature, and it isn’t on sale yet.</p><p>Traditional and Daily don’t need a code.</p>
 <form id="pro-f"><label for="pro-c">Unlock code</label><div><input id="pro-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="pro-m" role="status"></p></form></dialog>
@@ -391,7 +393,15 @@ const stale=()=>S.slots.d?.date!=today();
 let live=false;
 const isDaily=()=>S.cur=='d',gated=()=>!live&&!G().done,paused=()=>gated()&&G().started;
 // News about the daily puzzle for add-ons on the website, such as a leaderboard, which can fill #board-slot. Nothing here listens.
-const tell=what=>{if(isDaily())dispatchEvent(new CustomEvent('dezoito-daily',{detail:{what,date:G().date,sec:G().sec,hints:G().hints,val:G().val.slice(),late:!!G().late}}))};
+const tell=what=>{if(isDaily())dispatchEvent(new CustomEvent('dezoito-daily',{detail:{what,date:G().date,sec:G().sec,hints:G().hints,val:G().val.slice(),late:!!G().late,competitive:!G().casual}}))};
+// A daily time stops being competitive with the first Hint or Check, or the 4th undo. The player is warned first and can
+// go back. Once set, g.casual stays set for that day; S.comp keeps each date's result, true or false.
+// undoMax: how many undos the game on screen allows before the warning. g.undos counts them, and a redo gives none back.
+function undoMax(){return isDaily()&&!G().casual?3:Infinity}
+function warn(why,label,act){const g=G();if(!isDaily()||g.casual)return act();
+  $('fair-t').textContent=label+'?';$('fair-p').textContent=why+' Your time and streak will still count, but today’s time won’t be competitive.';$('fair-go').textContent=label;
+  $('fair-go').onclick=()=>{$('fair').close();if(G()!=g||gated())return;casual(g);save();tell('help');act()};$('fair').showModal()}
+const casual=g=>{g.casual=true;(S.comp=S.comp||{})[g.date]=false};
 // Numbered puzzles: what is solved (S.solved, best time in seconds), and where to go next.
 const touched=s=>!!s&&(s.notes.some(x=>x)||s.val.some((x,i)=>x!=s.given[i])),solved=k=>S.solved?.[k]!=null;
 function nextOpen(l,from=0){const N=SETS[l].length;for(let i=0;i<N;i++){const k=l+'#'+((from+i)%N+1);if(!solved(k))return k}return l+'#'+(from%N+1)}
@@ -438,7 +448,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
   for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));for(const b of ['trad','d','free'])$('b-'+b).toggleAttribute('aria-current',!helping()&&b==menu());$('board-slot').hidden=!isDaily();$('mode').hidden=$('nav').hidden=$('lv').hidden=isDaily();
   const n=num(S.cur);$('choose').textContent=`Puzzle ${n} of ${SETS[lkey(S.cur)].length}`;$('prev').hidden=$('choose').hidden=$('next').hidden=!n;$('random').hidden=!!n;$('random').textContent=`New ${label(S.cur)} puzzle`;
   $('b-free').classList.toggle('locked',!O.pro);$('b-free').setAttribute('aria-label',O.pro?'Freestyle':'Freestyle, premium, locked');$('notes').setAttribute('aria-pressed',S.notes);
-  const over=isDaily()&&G().done,shut=gated();$('undo').disabled=over||!H().u.length;$('redo').disabled=over||!H().r.length;clock();
+  const over=isDaily()&&G().done,shut=gated();$('undo').disabled=over||!H().u.length;const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);$('redo').disabled=over||!H().r.length;clock();
   $('restart').hidden=isDaily();$('gate').hidden=!shut;$('plate').classList.toggle('gated',shut);const held=paused();$('gate').classList.toggle('plain',!isDaily()&&!held);
   document.documentElement.classList.toggle('live',live&&!G().done);$('start').textContent=held?'Resume':'Start';$('again').hidden=!held||isDaily();
   if(held){$('gate-t').textContent='Paused';$('gate-p').textContent='The timer has stopped.';$('sum').textContent='Paused';$('need').textContent='Press Resume to carry on.'}
@@ -468,18 +478,21 @@ function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getCon
   party=requestAnimationFrame(frame)}
 function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 const took=g=>O.time?` in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}`:'';
-function dayDone(){const n=streak();return `You solved today’s puzzle${took(G())}.${n>1?` That’s ${n} days in a row.`:''} The next one comes at midnight.`}
+const NOT=' This time isn’t competitive.';
+function dayDone(){const n=streak();return `You solved today’s puzzle${took(G())}.${n>1?` That’s ${n} days in a row.`:''}${G().casual?NOT:''} The next one comes at midnight.`}
 // The button after a win: the next numbered puzzle, or another random one for players who have those.
 const nextName=()=>num(S.cur)||isDaily()||!O.pro?'Next puzzle':'New puzzle';
 function onward(){if(!num(S.cur)&&!isDaily()&&O.pro)return fresh();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
-function finish(){const g=G();if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=SETS[l].filter((_,i)=>!solved(l+'#'+(i+1))).length;more=left?` ${left} left in ${label(l)}.`:` That’s every ${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');
+function finish(){const g=G();if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=SETS[l].filter((_,i)=>!solved(l+'#'+(i+1))).length;more=left?` ${left} left in ${label(l)}.`:` That’s every ${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');
   say(`Solved${took(g)}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`+more,nextName(),onward)}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
 function put(n,force){if(gated())return;const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!gated()&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
-function step(a,b){const h=H();if(!h[a].length||gated()||isDaily()&&G().done)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
+function step(a,b,ok){const h=H();if(!h[a].length||gated()||isDaily()&&G().done)return;
+  if(a=='u'){if(!ok&&(G().undos||0)>=undoMax())return warn(`You’ve used your ${undoMax()} undos.`,'Undo anyway',()=>step(a,b,true));G().undos=(G().undos||0)+1}
+  calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
 // 3, 2, 1 before a new puzzle: numbers stay hidden and the timer waits. Any tap or key skips it.
 let counting=0;
 function endCount(){clearTimeout(counting);counting=0;$('count').hidden=true;$('plate').classList.remove('counting')}
@@ -502,21 +515,24 @@ function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&
     i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`};singles(C);i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
   i=v.map((x,i)=>x?99:bits(C[i])).reduce((b,x,i,a)=>x<a[b]?i:b,0);return{i,n:G().sol[i],why:`This one takes trial and error: anything but ${G().sol[i]} leads to a dead end.`}}
 function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
-$('hint').onclick=()=>{const g=G();if(g.done||gated()||!O.hints)return;if(g.val.every(x=>x))return;
+$('hint').onclick=()=>{const g=G();if(g.done||gated()||!O.hints)return;if(g.val.every(x=>x))return;warn('Hints count as help.','Use a hint',hint)};
+function hint(){const g=G();
   // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
   const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
   if(g.val[h.i]){const i=S.sel>=0&&!g.val[S.sel]?S.sel:g.val.indexOf(0);h={i,n:g.sol[i],why:`This cell is ${g.sol[i]}.`}}
-  select(h.i);ring=h.sq||null;g.hints++;draw();save();say(h.why,'Fill it in',()=>{S.sel=h.i;put(h.n,true)})};
+  select(h.i);ring=h.sq||null;g.hints++;draw();save();say(h.why,'Fill it in',()=>{S.sel=h.i;put(h.n,true)})}
 // Another tab may already have started today's puzzle; its try counts here too.
 function sameTry(){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}const a=S.slots.d,b=o?.slots?.d;
+  if(a&&b&&a.date==b.date&&(a.casual||b.casual)){casual(a);b.casual=true}
   if(!a||!b||a.date!=b.date||a.done||!(b.done||b.started&&(!a.started||b.sec>a.sec)))return;
   S.slots.d=b;hist.d=null;S.daily={...S.daily,...o.daily};if(isDaily())go('d')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sameTry()});addEventListener('storage',e=>{if(e.key==KEY&&(document.hidden||gated()))sameTry()});
 $('start').onclick=()=>{sameTry();if(!gated())return;const fresh=!G().started;live=G().started=true;if(fresh)S.sel=-1;draw();save();fill(true);if(fresh)countdown();tell(fresh?'start':'resume')};
-function pause(){if(!live||G().done)return;endCount();live=false;draw();save();tell('pause')}
+function pause(){if(!live||G().done)return;endCount();$('fair').close();live=false;draw();save();tell('pause')}
 $('pause').onclick=pause;$('again').onclick=()=>$('restart').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('check').onclick=()=>{if(gated()||!O.hints)return;const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
+$('check').onclick=()=>{if(!gated()&&O.hints)warn('Checking counts as help.','Check anyway',check)};
+function check(){const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')}
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
 $('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
@@ -557,7 +573,7 @@ $('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').oncl
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
 $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
 
-$('restart').onclick=()=>{if(isDaily())return;const g=G();if(!live)g.started=false;if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;draw();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+$('restart').onclick=()=>{if(isDaily())return;const g=G();if(!live)g.started=false;if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=g.undos=0;draw();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
 for(const l of '1234')$('l'+l).onclick=()=>{const k=key(bd(S.cur),l);if(k!=lkey(S.cur))open(k)};
 addEventListener('keydown',e=>{if(dialog())return;const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
@@ -583,6 +599,7 @@ function mend(S,hist={}){if(!S?.slots)return;if(typeof S.last!='object')S.last={
     if(ok&&num(k))ok=s.given.join('')==SETS[lkey(k)][num(k)-1];
     if(ok&&!num(k)&&k!='d'&&!O.pro)ok=touched(s)&&!s.done;
     if(s.started==null)s.started=s.done||s.sec>0||touched(s);
+    if(k=='d'&&s.hints&&s.casual==null)s.casual=true;
     if(!ok){delete S.slots[k];delete hist[k]}}
   for(const b in S.last)if(!/^[jx]?[1-4]$/.test(S.last[b]))delete S.last[b];
   if(!S.slots[S.cur]){S.cur=(KEYS.test(S.cur)?lkey(S.cur):key(bd(S.cur),1))+'#1';S.sel=-1;S.slots[S.cur]=S.slots[S.cur]||makeSlot(S.cur)}}
