@@ -56,7 +56,7 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 #side{display:grid;gap:12px;align-content:start}
 #pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 #pad button{background:#ffffffe6;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:54px}#pad button:hover{background:var(--lemon)}
-#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#mode{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:#04173799;box-shadow:inset 0 0 0 1px #ffffff40}#mode button{background:none;box-shadow:none}#mode button:hover{background:#ffffff24}#mode button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}#mode{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:#04173799;box-shadow:inset 0 0 0 1px #ffffff40}#mode button{background:none;box-shadow:none}#mode button:hover{background:#ffffff24}#mode button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}
 #new{border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d;background:var(--lemon);color:var(--ink);font:700 19px var(--hand);min-height:52px}#new:hover{background:#ffe573}#new:focus-visible{outline-color:#fff}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
 #notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
 #info{background:#04173799;box-shadow:inset 0 0 0 1px #ffffff2e;border-radius:16px;padding:14px 16px;min-height:132px}
@@ -95,6 +95,7 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 <p><b>Three boards, same rules.</b> Junior has 9 squares, classic has 16 and XL has 25. Each one comes in levels 1 to 4. On a phone, XL has a Zoom button, and you drag the board to move around.</p>
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
 </div></div></section>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>{
 // Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic, h=5 XL);
 // each is split by a diagonal. A triangle is named by its right-angle corner: 0 UL, 1 UR, 2 LL, 3 LR.
@@ -231,15 +232,31 @@ function show(center){const p=$('plate');if(!p.classList.contains('zoom')||S.sel
 function select(i,focus){S.sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true});show()}
 const snap=()=>JSON.stringify([G().val,G().notes]);
 function change(fn){const g=G();if(g.done)return;const b=snap();fn(g);if(snap()==b)return;H().u.push(b);H().r=[];const o=JSON.parse(b)[0];wrong=new Set([...wrong].filter(i=>g.val[i]==o[i]));ring=null;say('');finish();draw();save()}
-function finish(){const g=G();if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;$('board').classList.add('won');
+// Winning confetti: triangles, diamonds and strips in the game's colours, fired from both sides, then gone.
+let party=0;
+function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  c.width=W*q;c.height=H*q;c.hidden=false;x.scale(q,q);
+  const col=['#ffd83d','#ff7a59','#4fe0df','#5b9bff','#ffffff','#e0245e'],R=(a,b)=>a+Math.random()*(b-a),v=Math.sqrt(H)*31;
+  const bits=Array.from({length:W<600?130:220},(_,i)=>{const left=i%2,a=R(.7,1.4);return{x:left?-10:W+10,y:H*R(.6,.85),vx:Math.cos(a)*v*R(.5,1.5)*(left?1:-1)*Math.max(1,W/900),vy:-Math.sin(a)*v*R(.8,1.5),s:R(6,12),r:R(0,6),vr:R(-7,7),f:R(0,6),w:R(4,9),k:Math.random()*3|0,c:col[Math.random()*6|0],t:-R(0,.5)}});
+  let last=performance.now();const t0=last;
+  const frame=now=>{const d=Math.min(.04,(now-last)/1000);last=now;x.clearRect(0,0,W,H);let live=0;const age=(now-t0)/1000;
+    for(const p of bits){p.t+=d;if(p.t<0){live++;continue}p.vx*=1-1.1*d;p.vy=Math.min(p.vy+v*1.15*d,v*.3);p.x+=(p.vx+Math.sin(p.t*3+p.f)*30)*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y>H+20)continue;live++;
+      x.save();x.globalAlpha=Math.max(0,Math.min(1,(6-age)/1.2));x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.t*p.w+p.f));x.fillStyle=p.c;x.beginPath();const s=p.s;
+      if(p.k==0){x.moveTo(-s,s*.8);x.lineTo(s,s*.8);x.lineTo(0,-s*.8)}else if(p.k==1){x.moveTo(0,-s);x.lineTo(s*.8,0);x.lineTo(0,s);x.lineTo(-s*.8,0)}else x.rect(-s*.9,-s*.35,s*1.8,s*.7);
+      x.fill();x.restore()}
+    if(live&&age<6)party=requestAnimationFrame(frame);else c.hidden=true};
+  party=requestAnimationFrame(frame)}
+function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
+function finish(){const g=G();if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
   say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,SHEETS[S.cur]?'Play a new one':'New puzzle',()=>$('new').click())}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
 function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
-function step(a,b){const h=H();if(!h[a].length)return;h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
-function go(k){S.cur=k;if(typeof S.last!='object')S.last={};S.last[bd(k)]=k;if(bd(k)!='x')zoom(false);use(geo(k));build();if(!S.slots[k])S.slots[k]=makeSlot(k);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
+function step(a,b){const h=H();if(!h[a].length)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
+function go(k){calm();S.cur=k;if(typeof S.last!='object')S.last={};S.last[bd(k)]=k;if(bd(k)!='x')zoom(false);use(geo(k));build();if(!S.slots[k])S.slots[k]=makeSlot(k);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
 function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,255));
