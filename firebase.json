@@ -1,0 +1,30 @@
+{
+  "hosting": {
+    "public": "dist",
+    "predeploy": "bash tools/collect.sh",
+    "ignore": [
+      "**/.*",
+      "**/.*/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/*.mp3",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=2592000"
+          }
+        ]
+      }
+    ]
+  }
+}
