@@ -9,8 +9,16 @@ There is a puzzle of the day, the same for everyone, built from the date in the 
 
 ## Run it
 
-Everything is in `index.html`, with no build step and nothing to install. Open the file in a browser, or serve the folder with GitHub Pages:
+Everything is in `index.html` except one music track, `deliberate-thought.mp3`. There is no build step and nothing to install. Open the file in a browser, or serve the folder with GitHub Pages:
 
 1. Go to **Settings**, then **Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**.
 3. Choose the `main` branch and the `/ (root)` folder, then save.
+
+## Music credit
+
+"Deliberate Thought" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+The file here is compressed from the original.
