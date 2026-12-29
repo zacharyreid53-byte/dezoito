@@ -89,8 +89,8 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}#mode{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}#mode button{padding-inline:4px;background:none;box-shadow:none}#mode button:hover{background:#ffffff24}#mode button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}
 #nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}#nav button{min-height:52px;padding-inline:8px;font:700 17px var(--hand);background:var(--glass)}#nav button:hover{background:#ffffff40}#prev,#next{font-size:28px!important;padding:0 0 6px!important}#nav #choose,#nav #random,#start,#pro-f button{background:var(--lemon);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d}#nav #choose:hover,#nav #random:hover,#start:hover,#pro-f button:hover{background:#ffe573}
 #random{grid-column:1/-1}
-#tabs{position:fixed;z-index:4;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 16px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:22px;background:linear-gradient(140deg,#ffffff24,#ffffff0d),var(--well);border:1px solid #ffffff59;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 30px #03132e80}
-#tabs button{display:grid;justify-items:center;gap:1px;padding:5px 2px;font-size:14px;background:none;box-shadow:none;border-radius:17px;position:relative}#tabs button:hover{background:#ffffff24}#tabs [aria-current]{background:#ffffffe6!important;color:var(--ink)}#b-free .key{display:none}#b-free.locked .key{display:block;position:absolute;top:5px;left:calc(50% + 13px)}body{padding-bottom:76px}#board-slot{grid-column:1/-1}#board-slot:empty{display:none}
+#tabs{position:fixed;z-index:4;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 16px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:22px;background:linear-gradient(140deg,#ffffff24,#ffffff0d),var(--well);border:1px solid #ffffff59;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 30px #03132e80}
+#tabs button{white-space:nowrap;display:grid;justify-items:center;gap:1px;padding:5px 2px;font-size:14px;background:none;box-shadow:none;border-radius:17px;position:relative}#tabs button:hover{background:#ffffff24}#tabs [aria-current]{background:#ffffffe6!important;color:var(--ink)}#b-free .key{display:none}#b-free.locked .key{display:block;position:absolute;top:5px;left:calc(50% + 13px)}body{padding-bottom:76px}#board-slot{grid-column:1/-1}#board-slot:empty{display:none}
 #pick-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}#pick-g button{min-height:58px;padding:4px 0;background:#ffffffe6;color:var(--ink);font:700 20px/1.1 var(--hand);display:grid;place-content:center;justify-items:center}#pick-g button:hover{background:#cfe1f7}#pick-g small{font:700 13px/1.2 "Nunito Sans",sans-serif}#pick-g small:empty{display:none}#pick-g .done{background:#a5e9ea}#pick-g .going{background:#fff3b8}#pick-g [aria-current]{box-shadow:0 0 0 3px var(--lemon)}dialog p{margin:10px 0 0}
 #pro-f{margin-top:16px}#pro-f label{display:block;font-weight:700;margin-bottom:6px}#pro-f div{display:flex;gap:8px}#pro-c{flex:1;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink);text-transform:uppercase}#pro-m:empty{display:none}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
 #notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
@@ -104,8 +104,36 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 48px;margin-top:20px}
 .rule{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center}.rule svg{width:120px}.rule text{text-anchor:middle;dominant-baseline:central;font:700 30px var(--hand);fill:var(--ink)}
 #how p{margin:0;max-width:64ch}#legal{margin-top:28px;padding-top:16px;border-top:1px solid #ffffff33;font-size:14px;color:#ffffffd9}#legal p{max-width:none!important}#legal p+p{margin-top:6px!important}#legal a{color:inherit}.rule b{font:700 20px/1.25 var(--hand);display:block;margin-bottom:4px}
-#full,#pause{display:none;flex:none;padding:0 12px;font:700 16px var(--hand)}html:not(.live) #time{display:none}.play.live #pause,.play #full{display:block}.play #name .c{display:none}.play #name .n{display:block;font-size:15px}.play #name{line-height:1.2}
+#full,#pause{display:none;flex:none;padding:0 12px;font:700 16px var(--hand)}html:not(.live) #time{display:none}
+/* Outside full screen the controls are gone; a solved puzzle keeps its message, Next puzzle and Restart. */
+html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pause,.play #full{display:block}.play #name .c{display:none}.play #name .n{display:block;font-size:15px}.play #name{line-height:1.2}
 #again{width:100%;margin-top:10px}
+/* The page shows either the home screen, which fits the window without scrolling, or How to play. */
+.home #how,.help main{display:none}.help #how{padding-top:20px}#how .two{margin-top:16px}
+.home:not(.play) body{padding:0}
+.home:not(.play) main{box-sizing:border-box;height:calc(100vh - 68px - max(8px,env(safe-area-inset-bottom)));height:calc(100dvh - 68px - max(8px,env(safe-area-inset-bottom)));padding-block:12px 8px;display:flex;flex-direction:column;gap:10px}
+.home:not(.play) main>*{flex:none}
+.home:not(.play) header{padding:12px 14px}
+.home:not(.play) #plate{flex:1 1 0;min-height:176px;min-width:0;max-width:none;aspect-ratio:auto;margin:0}
+.home:not(.play) #board{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.home:not(.play) #mode:not([hidden])~.bar{display:none}
+.home:not(.play) #side:not([inert]){display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+.home:not(.play) #msg{display:contents}.home:not(.play) #msg span{flex:1 1 100%;font-size:15px;line-height:1.35}.home:not(.play) :is(#msg button,#games){flex:1 1 40%;margin:0}
+@media(max-width:899px) and (orientation:portrait){.home:not(.play) main{max-width:680px}}
+@media(max-height:620px){.home:not(.play) header{padding:8px 12px}.home:not(.play) #lv-t{display:none}.home:not(.play) main{padding-block:8px 6px;gap:8px}.home:not(.play) #nav button{min-height:46px}
+ #gate p{display:none}#gate{padding:6px}#gate>div{padding:12px}#gate h2{margin-bottom:8px;font-size:24px}#gate.plain>div{padding:0}#start{min-height:50px}}
+@media(orientation:landscape) and (min-width:540px),(min-width:900px){
+ .home:not(.play) main{display:grid;grid-template-columns:minmax(0,680px) min(360px,50%);grid-template-rows:auto auto auto auto minmax(0,1fr);justify-content:center;column-gap:clamp(12px,3vw,40px)}
+ .home:not(.play) #plate{grid-column:1;grid-row:1/6}.home:not(.play) main>:not(#plate){grid-column:2}
+ .home:not(.play) #side{align-self:start}}
+@media(max-height:700px){.home:not(.play) #side:not([inert]){padding:8px 12px;gap:6px}}
+/* On the shortest screens a solved puzzle's own Next puzzle button takes the place of the row that picks one. */
+@media(max-height:700px) and (max-width:899px){.home:not(.play) main:has(#side:not([inert])) #nav{display:none}}
+@media(max-height:620px) and (max-width:899px){.home:not(.play) #plate{min-height:130px}}
+@media(max-height:500px) and (max-width:539px){.home:not(.play) #plate{min-height:100px}.home:not(.play) #levels button{height:36px!important}.home:not(.play) :is(#mode,#nav) button{min-height:40px}.home:not(.play) header p{display:none}.home:not(.play) main{gap:6px}#gate>div{padding:8px}#start{min-height:46px}#again{margin-top:6px}#gate h2{font-size:20px;margin-bottom:6px}}
+@media(orientation:landscape) and (max-height:480px){.home:not(.play) header{padding-block:4px}.home:not(.play) header p{display:none}.home:not(.play) #levels button{height:36px!important}.home:not(.play) main{gap:4px 12px;padding-block:6px 4px}
+ .home:not(.play) :is(#mode,#nav) button{min-height:40px}.home:not(.play) #side:not([inert]){padding:6px 10px;gap:4px 6px}.home:not(.play) #msg span{font-size:14px;line-height:1.25}.home:not(.play) #side button{min-height:36px;padding-block:4px}
+ .home:not(.play) main{height:calc(100vh - 54px - max(4px,env(safe-area-inset-bottom)));height:calc(100dvh - 54px - max(4px,env(safe-area-inset-bottom)))}#tabs{padding:3px;bottom:max(4px,env(safe-area-inset-bottom));width:min(620px,calc(100% - 16px))}#tabs button{display:flex;justify-content:center;align-items:center;gap:6px}#b-free.locked .key{position:static}}
 /* Full screen play: the board as large as the screen allows, with its controls below it, or beside it on a wide screen. */
 .play,.play body{overflow:hidden}.play :is(header,#mode,#nav,#how,#tabs,#board-slot){display:none}.play body{padding:0}
 .play main{position:fixed;inset:0;z-index:5;max-width:none;margin:0;padding:6px 4px;gap:6px;grid-template:none;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);align-content:space-evenly;justify-content:stretch;overflow:auto;--rest:270px;--size:max(min(100vw - 8px,290px),min(100vw - 8px,100vh - var(--rest)))}
@@ -115,7 +143,7 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
  .play #pad{grid-template-columns:repeat(8,minmax(0,1fr))}.play #pad button{min-height:52px}.play #tools{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.play #tools button{padding:0;font-size:15px}
  .play :is(#info,#msg){height:88px;min-height:0;overflow:auto}.play #info{padding:8px 12px}.play #sum{font-size:18px}.play #need{font-size:15px;line-height:1.35;margin:0!important}
  .play #msg{flex-wrap:nowrap;background:var(--well);border-radius:16px;padding:8px 12px;font-size:15px;line-height:1.35}.play #msg span{flex:1}.play #msg button{flex:none;max-width:45%}.play #msg:empty,.play #info:has(+#msg:not(:empty)){display:none}}
-@media(max-width:380px){.play .bar{padding-left:10px;gap:8px}.play .bar b{font-size:15px}}
+@media(max-width:380px){#tabs button{font-size:13px}@media(max-width:340px){#tabs{gap:0}#tabs button{font-size:12px;padding-inline:0}}.play .bar{padding-left:10px;gap:8px}.play .bar b{font-size:15px}}
 @media(orientation:portrait) and (max-height:600px){.play main{--rest:250px}.play #pad button{min-height:46px}.play :is(#info,#msg){height:66px;padding-block:4px!important}}
 @media(orientation:portrait) and (min-height:760px){.play main{--rest:342px}.play #pad{grid-template-columns:repeat(4,minmax(0,1fr))}.play #pad button{min-height:55px}}
 @media(orientation:landscape){.play main{--size:min(100vh - 12px,100vw - 330px);grid-template-columns:var(--size) minmax(300px,380px);grid-template-rows:auto 1fr;justify-content:center;align-content:center;gap:10px 14px;padding:6px}.play #plate{grid-column:1;grid-row:1/3;margin:0}.play .bar{margin:0;align-self:end}.play #side{align-self:start;max-height:calc(100vh - 84px);overflow:auto}}
@@ -152,7 +180,7 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, P pauses, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Your games and solved puzzles are kept in this browser.</p>
 </div>
 <div id="legal"><p id="credit">Music: “Deliberate Thought” Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>). Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons: By Attribution 4.0 License</a>. Compressed to a smaller file for this game.</p><p>Copyright record, United States Copyright Office: “Desoito game instructions.” Type of work: Text. Registration number and date: TXu001581920, 2008-07-27. Date of creation: 2008. Copyright claimant: Jonathan David Reid. Authorship: text, artwork.</p></div></div></section>
-<nav id="tabs" aria-label="Puzzle menus"><button id="b-trad"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/></svg>Traditional</button><button id="b-d"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.5V6M16 2.5V6"/></svg>Daily</button><button id="b-free"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.9 0 3.200-1.400 4.300-3M14 9.500C15 8 16.100 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg><svg class="key" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 7h10v7H3z" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Freestyle</button></nav>
+<nav id="tabs" aria-label="Menu"><button id="b-trad"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/></svg>Traditional</button><button id="b-d"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.5V6M16 2.5V6"/></svg>Daily</button><button id="b-free"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.9 0 3.200-1.400 4.300-3M14 9.500C15 8 16.100 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg><svg class="key" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 7h10v7H3z" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Freestyle</button><button id="b-how"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.450-1.200 1-1.200 1.900M12 16.800v.1"/></svg>How to play</button></nav>
 <dialog id="settings" aria-labelledby="set-t"><div class="top"><h2 id="set-t">Settings</h2><button id="set-x" class="x" aria-label="Close settings">Done</button></div>
 <h3 id="bg-t">Background</h3><div id="bgs" role="radiogroup" aria-labelledby="bg-t"></div>
 <label for="set-music"><span>Music</span><input id="set-music" type="checkbox" role="switch"></label>
@@ -414,7 +442,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')+(d.wrap?` This diamond wraps from ${d.wrap=='v'?'top to bottom':'left to right'}.`:'')}
   $('name').innerHTML=`${label(S.cur)}<span class="c">, </span><span class="n">${isDaily()?shortDay():num(S.cur)?'Puzzle '+num(S.cur):'Freestyle'}</span>`;rules();
   for(const l of '1234')$('l'+l).setAttribute('aria-pressed',key(bd(S.cur),l)==lkey(S.cur));
-  for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));for(const b of ['trad','d','free'])$('b-'+b).toggleAttribute('aria-current',b==menu());$('board-slot').hidden=!isDaily();$('mode').hidden=$('nav').hidden=$('lv').hidden=isDaily();
+  for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));for(const b of ['trad','d','free','how'])$('b-'+b).toggleAttribute('aria-current',b==(helping()?'how':menu()));$('board-slot').hidden=!isDaily();$('mode').hidden=$('nav').hidden=$('lv').hidden=isDaily();
   const n=num(S.cur);$('choose').textContent=`Puzzle ${n} of ${SETS[lkey(S.cur)].length}`;$('prev').hidden=$('choose').hidden=$('next').hidden=!n;$('random').hidden=!!n;$('random').textContent=`New ${label(S.cur)} puzzle`;
   $('b-free').classList.toggle('locked',!O.pro);$('b-free').setAttribute('aria-label',O.pro?'Freestyle':'Freestyle, premium, locked');$('notes').setAttribute('aria-pressed',S.notes);
   const over=isDaily()&&G().done,shut=gated();$('undo').disabled=over||!H().u.length;$('redo').disabled=over||!H().r.length;clock();
@@ -503,11 +531,12 @@ $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};
 // Full screen play. The page fills the window itself, because iPhones don't let a web page take the whole screen;
 // where the browser does allow it, its own bars go too.
 // Leaving it pauses the game.
-let place=0;const isFull=()=>document.documentElement.classList.contains('play');
+let place=0,taken=false;const isFull=()=>document.documentElement.classList.contains('play');
 function fill(on){const r=document.documentElement;if(on==isFull())return;if(on)place=scrollY;r.classList.toggle('play',on);
-  if(on){try{r.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{})}catch{}}else{pause();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});scrollTo(0,place)}}
+  if(on){try{r.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{})}catch{}}else{pause();taken=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});scrollTo(0,place)}}
 $('full').onclick=()=>fill(false);
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fill(false)});
+// Leaving the browser's own full screen (Esc) leaves ours too. A late report of an exit we made ourselves is ignored.
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)taken=isFull();else if(taken)fill(false)});
 
 // Choosing a puzzle
 $('prev').onclick=()=>{const l=lkey(S.cur),N=SETS[l].length;go(l+'#'+((num(S.cur)+N-2)%N+1))};$('next').onclick=()=>{const l=lkey(S.cur);go(l+'#'+(num(S.cur)%SETS[l].length+1))};
@@ -526,6 +555,11 @@ $('pro-f').onsubmit=async e=>{e.preventDefault();const t=$('pro-c').value.toUppe
 // The three menus at the bottom: numbered puzzles, the daily, and random ones. Board and level choices stay inside the menu you are in.
 const menu=()=>isDaily()?'d':num(S.cur)?'trad':'free',open=l=>num(S.cur)?go(resume(l)):freestyle(l);
 const lastLevel=()=>S.lv||(isDaily()?'1':lkey(S.cur)),begun=()=>Object.keys(S.slots).find(k=>k!='d'&&!num(k)&&touched(S.slots[k])&&!S.slots[k].done);
+// How to play is a page of its own, with an address, so the browser's Back button leaves it.
+const HOW='#how-to-play',helping=()=>document.documentElement.classList.contains('help');
+function help(on,quiet){const r=document.documentElement;if(on==helping())return;r.classList.toggle('help',on);r.classList.toggle('home',!on);if(!quiet)try{on?history.pushState(null,'',HOW):history.replaceState(null,'',location.pathname+location.search)}catch{}draw();scrollTo(0,0)}
+$('b-how').onclick=()=>help(true);addEventListener('popstate',()=>help(location.hash==HOW,true));
+for(const b of ['trad','d','free'])$('b-'+b).addEventListener('click',()=>helping()&&help(false));
 $('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').onclick=()=>menu()!='free'&&freestyle(!O.pro&&begun()||lastLevel());
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
 $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
@@ -562,6 +596,7 @@ function mend(S,hist={}){if(!S?.slots)return;if(typeof S.last!='object')S.last={
 function start(d){try{const o=d?.O||JSON.parse(localStorage.getItem('dezoito-settings'))||{};for(const k in O)if(typeof o[k]==typeof O[k])O[k]=o[k]}catch{}applySettings();mend(d?.S,d?.hist);let o=valid(d?.S)?d.S:null;if(o)hist=d.hist||{};else try{o=JSON.parse(localStorage.getItem(KEY));mend(o)}catch{}
   if(valid(o))S=o;else S.slots[S.cur]=makeSlot(S.cur);use(geo(S.cur));build();
   if(moveOn())go('d');if(gated())S.sel=-1;else if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say(S.cur=='d'?dayDone():'You solved this one.',nextName(),onward);tell('show')}
+document.documentElement.classList.add(location.hash==HOW?'help':'home');
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist,O}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script></body></html>
