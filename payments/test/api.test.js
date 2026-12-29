@@ -1,0 +1,49 @@
+// The server on its own: node api.test.js, inside the emulators, with fake-stripe.js running
+const a=require('assert'),{daily}=require('../functions/puzzle.js'),API='http://127.0.0.1:5001/demo-dz/us-central1/api/',X=Date.now().toString(36);
+const user=async n=>{const r=await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:n+X+'@example.com',password:'secret1',returnSecureToken:true})}).then(r=>r.json());
+ const f=(w,b={})=>fetch(API+w,{method:'POST',headers:{authorization:'Bearer '+r.idToken,'content-type':'application/json',origin:'http://127.0.0.1:8123'},body:JSON.stringify(b)}).then(async r=>({s:r.status,...await r.json()}));f.uid=r.localId;f.idToken=r.idToken;return f};
+const S=(p)=>fetch('http://127.0.0.1:8130/test/'+p).then(r=>r.json()),date=new Date().toISOString().slice(0,10),val=daily(date).sol,wait=ms=>new Promise(f=>setTimeout(f,ms));
+const set=async(uid,o)=>{const f=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{doubleValue:v}]));const r=await fetch(`http://127.0.0.1:8085/v1/projects/demo-dz/databases/(default)/documents/plays/${date}_${uid}?${Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&')}`,{method:'PATCH',headers:{authorization:'Bearer owner'},body:JSON.stringify({fields:f})});a.equal(r.status,200)};
+let n=0;const ok=(t,c,x='')=>{if(!c)n++;console.log(c?'ok  ':'FAIL',t,c?'':JSON.stringify(x))};
+(async()=>{const[A,B,C,D,E]=await Promise.all(['a','b','c','d','e'].map(user));let r;
+ r=await fetch(API+'me',{method:'POST'});ok('no login refused',r.status==401);
+ r=await A('board',{date});ok('board needs a subscription',r.s==402,r);r=await A('name',{name:'Ann'});ok('so does a name',r.s==402,r);
+ r=await A('event',{what:'done',date,sec:100,val});ok('done without start is unranked',r.why=='nostart',r);
+ for(const u of[A,B,C,D,E])await u('event',{what:'start',date,sec:0});
+ r=await A('event',{what:'done',date,sec:100,val:val.map(()=>1)});ok('wrong answer refused',r.error=='unsolved',r);
+ r=await A('event',{what:'start',date:'2020-01-01'});ok('old date refused',r.error=='date',r);
+ // Pretend they started a while ago
+ await set(A.uid,{since:Date.now()-200e3});await set(B.uid,{since:Date.now()-300e3});await set(C.uid,{since:Date.now()-1e3});
+ r=await C('event',{what:'done',date,sec:1,val});ok('impossible time unranked',r.why=='toofast',r);
+ r=await A('event',{what:'done',date,sec:5,val});ok('A ranked',r.ranked,r);
+ r=await A('event',{what:'done',date,sec:1,val});ok('second result ignored',r.ranked,r);
+ await B('event',{what:'pause',date,sec:299});await wait(1500);await B('event',{what:'resume',date,sec:299});r=await B('event',{what:'done',date,sec:299,val});ok('B ranked',r.ranked,r);
+ // Help used: the time is kept but never ranked, even after a fresh start that claims otherwise
+ for(const u of[D,E])await set(u.uid,{since:Date.now()-100e3});
+ r=await D('event',{what:'done',date,sec:100,casual:true,val});ok('helped solve unranked',!r.ranked&&r.why=='casual',r);
+ await E('event',{what:'pause',date,sec:100,casual:true});await E('event',{what:'start',date,sec:0});r=await E('event',{what:'done',date,sec:100,casual:false,val});ok('and stays so after starting over',r.why=='casual',r);
+ r=await A('me',{date});ok('counts finishers',r.finished==2&&!r.active&&r.trial,r);
+ const pay=async u=>{const s=await u('subscribe');const q=new URL(s.url).searchParams;return S(`pay?c=${q.get('c')}&trial=${q.get('trial')}`)};
+ const pa=await pay(A);ok('Stripe message accepted',pa.hook==200,pa);r=await A('me',{date});ok('A is on the free month',r.active&&r.status=='trialing'&&!r.trial,r);
+ const we=(await S('seen')).filter(x=>x[1]=='/v1/webhook_endpoints');ok('server registers itself with Stripe, once',we.length==1&&we[0][2].url.endsWith('/api/stripe'),we);
+ const co=(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2];ok('checkout: $1.99 monthly, 30 days free',co['line_items[0][price_data][unit_amount]']=='199'&&co['line_items[0][price_data][recurring][interval]']=='month'&&co['subscription_data[trial_period_days]']=='30'&&co.success_url.startsWith('http://127.0.0.1:8123/s/'),co);
+ r=await A('board',{date});ok('A sees 2 ranked, is 1st with the server\'s time',r.total==2&&r.you.rank==1&&r.you.sec>=200&&r.you.sec<205,r);ok('paused time left out',r.rows[1].sec==299,r.rows);ok('nobody\'s id is sent',!JSON.stringify(r).includes(B.uid)&&!JSON.stringify(r).includes('@'));
+ r=await A('name',{name:'Ann '+X.slice(-4)});ok('name saved',r.name,r);r=await A('board',{date});ok('name on the board',r.rows[0].name=='Ann '+X.slice(-4),r.rows);
+ await pay(B);r=await B('name',{name:'ANN_'+X.slice(-4)});ok('look-alike name refused',r.error=='taken',r);
+ r=await A('subscribe');ok('subscribed player goes to manage',r.url?.includes('portal'),r);
+ await pay(D);r=await D('board',{date});ok('own unranked time shown, not in the list',r.mine==100&&r.why=='casual'&&!r.you&&r.total==2,r);
+ const c=(await S('subs'))[pa.id].customer;const p2=await S(`pay?c=${c}&trial=0`);r=(await S('subs'))[p2.id];ok('second subscription cancelled',r.status=='canceled'&&(await A('me',{date})).active,r);
+ await S(`set?id=${pa.id}&v=${encodeURIComponent('{"cancel_at_period_end":true}')}`);r=await A('me',{date});ok('cancelled but still open',r.active&&r.ends,r);
+ await S(`set?id=${pa.id}&v=${encodeURIComponent('{"status":"canceled"}')}`);r=await A('me',{date});ok('ended: locked, no second free month',!r.active&&!r.trial&&(await A('board',{date})).s==402,r);
+ await A('subscribe');ok('second checkout has no trial',!(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2]['subscription_data[trial_period_days]']);
+ // One-time purchase
+ r=await E('buy');ok('buy goes to checkout',r.url?.includes('/buy?'),r);const bo=(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2];ok('one payment, no subscription',bo.mode=='payment'&&bo['line_items[0][price_data][unit_amount]']=='499'&&!bo['line_items[0][price_data][recurring][interval]'],bo);ok('nothing opens before paying',!(await E('me',{date})).trad);
+ const q=new URL(r.url).searchParams,py=await S(`buy?uid=${q.get('uid')}&c=${q.get('c')}`);r=await E('me',{date});ok('paid: Traditional opens, subscription doesn\'t',r.trad&&!r.active,r);ok('can\'t pay twice',(await E('buy')).error=='owned');
+ await S('refund?id='+py.id);r=await E('me',{date});ok('refunded: closed again',!r.trad,r);ok('a subscription doesn\'t open Traditional',!(await D('me',{date})).trad);
+ r=await fetch(API+'stripe',{method:'POST',headers:{'stripe-signature':'t=1,v1=bad'},body:'{}'});ok('forged Stripe message refused',r.status==400);
+ const dox=['subs/'+A.uid,`plays/${date}_${A.uid}`,'names/ann'],st=[];for(const d of dox)st.push(await fetch('http://127.0.0.1:8085/v1/projects/demo-dz/databases/(default)/documents/'+d,{headers:{authorization:'Bearer '+A.idToken}}).then(r=>r.status));
+ for(const m of['PATCH'])st.push(await fetch('http://127.0.0.1:8085/v1/projects/demo-dz/databases/(default)/documents/subs/'+A.uid,{method:m,headers:{authorization:'Bearer '+A.idToken},body:'{"fields":{"status":{"stringValue":"active"}}}'}).then(r=>r.status));
+ ok('browser can\'t read or write any of it',st.every(s=>s==403),st);
+ r=await B('forget');ok('forget works',r.ok,r);r=await B('me',{date});ok('B is gone',r.finished==1&&!r.active&&Object.values(await S('subs')).filter(s=>s.status!='canceled').length==1,r);
+ await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:delete?key=demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({idToken:A.idToken})});await wait(4000);r=await C('me',{date});ok('login deleted elsewhere clears scores',r.finished==0,r);
+ console.log(n?n+' PROBLEMS':'all ok');process.exit(n?1:0)})().catch(e=>{console.log(e);process.exit(1)});

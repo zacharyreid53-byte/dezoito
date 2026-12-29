@@ -1,0 +1,89 @@
+// The daily leaderboard and the subscription, for the website only. The game reports the daily through 'dezoito-daily' events
+// and gives subscribers Freestyle through window.DZ.member. Rankings and subscriptions are decided by the server (functions/).
+{const API='__API__',$=i=>document.getElementById(i),slot=$('board-slot'),box=$('lb-in'),MEM='dezoito-member',DONE='dezoito-done',get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch{}};
+let user=null,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=false,naming=false,turn=0;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
+const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,move=(d,n)=>{const[y,m,q]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,q+n));return t.toISOString().slice(0,10)};
+const pretty=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('en-US',{month:'long',day:'numeric'})};
+const TERMS=first=>(first?'Free for 30 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time, right here in the game.';
+const fine=t=>el('p',{className:'lb-fine'},t+' ',el('a',{href:'terms.html',textContent:'Terms'}));
+async function api(what,body={},keep){const t=await(await acc).token();if(!t)throw Error('login');
+  const r=await fetch(API+'/'+what,{method:'POST',keepalive:!!keep,headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'server'),{status:r.status});return j}
+const later=ms=>new Promise(f=>setTimeout(f,ms));
+async function sure(f){for(let n=0;;n++)try{return await f()}catch(e){if(e.status&&e.status<500||n>2)throw e;await later(700*3**n)}}
+
+// Logins. account.js is only fetched for players who are signed in, or who ask to be.
+function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;mine=data=null;if(!u){member(null);put(DONE,null)}look()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
+// What this player paid for. Kept only so that a visit without a connection still works; the server decides.
+function member(m){put(MEM,m);window.DZPAID?.({free:m?.until>Date.now(),trad:!!m?.trad})}
+member(get(MEM));
+
+// Timing the daily
+let line=Promise.resolve();
+const report=(d,keep)=>line=line.catch(()=>{}).then(async()=>{await join();if(!user)return null;return sure(()=>api('event',d,keep))}).catch(e=>{console.warn('leaderboard',e.message);throw e});
+async function finished(d){put(DONE,{...d,uid:user?.uid,at:Date.now()});return flush()}
+async function flush(){const d=get(DONE);if(!d||!user)return;if(d.uid&&d.uid!=user.uid)return put(DONE,null);
+  try{const r=await report({...d,wait:(Date.now()-d.at)/1000});put(DONE,null);wins[d.date]=r}catch(e){if(e.status&&e.status<500){put(DONE,null);wins[d.date]={ranked:false,why:e.message}}}
+  data=null;if(mine)mine.day=null;look()}
+addEventListener('dezoito-daily',({detail:d})=>{const{what,date,sec,val}=d,casual=d.competitive===false;
+  if(what=='show'||what=='done'){if(date!=day){day=date;data=null;shown=null}wins.last=what=='done'||window.DZ.get().S.slots.d?.done?{date,sec,casual}:null}
+  if(what!='show'&&signed()){if(what=='done')finished({what,date,sec,casual,val});else report({what,date,sec,casual},what=='pause').catch(()=>{})}
+  if(what=='show'||what=='done')look()});
+const signed=()=>{try{return!!(user||localStorage.getItem('dezoito-account'))}catch{return!!user}};
+
+// What the Daily section shows
+async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
+  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day||new Date().toISOString().slice(0,10)}),day};if(me!=turn)return;member(mine.active||mine.trad?{until:mine.active?mine.until:0,trad:mine.trad}:null);if(mine.active&&day){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
+  catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
+const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
+const leave=what=>act(async()=>{location.href=(await api(what)).url;await later(8e3)});
+const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c,disabled:busy});
+function offer(){const w=wins.last,first=mine?mine.trial:true,won=!!w&&w.date==day&&!w.casual,n=mine?.finished||0;
+  return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
+    el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it without help, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
+    n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
+    el('p',{textContent:'You’ll also unlock Freestyle: endless new puzzles on every board and level.'}),
+    user?btn(first?'Start my free month':'Subscribe for $1.99 a month',leave('subscribe'),'lb-go'):btn(first?'Start my free month':'Subscribe',()=>{$('me').click();join().catch(()=>{})},'lb-go'),
+    fine(TERMS(first)+(user?'':' You’ll sign in with Google first.'))]}
+const WHY={casual:'You used Hint, Check or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
+function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];const d=data,y=d.you,today=d.date==day;
+  const row=r=>el('tr',{className:r.me?'lb-me':''},el('td',{textContent:r.rank}),el('td',{},el('span',{textContent:r.name||(r.me?'You':'Unnamed player')}),r.me&&r.name?el('small',{textContent:' You'}):null),el('td',{textContent:clock(r.sec)}));
+  const lead=y?!today?`You finished number ${y.rank} of ${d.total}.`:(y.rank==1?(d.total>1?`You’re in first place out of ${d.total}. Hold on to it.`:'You’re the first to finish. Now see if anyone can catch you.'):`You’re number ${y.rank} of ${d.total}${y.rank<d.total?`, faster than ${Math.floor((d.total-y.rank)/(d.total-1)*100)}% of the others`:''}.`):d.why?(d.mine!=null&&d.why=='casual'?`You finished in ${clock(d.mine)}. `:'')+(WHY[d.why]||''):today?(wins[day]?.why?WHY[wins[day].why]||'':wins.last?.date==day?WHY.nostart:'Finish today’s puzzle to take your place.'):'You didn’t finish this one.';
+  const go=n=>()=>{shown=move(d.date,n);data=null;look()};
+  return[el('div',{className:'lb-top'},btn('‹',go(-1),'lb-a'),el('h3',{textContent:today?'Today':pretty(d.date)}),btn('›',go(1),'lb-a')),
+    el('p',{className:'lb-lead',textContent:lead}),
+    d.rows.length?el('table',{},el('thead',{},el('tr',{},el('th',{textContent:'Rank'}),el('th',{textContent:'Player'}),el('th',{textContent:'Time'}))),el('tbody',{},...d.rows.map(row),y&&!d.rows.some(r=>r.me)?row(y):null)):el('p',{textContent:'Nobody has finished this one yet.'}),
+    el('p',{className:'lb-fine',textContent:'Only competitive times are ranked: no Hint, no Check and up to 3 undos.'}),name(),
+    el('p',{className:'lb-fine',textContent:mine.ends?`Your subscription ends on ${new Date(mine.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card under Manage subscription.':mine.status=='trialing'?`Your free month runs until ${new Date(mine.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}, then it’s $1.99 a month.`:`Your subscription renews on ${new Date(mine.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})} for $1.99.`}),
+    btn('Manage subscription',leave('manage'))]}
+function name(){if(mine.name&&!naming)return el('p',{className:'lb-who'},`You play as ${mine.name}. `,btn('Change',()=>{naming=true;draw();$('lb-name').focus()}));
+  const i=el('input',{id:'lb-name',maxLength:16,autocomplete:'off',spellcheck:false,value:mine.name||''}),f=el('form',{},el('label',{htmlFor:'lb-name',textContent:'Pick the name other players see'}),el('div',{},i,btn('Save',null)));
+  f.onsubmit=e=>{e.preventDefault();const n=i.value;act(async()=>{mine.name=(await api('name',{name:n})).name;naming=false;data=await api('board',{date:data.date})},e=>({taken:'Someone already has that name. Try another.',name:'Use 3 to 16 letters or numbers, and keep it friendly.'})[e.message]||'That didn’t save. Please try again.')()};return f}
+// The home screen must fit without scrolling, so it only gets one button; the rest opens in a window.
+const open=()=>{if(!$('lb').open)$('lb').showModal()};
+function label(){const w=wins.last,y=!!data&&data.date==day&&data.you;if(mine?.active)return y?(y.rank==1?'You’re in first place':`You’re number ${y.rank} of ${data.total}`):'Today’s leaderboard';return w&&w.date==day&&!w.casual?`${clock(w.sec)}. See where you rank`:'See where you rank'}
+function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb-open',textContent:label(),onclick:open}));$('lb-open').setAttribute('aria-haspopup','dialog');
+  const typed=$('lb-name')?.value;box.replaceChildren(...(mine?.active?table():signed()&&!mine&&!note?[el('p',{textContent:'Loading…'})]:note&&signed()&&!mine?[]:offer()).filter(Boolean),el('p',{id:'lb-m',textContent:note},...(note&&user&&!busy&&!data?[' ',btn('Try again',look)]:[])));
+  box.querySelector('#lb-m').setAttribute('role','status');const i=$('lb-name');if(i&&typed!=null&&typed!=i.value)i.value=typed;
+  const a=box.querySelectorAll('.lb-a');if(a.length){a[0].setAttribute('aria-label','Day before');a[1].setAttribute('aria-label','Day after');a[1].disabled=!data||data.date>=day}}
+
+// The two locked windows: Freestyle comes with the subscription, Traditional 6 to 25 is one payment.
+const TRAD='$4.99';
+const need=what=>()=>{if(user)return leave(what)();$('me').click();join().catch(()=>{})};
+const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
+says('pro','An endless supply of brand new puzzles for every board and level, made fresh each time. Freestyle and the daily leaderboards come together in one subscription.');
+says('trad','Puzzles 1 to 5 are free, and there are 240 more waiting: puzzles 6 to 25 on every board and level, from Junior to Extreme. Pay once and they’re yours for good.');
+// Deleting the account ends what was paid for, so its window says so first.
+const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subscription at once, and anything you bought is gone for good.'});$('me-sure')?.querySelector('p')?.after(lose);
+function shops(){lose.hidden=!(mine?.active||mine?.trad);const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
+  set('pro-buy',btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
+  set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra))}
+
+// Back from Stripe: its message to the server can take a few seconds.
+const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),got=asked.get('bought');
+if(back!=null){history.replaceState(null,'',location.pathname);$('b-d')?.click();open();if(back=='1')join().then(async()=>{for(let n=0;n<8&&!mine?.active;n++){await later(1500);mine=null;await look()}
+  note=mine?.active?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}
+else if(got!=null){history.replaceState(null,'',location.pathname);if(got=='1')join().then(async()=>{for(let n=0;n<8&&!mine?.trad;n++){await later(1500);mine=null;await look()}
+  for(const e of $('trad').querySelectorAll(':scope>:not(.top)'))e.style.display='none';$('trad').append(el('p',{id:'lb-thanks',textContent:mine?.trad?'Thank you! All 240 puzzles are unlocked, on every board and level, for good.':'Thank you! Your puzzles are on their way. Reload in a minute if they haven’t opened.'}));if(!$('trad').open)$('trad').showModal()}).catch(e=>console.warn('leaderboard',e.message))}
+else if(signed())join().then(flush).catch(()=>{});
+draw();window.DZ.daily()}

@@ -1,0 +1,124 @@
+// Dezoito's server: checks daily times, keeps the leaderboard, and handles the subscription through Stripe.
+// Every ranking and every subscription status is written here. The browser can only ask.
+const{onRequest}=require('firebase-functions/v2/https'),{defineSecret,defineString,defineInt}=require('firebase-functions/params');
+const{initializeApp}=require('firebase-admin/app'),{getAuth}=require('firebase-admin/auth'),{getFirestore,FieldValue}=require('firebase-admin/firestore');
+const Stripe=require('stripe'),{daily,cells}=require('./puzzle.js'),{active,clean,okDate,settle}=require('./rules.js');
+initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
+const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
+const PRICE=199,TRIAL=30;
+const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 6 to 25, bought once, in cents. Must match TRAD in leaderboard.js
+const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
+let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
+const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJECT=process.env.GCLOUD_PROJECT;
+// The address the player is on, if it is one of ours: Stripe sends them back there.
+const site=o=>o&&(sites().find(s=>new URL(s).origin==o)||(new RegExp(`^https://${PROJECT}--[\\w-]+\\.web\\.app$`).test(o)?o:null));
+// Stripe has a test side and a live side, and nothing carries over between them. What was bought in a test never counts live.
+const LIVE=()=>/^(sk|rk)_live_/.test(KEY.value().trim());
+async function sub(uid){const d=(await subs(uid).get()).data();return d&&!!d.live!=LIVE()?{name:d.name}:d}
+class Oops extends Error{constructor(code,status=400){super(code);this.status=status}}
+const subs=uid=>db.doc('subs/'+uid),play=(date,uid)=>db.doc(`plays/${date}_${uid}`);
+const key=n=>n.toLowerCase().replace(/[\s_.-]/g,'');
+
+async function event(uid,{what,date,sec,casual,val,wait}){
+  if(!okDate(date,Date.now()))throw new Oops('date');sec=Math.max(0,Math.min(86400,+sec||0));
+  const name=what=='done'?(await sub(uid))?.name||null:null,ref=play(date,uid);
+  return db.runTransaction(async t=>{const now=Date.now(),p=(await t.get(ref)).data();
+    if(what=='start'&&!p){t.set(ref,{uid,date,acc:0,since:now,parts:1,at:FieldValue.serverTimestamp()});return{ok:true}}
+    if(!p)return{ranked:false,why:'nostart'};
+    if(p.done)return{ranked:p.score!=null,why:p.why||null};
+    // wait: how long ago the player finished, when the result couldn't be sent at once.
+    casual=casual===true||!!p.casual; // once set it stays, even if the browser is cleared and the puzzle started over
+    const run=p.since?Math.max(0,(now-p.since)/1000-(what=='done'?Math.max(0,+wait||0):0)):0;
+    // A pause that never arrived (the phone lost its signal, or closed the page): believe the player's own clock for that stretch,
+    // but never more than really passed. Starting over in a cleared browser counts all of it.
+    if(what=='start')t.update(ref,{acc:p.acc+run,since:now,parts:p.parts+1,casual});
+    else if(what=='resume')t.update(ref,{acc:p.acc+Math.max(0,Math.min(run,sec-p.acc)),since:now,parts:p.parts+1,casual});
+    else if(what=='pause')t.update(ref,{acc:p.acc+run,since:null,casual});
+    else if(what=='help')t.update(ref,{casual:true});
+    else if(what=='done'){const z=daily(date);
+      if(!Array.isArray(val)||val.length!=z.sol.length||val.some((v,i)=>v!==z.sol[i]))throw new Oops('unsolved');
+      const r=settle({server:p.acc+run,claim:sec,parts:p.parts,casual,blanks:cells(z)});
+      t.update(ref,{done:true,since:null,casual,sec:r.sec,name,...(r.why?{why:r.why}:{score:r.score})});return{ranked:!r.why,why:r.why||null}}
+    else throw new Oops('what');
+    return{ok:true}})}
+
+const count=async q=>(await q.count().get()).data().count;
+const field=date=>db.collection('plays').where('date','==',date);
+async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date');
+  const[s,n]=await Promise.all([sub(uid),count(field(date).where('score','>=',0))]),d=s||{};
+  return{active:active(d,Date.now()),name:d.name||null,status:d.status||null,until:d.until||null,ends:!!d.ends,trial:!d.trialUsed,trad:!!d.trad,finished:n}}
+
+async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
+  const s=(await sub(uid));if(!active(s,Date.now()))throw new Oops('subscribe',402);
+  const q=field(date),[top,mine,total]=await Promise.all([q.orderBy('score').limit(50).get(),play(date,uid).get(),count(q.where('score','>=',0))]);
+  const row=p=>({name:p.name||null,sec:p.sec,score:p.score,me:p.uid==uid}),rows=top.docs.map(d=>row(d.data()));
+  rows.forEach((r,i)=>r.rank=i&&rows[i-1].score==r.score?rows[i-1].rank:i+1);
+  const m=mine.data();let you=null;if(m?.score!=null)you={...row(m),rank:1+await count(q.where('score','<',m.score))};
+  return{date,total,rows,you,why:m?.why||null,mine:m?.done?m.sec:null,open:!!m&&!m.done}}
+
+async function rename(uid,{name}){const n=clean(name);if(!n)throw new Oops('name');const s=subs(uid),want=db.doc('names/'+key(n));
+  if(!active((await s.get()).data(),Date.now()))throw new Oops('subscribe',402);
+  await db.runTransaction(async t=>{const[w,d]=await Promise.all([t.get(want),t.get(s)]);if(w.exists&&w.data().uid!=uid)throw new Oops('taken',409);
+    const old=d.data()?.name;if(old&&key(old)!=key(n))t.delete(db.doc('names/'+key(old)));t.set(want,{uid});t.set(s,{name:n},{merge:true})});
+  await eachPlay(uid,(b,r)=>b.update(r,{name:n}));return{name:n}}
+async function eachPlay(uid,f){const all=(await db.collection('plays').where('uid','==',uid).get()).docs;
+  for(let i=0;i<all.length;i+=400){const b=db.batch();all.slice(i,i+400).forEach(d=>f(b,d.ref));await b.commit()}}
+
+// Stripe is the only source for who is subscribed. Its messages can come late or twice, so each one just triggers a fresh look.
+async function refresh(uid,customer){const list=(await stripe().subscriptions.list({customer,status:'all',limit:20})).data;
+  const live=list.filter(x=>['trialing','active','past_due'].includes(x.status)).sort((a,b)=>a.created-b.created);
+  for(const x of live.slice(1))await stripe().subscriptions.cancel(x.id); // two checkouts finished at once: keep the first
+  const x=live[0]||list.sort((a,b)=>b.created-a.created)[0];if(!x)return;
+  await subs(uid).set({customer,status:x.status,until:(x.items.data[0]?.current_period_end||x.trial_end||0)*1000,ends:!!(x.cancel_at_period_end||x.cancel_at),trialUsed:true},{merge:true})}
+// Registers this server with Stripe the first time someone goes to pay, so nobody has to do it by hand.
+const EVENTS=['checkout.session.completed','charge.refunded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'];
+const conf=()=>db.doc('config/stripe-'+(LIVE()?'live':'test'));
+async function listen(){if((await conf().get()).data()?.secret)return;const url=`https://us-central1-${PROJECT}.cloudfunctions.net/api/stripe`;
+  const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id})}
+async function customer(uid,email){await listen();const d=(await sub(uid));if(d?.customer)return d.customer;
+  const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,trad:false,tradPay:null},{merge:true});return c.id}
+async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await refresh(uid,c);const d=(await sub(uid));
+  if(active(d,Date.now()))return manage(uid,b,u,home);
+  const free=!d.trialUsed;
+  const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,payment_method_types:['card'],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards and Freestyle puzzles'}}}],
+    subscription_data:{metadata:{uid},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
+    custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under Daily, Manage subscription.'}},
+    success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
+async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)throw new Oops('none',404);
+  const S=stripe(),had=(await S.billingPortal.configurations.list({active:true,limit:1})).data[0];
+  const cf=had||await S.billingPortal.configurations.create({business_profile:{headline:'Your Dezoito subscription'},features:{subscription_cancel:{enabled:true,mode:'at_period_end'},payment_method_update:{enabled:true},invoice_history:{enabled:true}}});
+  return{url:(await S.billingPortal.sessions.create({customer:c,configuration:cf.id,return_url:home+'/'})).url}}
+// One payment opens Traditional 6 to 25 on every board and level, for good. A full refund closes them again.
+async function buy(uid,b,u,home){if(!(TRAD.value()>=50))throw new Oops('notforsale');if((await sub(uid))?.trad)throw new Oops('owned',409);
+  const c=await customer(uid,u.email),meta={uid,item:'trad'};
+  const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,payment_method_types:['card'],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:TRAD.value(),product_data:{name:'Dezoito Traditional puzzles 6 to 25',description:'Every board and level: 240 more puzzles'}}}],
+    metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:'One payment, no subscription. The puzzles stay unlocked in your Dezoito account.'}},
+    success_url:home+'/?bought=1',cancel_url:home+'/?bought=0'});return{url:s.url}}
+async function paid(id){const p=await stripe().paymentIntents.retrieve(id,{expand:['latest_charge']}),{uid,item}=p.metadata||{};if(item!='trad'||!uid)return;
+  const mine=(await sub(uid));if(!mine)return; // the account is gone
+  if(p.status=='succeeded'&&!p.latest_charge?.refunded)await subs(uid).set({trad:true,tradPay:id},{merge:true});
+  else if(mine.tradPay==id)await subs(uid).set({trad:false},{merge:true})}
+async function forget(uid){const d=(await sub(uid));
+  if(d?.customer)await stripe().customers.del(d.customer).catch(e=>{if(e.code!='resource_missing')throw e}); // also ends the subscription at once
+  if(d?.name)await db.doc('names/'+key(d.name)).delete();await eachPlay(uid,(b,r)=>b.delete(r));await subs(uid).delete();return{ok:true}}
+
+async function hook(q,r){let e;try{e=stripe().webhooks.constructEvent(q.rawBody,q.get('stripe-signature'),(await conf().get()).data().secret)}catch{return r.status(400).send('signature')}
+  const o=e.data.object;if(e.type=='charge.refunded'||e.type=='checkout.session.completed'&&o.mode=='payment'){if(o.payment_intent)await paid(o.payment_intent)}
+  else if(/^customer\.subscription\./.test(e.type)||e.type=='checkout.session.completed'){
+    const c=await stripe().customers.retrieve(o.customer);if(!c.deleted&&c.metadata.uid)await refresh(c.metadata.uid,c.id)}
+  r.send('ok')}
+
+const DO={event,me,board,name:rename,subscribe,buy,manage,forget};
+// A login can also be deleted outside the game, in Firebase itself.
+exports.gone=require('firebase-functions/v1').runWith({secrets:[KEY],maxInstances:2}).auth.user().onDelete(u=>forget(u.uid));
+exports.api=onRequest({secrets:[KEY],maxInstances:5,region:'us-central1'},async(q,r)=>{try{
+  const what=q.path.replace(/^\/(api\/)?/,'');if(what=='stripe'&&q.method=='POST')return await hook(q,r);
+  const o=q.get('origin'),home=site(o);if(home)r.set({'Access-Control-Allow-Origin':o,Vary:'Origin','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Max-Age':'3600'});
+  if(q.method=='OPTIONS')return r.status(204).end();if(q.method!='POST'||!Object.hasOwn(DO,what))return r.status(404).json({error:'path'});
+  const m=/^Bearer (.+)$/.exec(q.get('authorization')||'');let u;try{u=await getAuth().verifyIdToken(m[1])}catch{throw new Oops('login',401)}
+  // Sent while the page closes, the body arrives as plain text.
+  let b=q.body;if(typeof b=='string')try{b=JSON.parse(b)}catch{throw new Oops('body')}
+  r.json(await DO[what](u.uid,b||{},u,home||sites()[0]))
+}catch(e){if(!(e instanceof Oops))console.error(e);r.status(e.status&&e instanceof Oops?e.status:500).json({error:e instanceof Oops?e.message:'server'})}});

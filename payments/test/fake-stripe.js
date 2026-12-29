@@ -1,0 +1,23 @@
+// A stand-in for Stripe, for tests only: just the calls the server makes, with real webhook signatures.
+const http=require('http'),qs=require('querystring'),Stripe=require('../functions/node_modules/stripe'),sg=new Stripe('sk_test_x');
+const cus={},subs={},pis={},conf=[],seen=[];let n=0;const HOOK='http://127.0.0.1:5001/demo-dz/us-central1/api/stripe';
+const tell=(type,object)=>{const b=JSON.stringify({id:'evt_'+ ++n,object:'event',type,data:{object}});return fetch(HOOK,{method:'POST',headers:{'content-type':'application/json','stripe-signature':sg.webhooks.generateTestHeaderString({payload:b,secret:'whsec_fake'})},body:b}).then(r=>r.status)};
+const list=a=>({object:'list',data:a,has_more:false});
+http.createServer((q,r)=>{let b='';q.on('data',c=>b+=c).on('end',async()=>{const u=new URL(q.url,'http://x'),p=u.pathname,o=qs.parse(b),J=(x,s=200)=>{r.writeHead(s,{'content-type':'application/json','access-control-allow-origin':'*'});r.end(JSON.stringify(x))};let m;seen.push([q.method,p,o]);
+ if(p=='/test/seen')return J(seen);
+ if(p=='/test/pay'){const c=u.searchParams.get('c'),trial=u.searchParams.get('trial')=='1',now=Date.now()/1000|0,id='sub_'+ ++n;subs[id]={id,object:'subscription',customer:c,status:trial?'trialing':'active',created:now+n,cancel_at_period_end:false,items:{data:[{current_period_end:now+30*86400}]}};return J({id,hook:await tell('customer.subscription.created',subs[id])})}
+ if(p=='/test/set'){const s=subs[u.searchParams.get('id')];Object.assign(s,JSON.parse(u.searchParams.get('v')));if(u.searchParams.get('end'))s.items.data[0].current_period_end=+u.searchParams.get('end');return J({hook:await tell('customer.subscription.updated',s)})}
+ if(p=='/test/buy'){const id='pi_'+ ++n;pis[id]={id,object:'payment_intent',status:'succeeded',metadata:{uid:u.searchParams.get('uid'),item:'trad'},latest_charge:{refunded:false}};return J({id,hook:await tell('checkout.session.completed',{object:'checkout.session',mode:'payment',customer:u.searchParams.get('c'),payment_intent:id})})}
+ if(p=='/test/refund'){const id=u.searchParams.get('id');pis[id].latest_charge.refunded=true;return J({hook:await tell('charge.refunded',{object:'charge',payment_intent:id})})}
+ if(m=/^\/v1\/payment_intents\/(\w+)$/.exec(p))return J(pis[m[1]]||{},pis[m[1]]?200:404);
+ if(p=='/test/subs')return J(subs);
+ if(p=='/v1/webhook_endpoints'){return J({id:'we_1',object:'webhook_endpoint',secret:'whsec_fake',url:o.url})}
+ if(p=='/v1/customers'&&q.method=='POST'){const id='cus_'+ ++n;cus[id]={id,object:'customer',email:o.email,metadata:{uid:o['metadata[uid]']}};return J(cus[id])}
+ if(m=/^\/v1\/customers\/(\w+)$/.exec(p)){const c=cus[m[1]];if(!c)return J({error:{code:'resource_missing',type:'invalid_request_error',message:'no'}},404);if(q.method=='DELETE'){for(const s of Object.values(subs))if(s.customer==c.id)s.status='canceled';delete cus[c.id];return J({id:c.id,deleted:true})}return J(c)}
+ if(p=='/v1/subscriptions')return J(list(Object.values(subs).filter(s=>s.customer==u.searchParams.get('customer'))));
+ if((m=/^\/v1\/subscriptions\/(\w+)$/.exec(p))&&q.method=='DELETE'){subs[m[1]].status='canceled';return J(subs[m[1]])}
+ if(p=='/v1/checkout/sessions')return J({id:'cs_'+ ++n,object:'checkout.session',url:'http://127.0.0.1:8130/'+(o.mode=='payment'?'buy?uid='+o['metadata[uid]']+'&':'pay?')+'c='+o.customer+'&trial='+(o['subscription_data[trial_period_days]']?1:0)});
+ if(p=='/v1/billing_portal/configurations'){if(q.method=='GET')return J(list(conf));conf.push({id:'bpc_'+ ++n,object:'billing_portal.configuration'});return J(conf.at(-1))}
+ if(p=='/v1/billing_portal/sessions')return J({id:'bps_1',url:'http://127.0.0.1:8130/portal?c='+o.customer});
+ if(p=='/pay'||p=='/buy'||p=='/portal'){r.writeHead(200,{'content-type':'text/html'});return r.end('<h1>'+p)}
+ J({error:{message:'fake: '+p}},404)})}).listen(8130);
