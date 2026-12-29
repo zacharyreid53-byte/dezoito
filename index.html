@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Dezoito</title>
-<meta name="description" content="A number puzzle: every square holds 1 to 8 once, every diamond adds up to 18. 300 numbered puzzles and a daily one, on junior, classic and extreme boards, none needing a guess.">
+<meta name="description" content="A number puzzle: every square holds 1 to 8 once, every diamond adds up to 18. 300 numbered puzzles, 60 of them free, and a free daily one, on junior, classic and extreme boards, none needing a guess.">
 <meta property="og:title" content="Dezoito">
-<meta property="og:description" content="A number puzzle: every square holds 1 to 8 once, every diamond adds up to 18. 300 numbered puzzles and a daily one, on junior, classic and extreme boards, none needing a guess.">
+<meta property="og:description" content="A number puzzle: every square holds 1 to 8 once, every diamond adds up to 18. 300 numbered puzzles, 60 of them free, and a free daily one, on junior, classic and extreme boards, none needing a guess.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -71,7 +71,7 @@ input[role=switch]{appearance:none;-webkit-appearance:none;flex:none;margin:0;wi
 input[role=switch]::after{content:"";position:absolute;inset:3px auto 3px 3px;width:24px;border-radius:50%;background:#fff;transition:transform .15s}
 input[role=switch]:checked{background:var(--lemon)}input[role=switch]:checked::after{transform:translateX(22px);background:var(--ink)}
 dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles input{position:absolute;opacity:0}#styles span{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:14px;background:var(--deep);box-shadow:inset 0 0 0 1px #ffffff40;font-weight:700;font-size:15px;cursor:pointer}#styles input:checked+span{background:var(--tile);color:var(--ink)}#styles input:focus-visible+span{outline:3px solid var(--lemon);outline-offset:2px}#music-note{margin:8px 0 0;font-size:15px}#music-note:empty{display:none}#set-vol{flex:1;max-width:220px;height:32px;margin:0;accent-color:var(--lemon);cursor:pointer}#set-vol:disabled{opacity:.4;cursor:default}
-#plate{position:relative;container-type:inline-size}#plate.counting{overflow:hidden!important}:is(.counting,.gated) #ring{visibility:hidden}:is(.counting,.gated) #board{opacity:.38}:is(.counting,.gated) #board{filter:blur(9px);filter:blur(2.4cqw)}:is(.counting,.gated) .cell path{fill:#fffffff5!important}:is(.counting,.gated) .cell.alt path{fill:#dff0fcf0!important}#side[inert]{opacity:.55}
+#plate{position:relative;container-type:inline-size}#plate.counting{overflow:hidden!important}:is(.counting,.gated) #ring{visibility:hidden}:is(.counting,.gated) #board{opacity:.62}:is(.counting,.gated) #board{filter:blur(2.5px)}:is(.counting,.gated) .cell text{display:none}:is(.counting,.gated) .cell path{fill:#fffffff5!important}:is(.counting,.gated) .cell.alt path{fill:#dff0fcf0!important}#side[inert]{opacity:.55}
 #gate{position:absolute;inset:0;display:grid;place-items:center;padding:16px}#gate>div{background:#0b1c3aeb;border-radius:22px;padding:22px;text-align:center;width:min(300px,100%);box-shadow:0 18px 40px #03132e80}#gate.plain>div{background:none;box-shadow:none;width:min(240px,100%)}#gate.plain :is(h2,p){display:none}#gate p{margin:8px 0 16px;font-size:15px}#start{font:700 24px var(--hand);width:100%;min-height:58px}
 #count{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer}
 #count b{width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(80px,22vmin,150px)/1 var(--hand);color:var(--ink);background:var(--lemon);box-shadow:0 18px 40px #03132e80,inset 0 2px 0 #fff;animation:tick .9s ease-out both}
@@ -80,12 +80,12 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 @media(max-width:600px),(min-width:900px){header{gap:8px!important}h1{font-size:34px!important}}
 .bar{background:var(--glass);border-radius:14px;padding:6px 14px;min-height:44px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}:is(#mode,#lv){display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}:is(#mode,#lv) button{padding-inline:4px;background:none;box-shadow:none}:is(#mode,#lv) button:hover{background:#ffffff24}:is(#mode,#lv) button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}#lv{grid-template-columns:repeat(4,1fr)}#lv button{white-space:nowrap}
-#nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}#nav button{min-height:52px;padding-inline:8px;font:700 17px var(--hand);background:var(--glass)}#nav button:hover{background:#ffffff40}#prev,#next{font-size:28px!important;padding:0 0 6px!important}#nav #choose,#nav #random,#start,#pro-f button{background:var(--lemon);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d}#nav #choose:hover,#nav #random:hover,#start:hover,#pro-f button:hover{background:#ffe573}
+#nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}#nav button{min-height:52px;padding-inline:8px;font:700 17px var(--hand);background:var(--glass)}#nav button:hover{background:#ffffff40}#prev,#next{font-size:28px!important;padding:0 0 6px!important}#nav #choose,#nav #random,#start,:is(#pro-f,#trad-f) button{background:var(--lemon);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d}#nav #choose:hover,#nav #random:hover,#start:hover,:is(#pro-f,#trad-f) button:hover{background:#ffe573}
 #random{grid-column:1/-1}
 #tabs{position:fixed;z-index:4;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 16px));display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:22px;background:linear-gradient(140deg,#ffffff24,#ffffff0d),var(--well);border:1px solid #ffffff59;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 30px #03132e80}
 #tabs button{white-space:nowrap;display:grid;justify-items:center;gap:1px;padding:5px 2px;font-size:14px;background:none;box-shadow:none;border-radius:17px;position:relative}#tabs button:hover{background:#ffffff24}#tabs [aria-current]{background:#ffffffe6!important;color:var(--ink)}#b-free .key{display:none}#b-free.locked .key{display:block;position:absolute;top:5px;left:calc(50% + 13px)}body{padding-bottom:76px}#board-slot{grid-column:1/-1}#board-slot:empty{display:none}
-#pick-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}#pick-g button{min-height:58px;padding:4px 0;background:#ffffffe6;color:var(--ink);font:700 20px/1.1 var(--hand);display:grid;place-content:center;justify-items:center}#pick-g button:hover{background:#cfe1f7}#pick-g small{font:700 13px/1.2 "Nunito Sans",sans-serif}#pick-g small:empty{display:none}#pick-g .done{background:#a5e9ea}#pick-g .going{background:#fff3b8}#pick-g [aria-current]{box-shadow:0 0 0 3px var(--lemon)}dialog p{margin:10px 0 0}
-#pro-f{margin-top:16px}#pro-f label{display:block;font-weight:700;margin-bottom:6px}#pro-f div{display:flex;gap:8px}#pro-c{flex:1;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink);text-transform:uppercase}#pro-m:empty{display:none}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
+#pick-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}#pick-g button{min-height:58px;padding:4px 0;background:#ffffffe6;color:var(--ink);font:700 20px/1.1 var(--hand);display:grid;place-content:center;justify-items:center}#pick-g button:hover{background:#cfe1f7}#pick-g small{font:700 13px/1.2 "Nunito Sans",sans-serif}#pick-g small:empty{display:none}#pick-g .shut{background:#ffffff8c}#pick-g .shut svg{width:14px;height:14px}#pick-g .done{background:#a5e9ea}#pick-g .going{background:#fff3b8}#pick-g [aria-current]{box-shadow:0 0 0 3px var(--lemon)}dialog p{margin:10px 0 0}
+:is(#pro-f,#trad-f){margin-top:16px}:is(#pro-f,#trad-f) label{display:block;font-weight:700;margin-bottom:6px}:is(#pro-f,#trad-f) div{display:flex;gap:8px}:is(#pro-c,#trad-c){flex:1;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink);text-transform:uppercase}:is(#pro-m,#trad-m):empty{display:none}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
 #notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
 #info{background:var(--well);box-shadow:inset 0 0 0 1px #ffffff2e;border-radius:16px;padding:14px 16px;min-height:132px}
 #info p{margin:0}#sum{font:700 23px/1.3 var(--hand)}#need{margin-top:4px!important}
@@ -141,6 +141,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 @media(orientation:portrait) and (min-height:760px){.play main{--rest:342px}.play #pad{grid-template-columns:repeat(4,minmax(0,1fr))}.play #pad button{min-height:55px}}
 @media(orientation:landscape){.play main{--size:min(100vh - 12px,100vw - 330px);grid-template-columns:var(--size) minmax(300px,380px);grid-template-rows:auto 1fr;justify-content:center;align-content:center;gap:10px 14px;padding:6px}.play #plate{grid-column:1;grid-row:1/3;margin:0}.play .bar{margin:0;align-self:end}.play #side{align-self:start;max-height:calc(100vh - 84px);overflow:auto}}
 @media(orientation:landscape) and (max-height:560px){.play #side{padding:8px;gap:6px}.play #pad{grid-template-columns:repeat(8,minmax(0,1fr))}.play #pad button{min-height:44px}.play #info{min-height:0;padding:8px 12px}.play :is(#games,#msg:empty,#info:has(+#msg:not(:empty))){display:none}}
+@media(orientation:landscape) and (min-height:561px) and (max-height:800px){.play #info{min-height:84px;padding-block:8px}.play #side{gap:9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #me{display:block;width:100%;min-height:48px;margin:14px 0 4px;background:#fff;color:var(--ink)}#me:hover{background:var(--lemon)}
 #me-d p{margin:12px 0}#me-d p:empty{display:none}#me-who{font-weight:700;overflow-wrap:anywhere}#me-out label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:700}#me-age{width:24px;height:24px;margin:0;order:-1;accent-color:var(--lemon)}#me-go,#me-d .row button{width:100%;min-height:48px}#me-go{background:#fff;color:var(--ink);margin-top:14px}#me-d .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#me-yes{background:var(--red)}#me-d .fine{font-size:14px}#me-d a{color:inherit}
@@ -168,7 +169,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <div class="rule"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"><path d="M100 0L0 0L100 100Z" fill="#ffffff" stroke="#13213f" stroke-width="3"></path><text x="69" y="32.00000000000001">6</text><path d="M0 100L100 100L0 0Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="31.000000000000007" y="68">5</text><path d="M100 0L200 0L100 100Z" fill="#ffffff" stroke="#13213f" stroke-width="3"></path><text x="131" y="32.00000000000001">8</text><path d="M200 100L100 100L200 0Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="169" y="68">3</text><path d="M0 100L100 100L0 200Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="31.000000000000007" y="131.99999999999997">2</text><path d="M100 200L0 200L100 100Z" fill="#ffffff" stroke="#13213f" stroke-width="3"></path><text x="69" y="168.00000000000003">7</text><path d="M200 100L100 100L200 200Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="169" y="131.99999999999997">4</text><path d="M100 200L200 200L100 100Z" fill="#ffffff" stroke="#13213f" stroke-width="3"></path><text x="131" y="168.00000000000003">1</text><rect x="88" y="88" width="24" height="24" fill="#13213f"></rect></svg><p><b>Squares: numbers 1 to 8 (no repeats)</b><span id="r-sq">The classic gameboard has 16 overlapping squares, each divided into 8 triangular cells centered by a small, dark box.</span></p></div>
 <div class="rule"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"><path d="M100 100L0 100L100 0Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="69" y="68.00000000000001">3</text><path d="M100 100L200 100L100 0Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="130.99999999999997" y="68.00000000000001">4</text><path d="M100 100L0 100L100 200Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="69" y="132.00000000000003">4</text><path d="M100 100L200 100L100 200Z" fill="#a5e9ea" stroke="#13213f" stroke-width="3"></path><text x="130.99999999999997" y="132.00000000000003">7</text></svg><p><b>Diamonds: four numbers sum to 18</b>Diamonds contain four triangular cells outlined by dashed lines. The four numbers in each diamond may be duplicated.</p></div>
 <p><b>Edges wrap around.</b> A half-diamond on the top edge joins the one straight below it on the bottom edge, and the left and right edges join the same way. Each pair must also add up to 18. Select one of those cells to see its other half outlined.</p>
-<p><b>Traditional.</b> Each level has 25 numbered puzzles, the same for everyone. Press Start to begin, and the timer runs after a short countdown. Every puzzle has one answer that logic can reach without a guess, and opens with at least two cells you can work out straight from the clues.</p>
+<p><b>Traditional.</b> Each level has 25 numbered puzzles, the same for everyone. Puzzles 1 to 5 are free on every board and level, and 6 to 25 are premium. Press Start to begin, and the timer runs after a short countdown. Every puzzle has one answer that logic can reach without a guess, and opens with at least two cells you can work out straight from the clues.</p>
 <p><b>Freestyle.</b> Random puzzles, made fresh each time for any board and level. This is a premium feature.</p>
 <p><b>Three boards, same rules.</b> Junior has 9 squares, classic has 16 and extreme has 21. Each one comes in levels 1 to 4, and higher levels start with fewer numbers.</p>
 <p><b>Daily.</b> The puzzle of the day is a classic level 2 puzzle, the same for everyone, that changes at midnight. Press Start when you’re ready: you get one try, so you can undo but not restart. Solve it on days in a row to build a streak. A daily time is competitive if you don’t use Hint or Check and undo at most 3 times. The game warns you before you go past that, and your time and streak still count.</p>
@@ -196,8 +197,11 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <dialog id="pick" aria-labelledby="pick-t"><div class="top"><h2 id="pick-t"></h2><button id="pick-x" class="x">Done</button></div><p id="pick-n"></p><div id="pick-g"></div></dialog>
 <dialog id="fair" aria-labelledby="fair-t" aria-describedby="fair-p"><h2 id="fair-t"></h2><p id="fair-p"></p><div class="pair"><button id="fair-no" class="x" autofocus>Go back</button><button id="fair-go"></button></div></dialog>
 <dialog id="pro" aria-labelledby="pro-t"><div class="top"><h2 id="pro-t">Freestyle</h2><button id="pro-x" class="x">Done</button></div>
-<p>An endless supply of random puzzles for every board and level, made fresh each time. This is a premium feature, and it isn’t on sale yet.</p><p>Traditional and Daily don’t need a code.</p>
+<p>An endless supply of random puzzles for every board and level, made fresh each time. This is a premium feature, and it isn’t on sale yet.</p><p>Daily and Traditional puzzles 1 to 5 are free.</p><div id="pro-buy" hidden></div>
 <form id="pro-f"><label for="pro-c">Unlock code</label><div><input id="pro-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="pro-m" role="status"></p></form></dialog>
+<dialog id="trad" aria-labelledby="trad-t"><div class="top"><h2 id="trad-t">Puzzles 6 to 25</h2><button id="trad-x" class="x">Done</button></div>
+<p>Puzzles 1 to 5 are free on every board and level. Puzzles 6 to 25 will be a one-time purchase, and they aren’t on sale yet.</p><p>Anything you already started or solved stays open.</p><div id="trad-buy" hidden></div>
+<form id="trad-f"><label for="trad-c">Unlock code</label><div><input id="trad-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="trad-m" role="status"></p></form></dialog>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>{
 // Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic and XL).
@@ -414,8 +418,14 @@ function warn(why,label,act){const g=G();if(!isDaily()||g.casual)return act();
 const casual=g=>{g.casual=true;(S.comp=S.comp||{})[g.date]=false};
 // Numbered puzzles: what is solved (S.solved, best time in seconds), and where to go next.
 const touched=s=>!!s&&(s.notes.some(x=>x)||s.val.some((x,i)=>x!=s.given[i])),solved=k=>S.solved?.[k]!=null;
-function nextOpen(l,from=0){const N=SETS[l].length;for(let i=0;i<N;i++){const k=l+'#'+((from+i)%N+1);if(!solved(k))return k}return l+'#'+(from%N+1)}
-const resume=l=>S.at?.[l]&&!solved(S.at[l])?S.at[l]:nextOpen(l);
+// What is premium: Freestyle, and numbered puzzles 6 to 25. The unlock code (O.pro) opens both. An add-on can open either
+// one for this visit with DZPAID({free:true}) or DZPAID({trad:true}); that is never saved.
+let paid={free:false,trad:false};const FREE=5,canFree=()=>O.pro||paid.free,canTrad=()=>O.pro||paid.trad;
+// A numbered puzzle that was started or solved before the lock stays open.
+const playable=k=>num(k)<=FREE||canTrad()||solved(k)||!!S.slots[k]?.started||touched(S.slots[k]);
+const todo=l=>SETS[l].map((_,i)=>l+'#'+(i+1)).filter(k=>playable(k)&&!solved(k));
+function nextOpen(l,from=0){const a=todo(l);return a.find(k=>num(k)>from)||a[0]||l+'#1'}
+const resume=l=>S.at?.[l]&&!solved(S.at[l])&&playable(S.at[l])?S.at[l]:nextOpen(l);
 
 function streak(){let n=0,s=today();if(S.daily?.[s]==null)s=ymd(day(s,-1));while(S.daily?.[s]!=null){n++;s=ymd(day(s,-1))}return n}
 function makeSlot(k){use(geo(k));if(k=='d'){const date=today(),p=daily(date);return{...slot(DAILY,p.given,p.sol),date}}if(num(k)){const g=[...SETS[lkey(k)][num(k)-1]].map(Number),C=masks(g);solve(C,3);return slot(lv(k),g,C.map(low))}const l=lv(k),p=generate(l);return slot(l,p.given,p.sol)}
@@ -459,7 +469,7 @@ function draw(){const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel
   for(const l of '1234')$('l'+l).setAttribute('aria-pressed',key(bd(S.cur),l)==lkey(S.cur));
   for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));for(const b of ['trad','d','free'])$('b-'+b).toggleAttribute('aria-current',!helping()&&b==menu());$('board-slot').hidden=!isDaily();$('mode').hidden=$('nav').hidden=$('lv').hidden=isDaily();
   const n=num(S.cur);$('choose').textContent=`Puzzle ${n} of ${SETS[lkey(S.cur)].length}`;$('prev').hidden=$('choose').hidden=$('next').hidden=!n;$('random').hidden=!!n;$('random').textContent=`New ${label(S.cur)} puzzle`;
-  $('b-free').classList.toggle('locked',!O.pro);$('b-free').setAttribute('aria-label',O.pro?'Freestyle':'Freestyle, premium, locked');$('notes').setAttribute('aria-pressed',S.notes);
+  $('b-free').classList.toggle('locked',!canFree());$('b-free').setAttribute('aria-label',canFree()?'Freestyle':'Freestyle, premium, locked');$('notes').setAttribute('aria-pressed',S.notes);
   const over=isDaily()&&G().done,shut=gated();$('undo').disabled=over||!H().u.length;const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);$('redo').disabled=over||!H().r.length;clock();
   $('restart').hidden=isDaily();$('gate').hidden=!shut;$('plate').classList.toggle('gated',shut);const held=paused();$('gate').classList.toggle('plain',!isDaily()&&!held);
   document.documentElement.classList.toggle('live',live&&!G().done);$('start').textContent=held?'Resume':'Start';$('again').hidden=!held||isDaily();
@@ -493,9 +503,9 @@ const took=g=>O.time?` in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}`:'';
 const NOT=' This time isn’t competitive.';
 function dayDone(){const n=streak();return `You solved today’s puzzle${took(G())}.${n>1?` That’s ${n} days in a row.`:''}${G().casual?NOT:''} The next one comes at midnight.`}
 // The button after a win: the next numbered puzzle, or another random one for players who have those.
-const nextName=()=>num(S.cur)||isDaily()||!O.pro?'Next puzzle':'New puzzle';
-function onward(){if(!num(S.cur)&&!isDaily()&&O.pro)return fresh();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
-function finish(){const g=G();if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=SETS[l].filter((_,i)=>!solved(l+'#'+(i+1))).length;more=left?` ${left} left in ${label(l)}.`:` That’s every ${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');
+const nextName=()=>num(S.cur)&&!todo(lkey(S.cur)).length?'All puzzles':num(S.cur)||isDaily()||!canFree()?'Next puzzle':'New puzzle';
+function onward(){if(!num(S.cur)&&!isDaily()&&canFree())return fresh();if(num(S.cur)&&!todo(lkey(S.cur)).length)return $('choose').click();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
+function finish(){const g=G();if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=todo(l).length,all=SETS[l].every((_,i)=>playable(l+'#'+(i+1)));more=left?` ${left}${all?'':' free'} left in ${label(l)}.`:` That’s every ${all?'':'free '}${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');
   say(`Solved${took(g)}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`+more,nextName(),onward)}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
 function put(n,force){if(gated())return;const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
@@ -513,7 +523,7 @@ function countdown(){endCount();const p=$('plate'),b=p.getBoundingClientRect(),s
   let n=3;const tick=()=>{if(!n)return endCount();const e=document.createElement('b');e.textContent=n--;$('count').replaceChildren(e);counting=setTimeout(tick,900)};tick()}
 addEventListener('click',e=>{if(!counting)return;endCount();if(!e.target.closest?.('#gear,#mode,#lv,#nav,#games,#msg,#full')){e.stopPropagation();e.preventDefault()}},true);
 addEventListener('keydown',e=>{if(!counting||e.key=='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;endCount();if(e.key=='Escape'||!e.target.closest?.('button')){e.stopImmediatePropagation();e.preventDefault()}},true);
-function go(k){live=false;calm();endCount();const was=S.cur;if(was!=k&&num(was)&&S.slots[was]&&(S.slots[was].done||!touched(S.slots[was]))){delete S.slots[was];delete hist[was]}
+function go(k){live=false;calm();endCount();const was=S.cur;if(was!=k&&num(was)&&S.slots[was]&&(S.slots[was].done||!S.slots[was].started&&!touched(S.slots[was]))){delete S.slots[was];delete hist[was]}
   S.cur=k;S.last=S.last||{};S.at=S.at||{};if(k!='d'){S.last[bd(k)]=S.lv=lkey(k);if(num(k))S.at[lkey(k)]=k}else if(stale()){delete S.slots.d;hist.d=null}use(geo(k));build();S.slots[k]=S.slots[k]||makeSlot(k);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say(k=='d'?dayDone():'You solved this one.',nextName(),onward);else finish();draw();save();tell('show')}
 function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
   if(old&&!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
@@ -539,7 +549,7 @@ function sameTry(){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}cons
   if(!a||!b||a.date!=b.date||a.done||!(b.done||b.started&&(!a.started||b.sec>a.sec)))return;
   S.slots.d=b;hist.d=null;S.daily={...S.daily,...o.daily};if(isDaily())go('d')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sameTry()});addEventListener('storage',e=>{if(e.key==KEY&&(document.hidden||gated()))sameTry()});
-$('start').onclick=()=>{sameTry();if(!gated())return;const fresh=!G().started;live=G().started=true;if(fresh)S.sel=-1;draw();save();fill(true);if(fresh)countdown();tell(fresh?'start':'resume')};
+$('start').onclick=()=>{sameTry();if(!gated())return;if(num(S.cur)&&!playable(S.cur))return lockTrad(S.cur);const fresh=!G().started;live=G().started=true;if(fresh)S.sel=-1;draw();save();fill(true);if(fresh)countdown();tell(fresh?'start':'resume')};
 function pause(){if(!live||G().done)return;endCount();$('fair').close();live=false;draw();save();tell('pause')}
 $('pause').onclick=pause;$('again').onclick=()=>$('restart').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -560,19 +570,21 @@ $('full').onclick=()=>fill(false);
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)taken=isFull();else if(taken)fill(false)});
 
 // Choosing a puzzle
-$('prev').onclick=()=>{const l=lkey(S.cur),N=SETS[l].length;go(l+'#'+((num(S.cur)+N-2)%N+1))};$('next').onclick=()=>{const l=lkey(S.cur);go(l+'#'+(num(S.cur)%SETS[l].length+1))};
-$('choose').onclick=()=>{const l=lkey(S.cur),a=SETS[l].map((_,i)=>{const k=l+'#'+(i+1),d=solved(k),t=!d&&touched(S.slots[k]);return `<button id="p${i+1}" data-k="${k}" class="${d?'done':t?'going':''}"${k==S.cur?' aria-current="true"':''} aria-label="Puzzle ${i+1}${d?', solved':t?', in progress':''}">${i+1}<small>${d?'Solved':t?'Started':''}</small></button>`});
+$('prev').onclick=()=>{const l=lkey(S.cur),N=SETS[l].length;let n=num(S.cur);do n=(n+N-2)%N+1;while(!playable(l+'#'+n));go(l+'#'+n)};$('next').onclick=()=>{const l=lkey(S.cur);visit(l+'#'+(num(S.cur)%SETS[l].length+1))};
+$('choose').onclick=()=>{const l=lkey(S.cur),a=SETS[l].map((_,i)=>{const k=l+'#'+(i+1),d=solved(k),t=!d&&touched(S.slots[k]),x=!playable(k);return `<button id="p${i+1}" data-k="${k}" class="${d?'done':t?'going':x?'shut':''}"${k==S.cur?' aria-current="true"':''} aria-label="Puzzle ${i+1}${d?', solved':t?', in progress':x?', premium, locked':''}">${i+1}<small>${d?'Solved':t?'Started':x?KEYICON:''}</small></button>`});
   $('pick-t').textContent=label(l);$('pick-n').textContent=`${SETS[l].filter((_,i)=>solved(l+'#'+(i+1))).length} of ${a.length} solved`;$('pick-g').innerHTML=a.join('');$('pick').showModal()};
-$('pick-g').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){$('pick').close();if(k!=S.cur)go(k)}};
-// Random puzzles are premium. The check runs in the browser, so it can be bypassed; the code itself is not in this file, only its fingerprint.
+$('pick-g').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){$('pick').close();if(k!=S.cur)visit(k)}};
+// The unlock code is checked in the browser, so the lock can be bypassed; the code itself is not in this file, only its fingerprint.
 // A random game that was under way before the lock can still be finished.
 const PRO='35a6bf653224f671306434ccd944d3ec719fa3c290ea22ac2b85c0c088c06799';
-const lock=()=>{$('pro-m').textContent='';$('pro').showModal()};
-function freestyle(l){const s=S.slots[l];if(!O.pro&&!(s&&!s.done&&touched(s)))return lock();if(s?.done){delete S.slots[l];delete hist[l]}go(l)}
-$('random').onclick=()=>O.pro?fresh():lock();
-$('pro-f').onsubmit=async e=>{e.preventDefault();const t=$('pro-c').value.toUpperCase().replace(/[^A-Z0-9]/g,''),m=x=>{$('pro-m').textContent=x};if(!t)return m('Type your code first.');
+let wanted=null;const lock=()=>{$('pro-m').textContent='';$('pro').showModal()},lockTrad=k=>{wanted=k;$('trad-m').textContent='';$('trad').showModal()};
+const KEYICON=$('b-free').querySelector('.key').outerHTML,visit=k=>playable(k)?go(k):lockTrad(k);
+window.DZPAID=p=>{paid={...paid,...p};draw()};
+function freestyle(l){const s=S.slots[l];if(!canFree()&&!(s&&!s.done&&touched(s)))return lock();if(s?.done){delete S.slots[l];delete hist[l]}go(l)}
+$('random').onclick=()=>canFree()?fresh():lock();
+for(const w of ['pro','trad'])$(w+'-f').onsubmit=async e=>{e.preventDefault();const t=$(w+'-c').value.toUpperCase().replace(/[^A-Z0-9]/g,''),m=x=>{$(w+'-m').textContent=x};if(!t)return m('Type your code first.');
   let h;try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return m('Codes can’t be checked in this file. Use the website instead.')}
-  if(h!=PRO)return m('That code didn’t match. Check it and try again.');setOption('pro',true);$('pro-c').value='';$('pro').close();if(menu()!='free')freestyle(lastLevel());draw();say('Freestyle is unlocked in this browser.')};
+  if(h!=PRO)return m('That code didn’t match. Check it and try again.');setOption('pro',true);$(w+'-c').value='';$(w).close();if(w=='trad')go(wanted);else if(menu()!='free')freestyle(lastLevel());draw();say('Freestyle and puzzles 6 to 25 are unlocked in this browser.')};
 // The three menus at the bottom: numbered puzzles, the daily, and random ones. Board and level choices stay inside the menu you are in.
 const menu=()=>isDaily()?'d':num(S.cur)?'trad':'free',open=l=>num(S.cur)?go(resume(l)):freestyle(l);
 const lastLevel=()=>S.lv||(isDaily()?'1':lkey(S.cur)),begun=()=>Object.keys(S.slots).find(k=>k!='d'&&!num(k)&&touched(S.slots[k])&&!S.slots[k].done);
@@ -581,7 +593,7 @@ const HOW='#how-to-play',helping=()=>document.documentElement.classList.contains
 function help(on,quiet){const r=document.documentElement;if(on==helping())return;r.classList.toggle('help',on);r.classList.toggle('home',!on);if(!quiet)try{on?history.pushState(null,'',HOW):history.replaceState(null,'',location.pathname+location.search)}catch{}draw();scrollTo(0,0)}
 $('b-how').onclick=()=>help(true);$('how-x').onclick=()=>help(false);addEventListener('popstate',()=>help(location.hash==HOW,true));
 for(const b of ['trad','d','free'])$('b-'+b).addEventListener('click',()=>helping()&&help(false));
-$('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').onclick=()=>menu()!='free'&&freestyle(!O.pro&&begun()||lastLevel());
+$('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').onclick=()=>menu()!='free'&&freestyle(!canFree()&&begun()||lastLevel());
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
 $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
 
