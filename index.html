@@ -59,6 +59,9 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 header>div:first-child{flex:1}#corner{flex:none;display:flex;gap:6px}#corner button{width:44px;padding:0;display:grid;place-items:center}
 dialog{color:#fff;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#0006}
 .top{display:flex;justify-content:space-between;align-items:center}h3{font:700 17px var(--hand);margin:16px 0 8px}
+#stats{font-variant-numeric:tabular-nums}#st-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 10px}#st-top div{background:var(--well);border-radius:16px;padding:12px 6px;text-align:center;font-size:14px;line-height:1.25}#st-top b{display:block;font:700 30px/1.1 var(--hand)}
+#stats table{width:100%;border-collapse:collapse}#stats :is(th,td){padding:8px 0;border-top:1px solid #ffffff33;font-weight:400;text-align:left}#st-all td{text-align:right;font-weight:700}#stats tr:first-child>*{border:0}#st-best :is(td,th[scope=col]){text-align:center;font-size:14px}#st-best b{display:block;font-size:16px}#st-best small{font-size:12px}
+#st-log{list-style:none;margin:0;padding:0}#st-log li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid #ffffff33;font-size:14px;line-height:1.35}#st-log b{font-size:16px}#st-log .t{text-align:right}#st-log span{grid-column:1/-1}#st-more,#b-stats{width:100%;margin-top:10px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.pair button{min-height:50px}
 dialog .x,dialog .x:hover{background:var(--lemon);color:var(--ink)}
 #bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
@@ -146,6 +149,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 #me.on{background:var(--lemon);color:var(--ink)}
 @media(max-height:620px){#me{position:static}.home:not(.play) h1{font-size:34px}}@media(max-height:620px) and (max-width:350px){.home:not(.play) h1{font-size:28px!important}}
 #me-d p{margin:12px 0}#me-d p:empty{display:none}#me-who{font-weight:700;overflow-wrap:anywhere}#me-out label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:700}#me-age{width:24px;height:24px;margin:0;order:-1;accent-color:var(--lemon)}#me-stats,#me-go,#me-d .row button{width:100%;min-height:48px}#me-go{background:#fff;color:var(--ink);margin-top:14px}#me-d .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#me-yes{background:var(--red)}#me-d .fine{font-size:14px}#me-d a{color:inherit}
+#me-d #me-stats{margin-top:14px}
 </style><script>document.documentElement.classList.add('js')</script></head><body>
 <div id="sky" class="sky"></div>
 <main>
@@ -175,7 +179,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <p><b>Three boards, same rules.</b> Junior has 9 squares, classic has 16 and extreme has 21. Each one comes in levels 1 to 4, and higher levels start with fewer numbers.</p>
 <p><b>Daily.</b> The puzzle of the day is a classic level 2 puzzle, the same for everyone, that changes at midnight. Press Start when you’re ready: you get one try, so you can undo but not restart. Solve it on days in a row to build a streak. On the daily, Hint and Check count as cheats, and so does undoing more than 3 times. If you use one, your score isn’t counted as competitive, but you keep your time and your streak. The game warns you first.</p>
 <p><b>Full screen.</b> Start opens the puzzle full screen, where the timer runs. Pause stops the timer and hides the board, and so does Exit, or switching to another app. Press Resume to carry on where you left off.</p>
-<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, P pauses, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Your games and solved puzzles are kept in this browser. Sign in to have them on all your devices.</p>
+<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, P pauses, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Your games, stats and solved puzzles are kept in this browser. Sign in to have them on all your devices.</p>
 </div>
 <div id="legal"><p><a href="privacy.html">Privacy: what we keep if you sign in</a></p><p id="credit">Music: “Deliberate Thought” Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>). Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons: By Attribution 4.0 License</a>. Compressed to a smaller file for this game.</p><p>Copyright record, United States Copyright Office: “Desoito game instructions.” Type of work: Text. Registration number and date: TXu001581920, 2008-07-27. Date of creation: 2008. Copyright claimant: Jonathan David Reid. Authorship: text, artwork.</p></div></div></section>
 <nav id="tabs" aria-label="Menu"><button id="b-trad"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/></svg>Traditional</button><button id="b-d"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.5V6M16 2.5V6"/></svg>Daily</button><button id="b-free"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.9 0 3.200-1.400 4.300-3M14 9.500C15 8 16.100 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg><svg class="key" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 7h10v7H3z" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Freestyle</button></nav>
@@ -194,8 +198,12 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <label for="set-vol" class="vol"><span>Volume</span><input id="set-vol" type="range" min="5" max="100" step="5"></label>
 <label for="set-time"><span>Show the timer</span><input id="set-time" type="checkbox" role="switch"></label>
 <label for="set-hints"><span>Show Hints and Check</span><input id="set-hints" type="checkbox" role="switch"></label>
+<button id="b-stats">Your stats</button>
 </dialog>
 <dialog id="pick" aria-labelledby="pick-t"><div class="top"><h2 id="pick-t"></h2><button id="pick-x" class="x">Done</button></div><p id="pick-n"></p><div id="pick-g"></div></dialog>
+<dialog id="stats" aria-labelledby="st-t"><div class="top"><h2 id="st-t">Your stats</h2><button id="st-x" class="x" aria-label="Close stats">Done</button></div>
+<div id="st-top"></div><table id="st-all"></table><h3>Best times in Traditional</h3><table id="st-best"></table>
+<h3>Game history</h3><p id="st-none">Your games will show here once you play one.</p><ul id="st-log"></ul><button id="st-more">Show more</button></dialog>
 <dialog id="fair" aria-labelledby="fair-t" aria-describedby="fair-p"><h2 id="fair-t"></h2><p id="fair-p"></p><div class="pair"><button id="fair-no" class="x" autofocus>Go back</button><button id="fair-go"></button></div></dialog>
 <dialog id="pro" aria-labelledby="pro-t"><div class="top"><h2 id="pro-t">Freestyle</h2><button id="pro-x" class="x">Done</button></div>
 <p>An endless supply of random puzzles for every board and level, made fresh each time. This is a premium feature, and it isn’t on sale yet.</p><p>Daily and Traditional puzzles 1 to 5 are free.</p><div id="pro-buy" hidden></div>
@@ -477,7 +485,18 @@ function draw(){const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel
   if(held){$('gate-t').textContent='Paused';$('gate-p').textContent='The timer has stopped.';$('sum').textContent='Paused';$('need').textContent='Press Resume to carry on.'}
   else if(shut&&!isDaily()){$('sum').textContent='Ready when you are';$('need').textContent='Press Start to begin.'}$('side').inert=shut;
   if(shut&&!held&&isDaily()){$('gate-p').textContent='You get one try at today’s puzzle. The timer starts when you do, and there’s no restart.';$('gate-t').textContent=day(G().date).toLocaleDateString('en-US',{month:'long',day:'numeric'});$('sum').textContent='Ready when you are';$('need').textContent='Press Start to see today’s puzzle.'}}
-function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+// Every game played is kept in S.log, by its own id: [puzzle, started at (ms), seconds, hints, checks, undos,
+// times the full board was wrong, attempt, finished]. Puzzle is '2#7', 'd2026-12-29' for a daily, or 'x3' for Freestyle.
+// A game counts from its first entry or first bit of help. Restarting it, or playing a solved one again, is a new attempt
+// with its own row. A finished row never changes. The newest 2,000 are kept.
+const LOGMAX=2000,firstWin=r=>!!r[8]&&!r[6]&&r[7]==1;
+function note(){const g=G();if(!g.started||S.cur.includes('~')||!g.id&&(g.done||!(touched(g)||g.hints||g.checks||g.undos)))return;
+  const L=S.log=S.log||{},k=isDaily()?'d'+g.date:S.cur;
+  if(!g.id){g.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);g.from=Date.now()-g.sec*1000;
+    if(num(k))g.tries=Math.max(Object.values(L).filter(r=>r[0]==k).length,solved(k)?1:0);
+    const ids=Object.keys(L);if(ids.length>=LOGMAX)for(const i of ids.sort((a,b)=>L[a][1]-L[b][1]).slice(0,ids.length-LOGMAX+1))delete L[i]}
+  if(!L[g.id]?.[8])L[g.id]=[k,g.from,g.sec,g.hints||0,g.checks||0,g.undos||0,g.miss||0,(g.tries||0)+1,g.done?1:0]}
+function clock(){note();const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
 // The How to play text follows the board on screen.
 function rules(){const[n]=KIND[bd(S.cur)];$('r-sq').textContent=`The ${n.toLowerCase()} gameboard has ${SQ.length} overlapping squares, each divided into 8 triangular cells centered by a small, dark box.`}
@@ -506,7 +525,8 @@ function dayDone(){const n=streak();return `You solved today’s puzzle${took(G(
 // The button after a win: the next numbered puzzle, or another random one for players who have those.
 const nextName=()=>num(S.cur)&&!todo(lkey(S.cur)).length?'All puzzles':num(S.cur)||isDaily()||!canFree()?'Next puzzle':'New puzzle';
 function onward(){if(!num(S.cur)&&!isDaily()&&canFree())return fresh();if(num(S.cur)&&!todo(lkey(S.cur)).length)return $('choose').click();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
-function finish(){const g=G();if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=todo(l).length,all=SETS[l].every((_,i)=>playable(l+'#'+(i+1)));more=left?` ${left}${all?'':' free'} left in ${label(l)}.`:` That’s every ${all?'':'free '}${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');
+function finish(){const g=G(),full=g.val.every(x=>x);if(!full)g.full=false;else if(!g.full){g.full=true;if(conflicts(g.val).size)g.miss=(g.miss||0)+1}
+  if(g.val.every(x=>x)&&!conflicts(g.val).size){g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=todo(l).length,all=SETS[l].every((_,i)=>playable(l+'#'+(i+1)));more=left?` ${left}${all?'':' free'} left in ${label(l)}.`:` That’s every ${all?'':'free '}${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');
   say(`Solved${took(g)}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`+more,nextName(),onward)}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
 function put(n,force){if(gated())return;const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
@@ -515,6 +535,7 @@ function put(n,force){if(gated())return;const i=S.sel;if(i<0)return say('Pick a 
 function erase(){const i=S.sel;if(i>=0&&!gated()&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
 function step(a,b,ok){const h=H();if(!h[a].length||gated()||isDaily()&&G().done)return;
   if(a=='u'){if(!ok&&(G().undos||0)>=undoMax())return warn(`You’ve used your ${undoMax()} free undos. If you undo again,`,'Undo anyway',()=>step(a,b,true));G().undos=(G().undos||0)+1}
+  const p=G().prev;if(p&&a=='u'&&h.u.length==p.at){delete S.log?.[G().id];Object.assign(G(),p.was);G().undos++;delete G().prev}
   calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
 // 3, 2, 1 before a new puzzle: numbers stay hidden and the timer waits. Any tap or key skips it.
 let counting=0;
@@ -555,7 +576,7 @@ function pause(){if(!live||G().done)return;endCount();$('fair').close();live=fal
 $('pause').onclick=pause;$('again').onclick=()=>$('restart').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('check').onclick=()=>{if(!gated()&&O.hints)warn('Check counts as a cheat. If you use it,','Check anyway',check)};
-function check(){const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')}
+function check(){G().checks=(G().checks||0)+1;const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')}
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
 $('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
@@ -589,6 +610,22 @@ for(const w of ['pro','trad'])$(w+'-f').onsubmit=async e=>{e.preventDefault();co
 // The three menus at the bottom: numbered puzzles, the daily, and random ones. Board and level choices stay inside the menu you are in.
 const menu=()=>isDaily()?'d':num(S.cur)?'trad':'free',open=l=>num(S.cur)?go(resume(l)):freestyle(l);
 const lastLevel=()=>S.lv||(isDaily()?'1':lkey(S.cur)),begun=()=>Object.keys(S.slots).find(k=>k!='d'&&!num(k)&&touched(S.slots[k])&&!S.slots[k].done);
+// The player's own stats, from what is saved in this browser. Solved puzzles, best times and streaks count the same way as friends' stats.
+const mmss=s=>(s>=3600?(s/3600|0)+':'+String((s/60|0)%60).padStart(2,'0'):(s/60|0))+':'+String(s%60).padStart(2,'0'),many=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
+let shown=0;
+// Newest first. A daily started on two devices before they synced has two rows; the unfinished one is left out.
+const games=()=>{const L=Object.values(S.log||{}).sort((a,b)=>b[1]-a[1]),D=new Set(L.filter(r=>r[8]).map(r=>r[0]));return L.filter(r=>r[8]||r[0][0]!='d'||!D.has(r[0]))};
+function stats(){const L=games(),won=L.filter(r=>r[8]),sum=i=>L.reduce((s,r)=>s+r[i],0);
+  const days=Object.keys(S.daily||{}).sort();let run=0,top=0,was='';for(const d of days){run=was&&ymd(day(was,1))==d?run+1:1;top=Math.max(top,run);was=d}
+  const best=l=>{const a=Object.keys(S.solved||{}).filter(k=>lkey(k)==l).map(k=>S.solved[k]);return a.length?`<b>${mmss(Math.min(...a))}</b><small>${a.length} of 25</small>`:'<b>–</b>'};
+  $('st-top').innerHTML=[[won.length,'Games won'],[won.filter(firstWin).length,'First-attempt wins'],[streak(),'Daily streak']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('');
+  $('st-all').innerHTML=[['Games played',L.length],['Traditional puzzles solved',Object.keys(S.solved||{}).length+' of 300'],['Daily puzzles solved',days.length],['Longest streak',many(top,'day')],['Best daily time',days.length?mmss(Math.min(...Object.values(S.daily))):'–'],['Hints used',sum(3)],['Checks used',sum(4)],['Undos used',sum(5)]].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('');
+  $('st-best').innerHTML='<tr><td></td>'+[1,2,3,4].map(l=>`<th scope="col">Level ${l}</th>`).join('')+'</tr>'+['j','c','x'].map(b=>`<tr><th scope="row">${KIND[b][0]}</th>${[1,2,3,4].map(l=>`<td>${best(key(b,l))}</td>`).join('')}</tr>`).join('');
+  $('st-log').textContent='';shown=0;more(L);$('st-none').hidden=!!L.length}
+function more(L=games()){$('st-log').insertAdjacentHTML('beforeend',L.slice(shown,shown+=25).map(r=>{const k=r[0],d=k[0]=='d',help=[[3,'hint'],[4,'check'],[5,'undo']].map(([i,w])=>many(r[i],w)).join(', ');
+    const name=d?'Daily, '+day(k.slice(1)).toLocaleDateString('en-US',{month:'short',day:'numeric'}):num(k)?`${label(lkey(k))}, Puzzle ${num(k)}`:label(k)+', Freestyle';
+    return`<li><b>${name}</b><b class="t">${r[8]?mmss(r[2]):'Not finished'}</b><span>${new Date(r[1]).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${r[8]?firstWin(r)?', won on the first attempt':', won':`, ${mmss(r[2])} played`}</span><span>${help}</span></li>`}).join(''));$('st-more').hidden=shown>=L.length}
+$('st-more').onclick=()=>more();window.DZSTATS=()=>{note();stats();$('stats').showModal();$('stats').scrollTop=0};$('b-stats').hidden=!!$('me');$('b-stats').onclick=()=>{$('settings').close();DZSTATS()};
 // How to play is a page of its own, with an address, so the browser's Back button leaves it.
 const HOW='#how-to-play',helping=()=>document.documentElement.classList.contains('help');
 function help(on,quiet){const r=document.documentElement;if(on==helping())return;r.classList.toggle('help',on);r.classList.toggle('home',!on);if(!quiet)try{on?history.pushState(null,'',HOW):history.replaceState(null,'',location.pathname+location.search)}catch{}draw();scrollTo(0,0)}
@@ -598,7 +635,9 @@ $('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').oncl
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
 $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
 
-$('restart').onclick=()=>{if(isDaily())return;const g=G();if(!live)g.started=false;if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=g.undos=0;draw();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+$('restart').onclick=()=>{if(isDaily())return;const g=G(),over=g.done,b=touched(g);note();
+  const was={sec:g.sec,hints:g.hints,checks:g.checks||0,undos:g.undos||0,miss:g.miss||0,id:g.id,from:g.from,full:g.full,tries:g.tries||0};if(!live)g.started=false;if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=g.hints=g.checks=g.undos=g.miss=0;delete g.prev;if(g.id){g.tries=was.tries+1;delete g.id}
+  if(over)hist[S.cur]=null;else if(b)g.prev={at:H().u.length,was};draw();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
 for(const l of '1234')$('l'+l).onclick=()=>{const k=key(bd(S.cur),l);if(k!=lkey(S.cur))open(k)};
 addEventListener('keydown',e=>{if(dialog())return;const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
