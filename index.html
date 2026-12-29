@@ -77,6 +77,7 @@ dialog>label{display:flex;justify-content:space-between;align-items:center;gap:1
 input[role=switch]{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:52px;height:30px;border-radius:15px;background:#ffffff40;position:relative;cursor:pointer}
 input[role=switch]::after{content:"";position:absolute;inset:3px auto 3px 3px;width:24px;border-radius:50%;background:#fff;transition:transform .15s}
 input[role=switch]:checked{background:var(--lemon)}input[role=switch]:checked::after{transform:translateX(22px);background:var(--ink)}
+dialog>.vol{border-top:0;margin-top:-6px}#set-vol{flex:1;max-width:220px;height:32px;margin:0;accent-color:var(--lemon);cursor:pointer}#set-vol:disabled{opacity:.4;cursor:default}
 .no-time #time,.no-help #info{display:none}
 @media(max-width:600px),(min-width:900px){#levels{grid-template-columns:44px 44px!important}#levels button{height:44px!important}header{gap:8px!important}h1{font-size:34px!important}}
 .bar{background:var(--glass);border-radius:14px;padding:6px 14px;min-height:44px}
@@ -123,6 +124,8 @@ input[role=switch]:checked{background:var(--lemon)}input[role=switch]:checked::a
 </div></div></section>
 <dialog id="settings" aria-labelledby="set-t"><div class="top"><h2 id="set-t">Settings</h2><button id="set-x" aria-label="Close settings">Done</button></div>
 <h3 id="bg-t">Background</h3><div id="bgs" role="radiogroup" aria-labelledby="bg-t"></div>
+<label for="set-music"><span>Music</span><input id="set-music" type="checkbox" role="switch"></label>
+<label for="set-vol" class="vol"><span>Volume</span><input id="set-vol" type="range" min="5" max="100" step="5"></label>
 <label for="set-time"><span>Show the timer</span><input id="set-time" type="checkbox" role="switch"></label>
 <label for="set-help"><span>Show totals and missing numbers</span><input id="set-help" type="checkbox" role="switch"></label>
 <label for="set-confetti"><span>Confetti when you win</span><input id="set-confetti" type="checkbox" role="switch"></label>
@@ -217,13 +220,46 @@ const SHEETX='3034 5004 6023 4105 5112 2216 3203 4214 6218 7201 1233 5233 1316 4
 const parse=s=>{const g=Array(T.length).fill(0);s.split(' ').forEach(([c,r,k,v])=>{const i=at[[c,r,k]];if(i==null)throw Error('bad '+c+r+k);g[i]=+v});return g};
 const $=id=>document.getElementById(id),KEY='dezoito-v1';
 // Settings, kept apart from the games.
-let O={bg:'ocean',time:true,help:true,confetti:true};
+let O={bg:'ocean',time:true,help:true,confetti:true,music:false,vol:50};
+// Music, made live with Web Audio: slow chords, a soft bass and a few bell notes that never repeat exactly.
+const CHORDS=[[45,57,64,67,71],[41,57,60,64,67],[48,55,64,67,74],[43,55,59,62,69]],SCALE=[69,72,74,76,79,81,84],BAR=8;
+const hz=n=>440*2**((n-69)/12);
+function composer(ac,out){
+  const dry=ac.createGain(),echo=ac.createDelay(2),back=ac.createGain(),wet=ac.createGain(),soft=ac.createBiquadFilter();
+  echo.delayTime.value=.66;back.gain.value=.42;wet.gain.value=.38;soft.type='lowpass';soft.frequency.value=1800;
+  dry.connect(out);dry.connect(echo);echo.connect(soft);soft.connect(back);back.connect(echo);soft.connect(wet);wet.connect(out);
+  const note=(n,t,len,vol,type,rise,cut,to)=>{const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+    o.type=type;o.frequency.value=hz(n);o.detune.value=Math.random()*8-4;f.type='lowpass';f.frequency.value=cut;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.setValueAtTime(vol,Math.max(t+rise,t+len*.55));g.gain.linearRampToValueAtTime(0,t+len);
+    o.connect(f);f.connect(g);g.connect(to);o.start(t);o.stop(t+len+.05)};
+  const bell=(n,t,vol)=>{for(const[m,v,d]of[[1,1,2.6],[2,.28,1.4],[3,.08,.7]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz(n)*m;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dry);o.start(t);o.stop(t+d+.05)}};
+  let at=ac.currentTime+.1,bar=0,step=3;
+  return until=>{while(at<until){const c=CHORDS[bar%CHORDS.length];
+    note(c[0]-(c[0]>44?12:0),at,BAR+1,.16,'sine',1.2,400,out);
+    c.slice(1).forEach((n,i)=>note(n,at+i*.12,BAR+2.4,.05,'triangle',2.6,900,out));
+    for(let k=0;k<8;k++)if(Math.random()<(k%2?.32:.55)){step=Math.max(0,Math.min(SCALE.length-1,step+Math.floor(Math.random()*5)-2));bell(SCALE[step],at+k*BAR/8+Math.random()*.05,.07+Math.random()*.04)}
+    at+=BAR;bar++}}}
+let ac,master,play,quiet;
+const level=()=>(O.vol/100)**1.6*1.5;
+function music(){try{
+  if(O.music&&!document.hidden){clearTimeout(quiet);
+    if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const lim=ac.createDynamicsCompressor();master.connect(lim);lim.connect(ac.destination);play=composer(ac,master)}
+    if(ac.state!='running')ac.resume()?.catch?.(()=>{});play(ac.currentTime+BAR*1.5);master.gain.setTargetAtTime(level(),ac.currentTime,.4)}
+  else if(ac&&ac.state=='running'){master.gain.setTargetAtTime(0,ac.currentTime,.12);clearTimeout(quiet);quiet=setTimeout(()=>ac.suspend(),700)}
+}catch{}}
+setInterval(()=>{if(ac&&O.music&&ac.state=='running')play(ac.currentTime+BAR*1.5)},2000);
+document.addEventListener('visibilitychange',music);
+// Browsers only allow sound after a tap, so music that was left on starts again with the first one.
+for(const e of ['click','keydown'])addEventListener(e,()=>{if(O.music&&ac?.state!='running')music()},true);
 const BGS={ocean:'Ocean',sunset:'Sunset',forest:'Forest',night:'Night',berry:'Berry',stone:'Stone'};
 $('bgs').innerHTML=Object.entries(BGS).map(([k,n])=>`<label for="bg-${k}"><input type="radio" name="bg" id="bg-${k}" value="${k}"><i data-bg="${k}"></i>${n}</label>`).join('');
 function applySettings(){const r=document.documentElement;if(!BGS[O.bg])O.bg='ocean';r.dataset.bg=O.bg;r.classList.toggle('no-time',!O.time);r.classList.toggle('no-help',!O.help);
-  $('bg-'+O.bg).checked=true;for(const k of ['time','help','confetti'])$('set-'+k).checked=O[k]}
+  $('bg-'+O.bg).checked=true;for(const k of ['time','help','confetti','music'])$('set-'+k).checked=O[k];$('set-vol').value=O.vol;$('set-vol').disabled=!O.music}
 function setOption(k,v){O[k]=v;applySettings();try{localStorage.setItem('dezoito-settings',JSON.stringify(O))}catch{}}
 $('bgs').onchange=e=>setOption('bg',e.target.value);
+$('set-music').onchange=e=>{setOption('music',e.target.checked);music()};
+$('set-vol').oninput=e=>{setOption('vol',+e.target.value);music()};
 for(const k of ['time','help','confetti'])$('set-'+k).onchange=e=>setOption(k,e.target.checked);
 $('gear').onclick=()=>$('settings').showModal();$('set-x').onclick=()=>$('settings').close();
 $('settings').onclick=e=>{if(e.target==$('settings')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close()}};
