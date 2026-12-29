@@ -145,7 +145,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 /* The account button is first in the header's row of icons. */
 #me.on{background:var(--lemon);color:var(--ink)}
 @media(max-height:620px){#me{position:static}.home:not(.play) h1{font-size:34px}}@media(max-height:620px) and (max-width:350px){.home:not(.play) h1{font-size:28px!important}}
-#me-d p{margin:12px 0}#me-d p:empty{display:none}#me-who{font-weight:700;overflow-wrap:anywhere}#me-out label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:700}#me-age{width:24px;height:24px;margin:0;order:-1;accent-color:var(--lemon)}#me-go,#me-d .row button{width:100%;min-height:48px}#me-go{background:#fff;color:var(--ink);margin-top:14px}#me-d .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#me-yes{background:var(--red)}#me-d .fine{font-size:14px}#me-d a{color:inherit}
+#me-d p{margin:12px 0}#me-d p:empty{display:none}#me-who{font-weight:700;overflow-wrap:anywhere}#me-out label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:700}#me-age{width:24px;height:24px;margin:0;order:-1;accent-color:var(--lemon)}#me-stats,#me-go,#me-d .row button{width:100%;min-height:48px}#me-go{background:#fff;color:var(--ink);margin-top:14px}#me-d .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#me-yes{background:var(--red)}#me-d .fine{font-size:14px}#me-d a{color:inherit}
 </style><script>document.documentElement.classList.add('js')</script></head><body>
 <div id="sky" class="sky"></div>
 <main>
@@ -180,6 +180,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <div id="legal"><p><a href="privacy.html">Privacy: what we keep if you sign in</a></p><p id="credit">Music: “Deliberate Thought” Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>). Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons: By Attribution 4.0 License</a>. Compressed to a smaller file for this game.</p><p>Copyright record, United States Copyright Office: “Desoito game instructions.” Type of work: Text. Registration number and date: TXu001581920, 2008-07-27. Date of creation: 2008. Copyright claimant: Jonathan David Reid. Authorship: text, artwork.</p></div></div></section>
 <nav id="tabs" aria-label="Menu"><button id="b-trad"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/></svg>Traditional</button><button id="b-d"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.5V6M16 2.5V6"/></svg>Daily</button><button id="b-free"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.9 0 3.200-1.400 4.300-3M14 9.500C15 8 16.100 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg><svg class="key" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 7h10v7H3z" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Freestyle</button></nav>
 <dialog id="me-d" aria-labelledby="me-t"><div class="top"><h2 id="me-t">Player login</h2><button id="me-x" class="x" aria-label="Close login">Done</button></div>
+<button id="me-stats" hidden>Your stats</button>
 <div id="me-out"><p>Sign in to keep your solved puzzles, games in progress and daily streak on every device you play on. You don’t need a login to play.</p>
 <label for="me-age"><span>I’m 13 or older</span><input id="me-age" type="checkbox"></label>
 <button id="me-go" disabled>Sign in with Google</button></div>
@@ -633,7 +634,7 @@ function start(d){try{const o=d?.O||JSON.parse(localStorage.getItem('dezoito-set
 document.documentElement.classList.add(location.hash==HOW?'help':'home');
 // The game's side of player logins. Only the website loads the other side, account.js.
 window.DZ={get:()=>({S,pro:O.pro}),
-  put(n,pro){if(pro&&!O.pro)setOption('pro',true);const was=G(),o=JSON.stringify(was);S.solved=n.solved;S.daily=n.daily;S.comp=n.comp;S.last=n.last;S.at=n.at;S.slots={...n.slots};S.slots[S.cur]=S.slots[S.cur]||was;
+  put(n,pro){if(pro&&!O.pro)setOption('pro',true);const was=G(),o=JSON.stringify(was);S.solved=n.solved;S.daily=n.daily;S.comp=n.comp;S.log=n.log;S.last=n.last;S.at=n.at;S.slots={...n.slots};S.slots[S.cur]=S.slots[S.cur]||was;
     mend(S,hist);for(const k in hist)if(!S.slots[k]||k==S.cur&&JSON.stringify(S.slots[k])!=o)delete hist[k];
     if(JSON.stringify(G())!=o)go(S.cur);else{S.slots[S.cur]=was;draw();save()}},
   clear(){O.pro=false;setOption('pro',false);hist={};S={cur:'1#1',slots:{},sel:-1,notes:false};go('1#1')}};
@@ -642,6 +643,7 @@ if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script><script>// Fetches account.js only when it is needed.
 {const b=document.getElementById('me'),n=document.getElementById('me-m');let got;
 const load=()=>got=got||fetch('./account.js',{cache:'no-cache'}).catch(()=>{}).then(()=>import('./account.js')).catch(()=>{got=null;n.textContent='Logins couldn’t load. Check your connection, then open this again.'});
-b.onclick=()=>{n.textContent='';document.getElementById('me-d').showModal();load()};
+const st=document.getElementById('me-stats');st.onclick=()=>{document.getElementById('me-d').close();window.DZSTATS()};
+b.onclick=()=>{n.textContent='';st.hidden=!window.DZSTATS;document.getElementById('me-d').showModal();load()};
 try{if(localStorage.getItem('dezoito-account')){b.classList.add('on');load()}}catch{}}
 </script></body></html>
