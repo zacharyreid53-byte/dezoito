@@ -1,0 +1,23 @@
+# Payments and the daily leaderboard
+
+Not open yet: the published page doesn't use any of this, and nothing here is published with the website.
+
+- functions/: the server, on Cloud Functions. It times the daily puzzle, ranks it, and asks Stripe who has paid. It holds no keys.
+- page/: what add.py adds to index.html, plus the terms and the payment part of the privacy page.
+- set-up.sh puts the server online. try.sh puts up a private copy of the game to test with. Don't run a plain `firebase deploy` in this folder: it would publish that copy.
+- test/: run against the Firebase emulators and fake-stripe.js. Real Stripe has only been used if the test below was done.
+
+functions/engine.js is a copy of the game's puzzle generator. If the generator changes, copy it here and deploy, or every daily result is refused. The site's address and the $4.99 price are in functions/.env.dezoito; with a custom domain, put it first in SITES. The $4.99 shown to players is in page/leaderboard.js.
+
+## The private test
+1. Daily, See where you rank, Start my free month. The leaderboard and Freestyle open. Puzzle 6 stays locked.
+2. Manage subscription, cancel. The leaderboard shows when it ends.
+3. Puzzle 6, Unlock them all for $4.99. All puzzles open. Refund it in Stripe: they lock again after a reload.
+4. Delete the account. The customer is gone in Stripe.
+
+In Stripe, under Developers, Webhooks, every message should show as delivered.
+
+## Opening
+1. `bash payments/set-up.sh live`. Test purchases stop counting by themselves.
+2. Publish the page with add.py applied (api: /api), and add the /api/** rewrite from payments/firebase.json to the main firebase.json. The rewrite must come after the server is online, or publishing fails.
+3. Make one real purchase and refund it.

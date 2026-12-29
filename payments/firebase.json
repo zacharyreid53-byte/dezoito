@@ -1,0 +1,9 @@
+{
+  "functions": { "source": "functions", "runtime": "nodejs22" },
+  "firestore": { "indexes": "firestore.indexes.json" },
+  "hosting": {
+    "public": "dist",
+    "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }],
+    "rewrites": [{ "source": "/api/**", "function": { "functionId": "api", "region": "us-central1" } }]
+  }
+}
