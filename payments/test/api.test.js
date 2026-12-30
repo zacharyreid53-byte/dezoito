@@ -17,7 +17,7 @@ let n=0;const ok=(t,c,x='')=>{if(!c)n++;console.log(c?'ok  ':'FAIL',t,c?'':JSON.
  r=await C('event',{what:'done',date,sec:1,val});ok('impossible time unranked',r.why=='toofast',r);
  r=await A('event',{what:'done',date,sec:5,val});ok('A ranked',r.ranked,r);
  r=await A('event',{what:'done',date,sec:1,val});ok('second result ignored',r.ranked,r);
- await B('event',{what:'pause',date,sec:299});await wait(1500);await B('event',{what:'resume',date,sec:299});r=await B('event',{what:'done',date,sec:299,val});ok('B ranked',r.ranked,r);
+ await B('event',{what:'pause',date,sec:100});await wait(1500);await B('event',{what:'resume',date,sec:100});r=await B('event',{what:'done',date,sec:100,val});ok('B ranked',r.ranked,r);
  // Help used: the time is kept but never ranked, even after a fresh start that claims otherwise
  for(const u of[D,E])await set(u.uid,{since:Date.now()-100e3});
  r=await D('event',{what:'done',date,sec:100,casual:true,val});ok('helped solve unranked',!r.ranked&&r.why=='casual',r);
@@ -27,7 +27,7 @@ let n=0;const ok=(t,c,x='')=>{if(!c)n++;console.log(c?'ok  ':'FAIL',t,c?'':JSON.
  const pa=await pay(A);ok('Stripe message accepted',pa.hook==200,pa);r=await A('me',{date});ok('A is on the free month',r.active&&r.status=='trialing'&&!r.trial,r);
  const we=(await S('seen')).filter(x=>x[1]=='/v1/webhook_endpoints');ok('server registers itself with Stripe, once',we.length==1&&we[0][2].url.endsWith('/api/stripe'),we);
  const co=(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2];ok('checkout: $1.99 monthly, 30 days free',co['line_items[0][price_data][unit_amount]']=='199'&&co['line_items[0][price_data][recurring][interval]']=='month'&&co['subscription_data[trial_period_days]']=='30'&&co.success_url.startsWith('http://127.0.0.1:8123/s/'),co);
- r=await A('board',{date});ok('A sees 2 ranked, is 1st with the server\'s time',r.total==2&&r.you.rank==1&&r.you.sec>=200&&r.you.sec<205,r);ok('paused time left out',r.rows[1].sec==299,r.rows);ok('nobody\'s id is sent',!JSON.stringify(r).includes(B.uid)&&!JSON.stringify(r).includes('@'));
+ r=await A('board',{date});ok('A sees 2 ranked, is 1st with the server\'s time',r.total==2&&r.you.rank==1&&r.you.sec>=200&&r.you.sec<205,r);ok('leaving doesn\'t stop the clock',r.rows[1].sec>=300&&r.rows[1].sec<306,r.rows);ok('nobody\'s id is sent',!JSON.stringify(r).includes(B.uid)&&!JSON.stringify(r).includes('@'));
  r=await A('name',{name:'Ann '+X.slice(-4)});ok('name saved',r.name,r);r=await A('board',{date});ok('name on the board',r.rows[0].name=='Ann '+X.slice(-4),r.rows);
  await pay(B);r=await B('name',{name:'ANN_'+X.slice(-4)});ok('look-alike name refused',r.error=='taken',r);
  r=await A('subscribe');ok('subscribed player goes to manage',r.url?.includes('portal'),r);

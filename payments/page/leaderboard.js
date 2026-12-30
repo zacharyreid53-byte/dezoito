@@ -64,17 +64,18 @@ function name(){if(mine.name&&!naming)return el('p',{className:'lb-who'},`You pl
   f.onsubmit=e=>{e.preventDefault();const n=i.value;act(async()=>{mine.name=(await api('name',{name:n})).name;naming=false;data=await api('board',{date:data.date})},e=>({taken:'Someone already has that name. Try another.',name:'Use 3 to 16 letters or numbers, and keep it friendly.'})[e.message]||'That didn’t save. Please try again.')()};return f}
 // The home screen must fit without scrolling, so it only gets one button; the rest opens in a window.
 const open=()=>{if(!$('lb').open)$('lb').showModal()};
+window.DZBOARD=()=>{open();look()}; // for the leaderboard icon at the top
 function label(){const w=wins.last,y=!!data&&data.date==day&&data.you;if(mine?.active)return y?(y.rank==1?'You’re in first place':`You’re number ${y.rank} of ${data.total}`):'Today’s leaderboard';return w&&w.date==day&&!w.casual?`${clock(w.sec)}. See where you rank`:'See where you rank'}
 function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb-open',textContent:label(),onclick:open}));$('lb-open').setAttribute('aria-haspopup','dialog');
   const typed=$('lb-name')?.value;box.replaceChildren(...(mine?.active?table():signed()&&!mine&&!note?[el('p',{textContent:'Loading…'})]:note&&signed()&&!mine?[]:offer()).filter(Boolean),el('p',{id:'lb-m',textContent:note},...(note&&user&&!busy&&!data?[' ',btn('Try again',look)]:[])));
   box.querySelector('#lb-m').setAttribute('role','status');const i=$('lb-name');if(i&&typed!=null&&typed!=i.value)i.value=typed;
   const a=box.querySelectorAll('.lb-a');if(a.length){a[0].setAttribute('aria-label','Day before');a[1].setAttribute('aria-label','Day after');a[1].disabled=!data||data.date>=day}}
 
-// The two locked windows: Freestyle comes with the subscription, Traditional 6 to 25 is one payment.
+// The two locked windows: Freestyle comes with the subscription, Traditional 3 to 50 is one payment.
 const TRAD='$4.99',BONUS='$2.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
 says('pro','An endless supply of brand new puzzles for every board and level, made fresh each time. Freestyle and the daily leaderboards come together in one subscription.');
-says('trad','Puzzles 1 to 5 are free, and there are 240 more waiting: puzzles 6 to 25 on every board and level, from Junior to Extreme. Pay once and they’re yours for good.');
+says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subscription at once, and anything you bought is gone for good.'});$('me-sure')?.querySelector('p')?.after(lose);
 // What this player pays for sits under the profile icon, above signing out.
@@ -82,7 +83,7 @@ const plan=el('div',{id:'lb-plan',hidden:true});$('me-in')?.querySelector('.row'
 const on=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric'});
 function plans(){plan.hidden=!(mine?.active||mine?.trad||mine?.bonus);if(plan.hidden)return plan.replaceChildren();
   plan.replaceChildren(...[mine.active?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card under Manage subscription.':mine.status=='trialing'?`Your free month runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
-    mine.trad?el('p',{textContent:'You own Traditional puzzles 6 to 25.'}):null,mine.bonus?el('p',{textContent:'You own the bonus games.'}):null,mine.active?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
+    mine.trad?el('p',{textContent:'You own Traditional puzzles 3 to 50.'}):null,mine.bonus?el('p',{textContent:'You own the bonus games.'}):null,mine.active?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
 function shops(){plans();lose.hidden=!(mine?.active||mine?.trad||mine?.bonus);const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
   set('pro-buy',btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
@@ -93,6 +94,6 @@ const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),go
 if(back!=null){history.replaceState(null,'',location.pathname);$('b-d')?.click();open();if(back=='1')join().then(async()=>{for(let n=0;n<8&&!mine?.active;n++){await later(1500);mine=null;await look()}
   note=mine?.active?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}
 else if(got!=null){history.replaceState(null,'',location.pathname);const bonus=got=='bonus',k=bonus?'bonus':'trad',d=$(k);if(got!='0'&&d)join().then(async()=>{for(let n=0;n<8&&!mine?.[k];n++){await later(1500);mine=null;await look()}
-  for(const e of d.querySelectorAll(':scope>:not(.top)'))e.style.display='none';d.append(el('p',{id:'lb-thanks',textContent:mine?.[k]?(bonus?'Thank you! Every bonus game is unlocked, for good.':'Thank you! All 240 puzzles are unlocked, on every board and level, for good.'):`Thank you! Your ${bonus?'games':'puzzles'} are on their way. Reload in a minute if they haven’t opened.`}));if(!d.open)d.showModal()}).catch(e=>console.warn('leaderboard',e.message))}
+  for(const e of d.querySelectorAll(':scope>:not(.top)'))e.style.display='none';d.append(el('p',{id:'lb-thanks',textContent:mine?.[k]?(bonus?'Thank you! Every bonus game is unlocked, for good.':'Thank you! All 576 puzzles are unlocked, on every board and level, for good.'):`Thank you! Your ${bonus?'games':'puzzles'} are on their way. Reload in a minute if they haven’t opened.`}));if(!d.open)d.showModal()}).catch(e=>console.warn('leaderboard',e.message))}
 else if(signed())join().then(flush).catch(()=>{});
 draw();window.DZ.daily()}

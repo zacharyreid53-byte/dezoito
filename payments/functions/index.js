@@ -6,10 +6,10 @@ const Stripe=require('stripe'),{daily,cells}=require('./puzzle.js'),{active,clea
 initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=30;
-const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 6 to 25, bought once, in cents. Must match TRAD in leaderboard.js
+const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
 const BONUS=defineInt('BONUS_PRICE',{default:299}); // The bonus games, bought once, in cents. Must match BONUS in leaderboard.js
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
-const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 6 to 25',description:'Every board and level: 240 more puzzles',keep:'The puzzles stay'},
+const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
   bonus:{price:BONUS,name:'Dezoito bonus games',description:'Every game in the Bonus section',keep:'The games stay'}};
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
@@ -33,11 +33,9 @@ async function event(uid,{what,date,sec,casual,val,wait}){
     // wait: how long ago the player finished, when the result couldn't be sent at once.
     casual=casual===true||!!p.casual; // once set it stays, even if the browser is cleared and the puzzle started over
     const run=p.since?Math.max(0,(now-p.since)/1000-(what=='done'?Math.max(0,+wait||0):0)):0;
-    // A pause that never arrived (the phone lost its signal, or closed the page): believe the player's own clock for that stretch,
-    // but never more than really passed. Starting over in a cleared browser counts all of it.
+    // Zach's rule: the daily has no Pause, so the clock runs from Start to the last number, whatever the browser says in between.
     if(what=='start')t.update(ref,{acc:p.acc+run,since:now,parts:p.parts+1,casual});
-    else if(what=='resume')t.update(ref,{acc:p.acc+Math.max(0,Math.min(run,sec-p.acc)),since:now,parts:p.parts+1,casual});
-    else if(what=='pause')t.update(ref,{acc:p.acc+run,since:null,casual});
+    else if(what=='resume'||what=='pause'){if(casual)t.update(ref,{casual})}
     else if(what=='help')t.update(ref,{casual:true});
     else if(what=='done'){const z=daily(date);
       if(!Array.isArray(val)||val.length!=z.sol.length||val.some((v,i)=>v!==z.sol[i]))throw new Oops('unsolved');
