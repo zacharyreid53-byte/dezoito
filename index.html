@@ -62,7 +62,7 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 #side{display:grid;gap:12px;align-content:start}
 #pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 #pad button{background:#ffffffe6;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:54px}#pad button:hover{background:var(--lemon)}
-#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#tools:has(#check[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}#tools:has(#check[hidden]) button{padding-inline:4px}
 header>div:first-child{flex:1}#corner{flex:none;display:flex;gap:6px}#corner button{width:44px;padding:0;display:grid;place-items:center}
 @media(max-width:600px){#corner{gap:4px}#corner button{width:40px}}@media(max-width:400px),(orientation:landscape) and (max-width:700px){#corner{gap:2px}#corner button{width:36px}#corner svg{width:22px}}
 /* A fifth icon, the leaderboard's: everything in the row gets a little smaller. */
@@ -151,7 +151,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 @supports(height:100dvh){.play main{--size:max(min(100vw - 8px,290px),min(100vw - 8px,100dvh - var(--rest)))}}
 .play #plate{grid-area:auto;width:var(--size);max-width:none;min-width:0;padding:2px;border-radius:18px}.play .bar{order:-1;margin-inline:4px;padding-right:4px;gap:8px}.play .bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}.play #time{order:1}.play #pause{order:2}.play #full{order:3;background:var(--lemon);color:var(--ink)}
 @media(orientation:portrait){.play #side{padding:0 4px;gap:6px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;width:100%;max-width:680px;margin:auto}.play #games{display:none}
- .play #pad{grid-template-columns:repeat(8,minmax(0,1fr))}.play #pad button{min-height:52px}.play #tools{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.play #tools button{padding:0;font-size:15px}
+ .play #pad{grid-template-columns:repeat(8,minmax(0,1fr))}.play #pad button{min-height:52px}.play #tools{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.play #tools:has(#check[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}.play #tools button{padding:0;font-size:15px}
  .play :is(#info,#msg){height:88px;min-height:0;overflow:auto}.play #info{padding:8px 12px}.play #sum{font-size:18px}.play #need{font-size:15px;line-height:1.35;margin:0!important}
  .play #msg{flex-wrap:nowrap;background:var(--well);border-radius:16px;padding:8px 12px;font-size:15px;line-height:1.35}.play #msg span{flex:1}.play #msg button{flex:none;max-width:45%}.play #msg:empty,.play #info:has(+#msg:not(:empty)){display:none}}
 @media(max-width:380px){#tabs button{font-size:13px}@media(max-width:340px){#tabs{gap:0}#tabs button{font-size:12px;padding-inline:0}}.play .bar{padding-left:10px;gap:8px}.play .bar b{font-size:15px}}
@@ -179,7 +179,6 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 .pal span{font-weight:400;font-size:15px}
 #pal-t{width:100%;border-collapse:collapse;margin:12px 0 16px;font-variant-numeric:tabular-nums}#pal-t :is(th,td){padding:9px 4px;border-top:1px solid #ffffff33;text-align:right;vertical-align:top;overflow-wrap:anywhere}#pal-t tr:first-child>*{border:0}#pal-t th[scope=row],#pal-t .sec{text-align:left;font-weight:400}#pal-t .sec{font:700 17px var(--hand);padding-top:18px}#pal-t td{font-weight:700;width:30%}#pal-t small{display:block;font-weight:400}
 #pal-cut,#pal-e>button{width:100%;margin-top:14px}dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.red{background:var(--red)}
-.race #pause,.no-hint #hint,.no-check #check{display:none!important}
 #pal-r .opt{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;margin:0;border-top:1px solid #ffffff33;cursor:pointer;font-weight:400}#pal-r .opt.a{margin-top:14px}#pal-u{width:88px;text-align:center;font:700 18px "Nunito Sans",sans-serif;min-height:44px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink)}
 .news::after{content:"";position:absolute;top:5px;left:calc(50% + 11px);width:11px;height:11px;border-radius:50%;background:var(--lemon);box-shadow:0 0 0 2px var(--ink)}
 @media(max-width:380px){#tabs{gap:1px}#tabs button{padding-inline:0}}
@@ -239,13 +238,13 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 </div>
 <h3 class="pick">To begin play, pick from the following:</h3><div class="two">
 <p><b>Traditional gameplay.</b> Each type of Dezoito puzzle has 50 numbered puzzles for each level (600 in total), the same for everyone. The first <span data-free="0">5</span> puzzles at each level of each type are free to try, and the rest are premium.</p>
-<p><b>Daily gameplay.</b> Each day, a new level 2 or 3 Classic Dezoito puzzle is loaded, the same one for everyone. Test how quickly you can solve it, and solve it on days in a row to build a streak. You get one try, and the Pause feature is disabled: the clock runs from Start until you solve the puzzle, even if you leave. You can undo but not restart. Hint and Check count as cheats, and so does undoing more than 3 times. If you use one, your score isn’t counted as competitive, but you keep your time and your streak. The game warns you first.</p>
+<p><b>Daily gameplay.</b> Each day, a new level 2 or 3 Classic Dezoito puzzle is loaded, the same one for everyone. Test how quickly you can solve it, and solve it on days in a row to build a streak. You get one try, and there’s no Pause, Hint or Check: the clock runs from Start until you solve the puzzle, even if you leave. You can undo but not restart. If you undo more than 3 times, your score isn’t counted as competitive, but you keep your time and your streak. The game warns you first.</p>
 <p><b>Freeplay gameplay.</b> Random puzzles, made fresh each time for any size and level. This is a premium feature.</p>
 <p><b>Community.</b> Sign in, pick a nickname and swap friend codes to compare streaks, puzzles solved and best times. Only friends you accept can see yours. You can also invite a friend to a competition: you both get the same new puzzle, and the faster time wins.</p>
-<p><b>Playing.</b> Once your puzzle type and level are selected, press the Start button. After a three second countdown, the puzzle is visible and the timer begins. Use the Pause button to come back and finish later, or the Exit button to leave and return to the home screen. Except in the daily, both stop the timer, and Resume brings your game back.</p>
+<p><b>Playing.</b> Once your puzzle type and level are selected, press the Start button. After a three second countdown, the puzzle is visible and the timer begins. Use the Pause button to come back and finish later, or the Exit button to leave and return to the home screen. Except in the daily and in competitions, both stop the timer, and Resume brings your game back.</p>
 <p><b>Filling in cells.</b> Tap any triangular cell to see the squares and the diamond it belongs to. The squares turn yellow and the diamond is outlined in red. Use the 1 to 8 buttons to enter a number for that cell. The buttons below let you erase, undo or redo any number choice.</p>
 <p><b>Notes.</b> With Notes turned on, you can enter up to six numbers in a cell, shown in smaller text, that you think <i>may</i> be the correct value. The game can’t be complete while any notes are left, because each cell must have one number.</p>
-<p><b>If you get stuck.</b> Press Check to highlight any incorrect numbers in red, or Hint to fill in one correct cell. Otherwise mistakes stay hidden until the board is full. Every puzzle has one answer that can be solved by logic, and no random guesses are required.</p>
+<p><b>If you get stuck.</b> Press Check to highlight any incorrect numbers in red, or Hint to fill in one correct cell. The daily and competitions have neither. Otherwise mistakes stay hidden until the board is full. Every puzzle has one answer that can be solved by logic, and no random guesses are required.</p>
 <p><b>Finishing.</b> The game ends when all cells are filled with the correct numbers, and your time is recorded. Your games, stats and solved puzzles are kept in this browser. Sign in to have them on all your devices.</p>
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, P pauses, Backspace erases, Ctrl+Z undoes. A diamond turns teal once all four cells are filled, right or wrong.</p>
 </div>
@@ -285,12 +284,10 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <button id="pal-fresh">Get a new friend code</button><p class="fine">Do this if people you don’t know are sending you requests. Your friends stay.</p>
 <button id="pal-off">Turn off Community</button><div id="pal-sure" hidden><p>This deletes your nickname, code and friends list. Your saved puzzles stay.</p><div class="row"><button id="pal-yes" class="red">Turn off</button><button id="pal-no">Keep it on</button></div></div></dialog>
 <dialog id="pal-r" aria-labelledby="pal-rh"><div class="top"><h2 id="pal-rh"></h2><button class="x" aria-label="Close competition">Close</button></div>
-<form id="pal-rf"><p>You both get the same brand new puzzle and play it whenever you like. The faster time wins.</p>
+<form id="pal-rf"><p>You both get the same brand new puzzle and play it whenever you like, without Hint or Check. The faster time wins.</p>
 <fieldset class="pick b"><legend>Board</legend><label><input type="radio" name="pal-b" value="j"><span>Junior</span></label><label><input type="radio" name="pal-b" value="" checked><span>Classic</span></label><label><input type="radio" name="pal-b" value="x"><span>XL</span></label></fieldset>
 <fieldset class="pick"><legend>Level</legend><label><input type="radio" name="pal-l" value="1"><span>1</span></label><label><input type="radio" name="pal-l" value="2" checked><span>2</span></label><label><input type="radio" name="pal-l" value="3"><span>3</span></label><label><input type="radio" name="pal-l" value="4"><span>4</span></label></fieldset>
-<label class="opt a"><span>Allow Hint</span><input id="pal-hint" type="checkbox" role="switch"></label>
-<label class="opt"><span>Allow Check</span><input id="pal-check" type="checkbox" role="switch"></label>
-<label class="opt"><span>Unlimited undos</span><input id="pal-all" type="checkbox" role="switch" checked></label>
+<label class="opt a"><span>Unlimited undos</span><input id="pal-all" type="checkbox" role="switch" checked></label>
 <label class="opt" id="pal-ul" hidden><span>Undos allowed</span><input id="pal-u" type="number" inputmode="numeric" min="0" max="99" step="1" value="3" required></label>
 <button class="go">Send invitation</button></form>
 <div id="pal-rs"><p id="pal-rp"></p><p>You get one try. The clock runs from Start until you solve it, even if you leave the game.</p><p id="pal-ro"></p><button id="pal-rgo" class="go">Start</button></div></dialog>
@@ -593,9 +590,10 @@ let live=false;
 const isDaily=()=>S.cur=='d',gated=()=>!live&&!G().done,paused=()=>gated()&&G().started;
 // News about the daily puzzle for add-ons on the website, such as a leaderboard, which can fill #board-slot. Nothing here listens.
 const tell=what=>{if(isDaily())dispatchEvent(new CustomEvent('dezoito-daily',{detail:{what,date:G().date,sec:G().sec,hints:G().hints,val:G().val.slice(),late:!!G().late,competitive:!G().casual}}))};
-// A daily time stops being competitive with the first Hint or Check, or the 4th undo. The player is warned first and can
+// The daily has no Hint and no Check, and its time stops being competitive with the 4th undo. The player is warned first and can
 // go back. Once set, g.casual stays set for that day; S.comp keeps each date's result, true or false.
 // undoMax: how many undos the game on screen allows before the warning. g.undos counts them, and a redo gives none back.
+const helps=()=>O.hints&&!isDaily()&&!isRace(S.cur);   // Hint and Check: not in the daily
 function undoMax(){if(isRace(S.cur)){const n=G().opts?.undo??0;return n<0?Infinity:n}return isDaily()&&!G().casual?3:Infinity}
 function warn(why,label,act){const g=G();if(!isDaily()||g.casual)return act();
   $('fair-t').textContent=label+'?';$('fair-p').textContent=why+' your score won’t be counted as competitive today. You’ll still keep your time and your streak.';$('fair-go').textContent=label;
@@ -644,7 +642,7 @@ function mark(t,mask){const L=[];for(let n=1;n<9;n++)if(mask>>n-1&1)L.push(n);
     const x=t.dx>0?a:100-(8+w/2+(c-1-q)*w),y=t.dy>0?b:100-b;
     o+=`<text class="n" font-size="${f}" style="font-size:${f}px" x="${(t.dx>0?t.x:t.x-1)*100+x}" y="${(t.dy>0?t.y:t.y-1)*100+y}">${L[p++]}</text>`}});return o}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
-function draw(){for(const[c,on]of[['race',isRace(S.cur)],['no-hint',isRace(S.cur)&&!G().opts?.hint],['no-check',isRace(S.cur)&&!G().opts?.check]])document.documentElement.classList.toggle(c,on);const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
+function draw(){const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
   const okD=DI.map(d=>d.m.every(i=>v[i]));
   cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;
     cl.toggle('given',giv);cl.toggle('ok',okD[t.di]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
@@ -665,7 +663,7 @@ function draw(){for(const[c,on]of[['race',isRace(S.cur)],['no-hint',isRace(S.cur
   const over=(isDaily()||isRace(S.cur))&&G().done,shut=gated();$('undo').disabled=over||!H().u.length||isRace(S.cur)&&(G().undos||0)>=undoMax();const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);$('redo').disabled=over||!H().r.length;clock();
   $('restart').hidden=isDaily()||isRace(S.cur);$('gate').hidden=!shut;$('plate').classList.toggle('gated',shut);const held=paused();$('gate').classList.toggle('plain',!isDaily()&&!(held&&isFull()));
   document.documentElement.classList.toggle('live',live&&!G().done);$('start').textContent=held?'Resume':'Start';$('learn').hidden=!shut||held||isDaily()||isRace(S.cur)||!newcomer();$('again').hidden=!held||isDaily()||isRace(S.cur);
-  $('pause').hidden=isDaily();$('share').hidden=!over;
+  $('pause').hidden=$('check').hidden=$('hint').hidden=isDaily()||isRace(S.cur);$('share').hidden=!over;
   if(held&&isDaily()){$('gate-t').textContent='Clock is running';$('gate-p').textContent='The daily can’t be paused, so its clock runs until you solve it.';$('sum').textContent='Clock is running';$('need').textContent='Press Resume to carry on.'}
   else if(held){$('gate-t').textContent='Paused';$('gate-p').textContent=isRace(S.cur)?'The clock is still running.':'The timer has stopped.';$('sum').textContent='Paused';$('need').textContent='Press Resume to carry on.'}
   else if(shut&&!isDaily()){$('sum').textContent='Ready when you are';$('need').textContent='Press Start to begin.'}$('side').inert=shut;
@@ -722,7 +720,7 @@ const nextName=()=>isRace(S.cur)?'Back to Community':num(S.cur)&&!todo(lkey(S.cu
 function onward(){if(isRace(S.cur))return fill(false);if(!num(S.cur)&&!isDaily()&&canFree())return fresh();if(num(S.cur)&&!todo(lkey(S.cur)).length)return $('choose').click();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
 function finish(){const g=G(),full=g.val.every(x=>x);if(!full)g.full=false;else if(!g.full){g.full=true;if(conflicts(g.val).size)g.miss=(g.miss||0)+1}
   if(g.val.every(x=>x)&&!conflicts(g.val).size){if(g.t0)tick();g.done=true;S.sel=-1;let more='';if(S.cur=='d'&&stale())g.late=true;else if(num(S.cur)){S.solved=S.solved||{};S.solved[S.cur]=Math.min(g.sec,S.solved[S.cur]??1e9);const l=lkey(S.cur),left=todo(l).length,all=SETS[l].every((_,i)=>playable(l+'#'+(i+1)));more=left?` ${left}${all?'':' free'} left in ${label(l)}.`:` That’s every ${all?'':'free '}${label(l)} puzzle solved!`}else if(S.cur=='d'){(S.daily=S.daily||{})[g.date]=g.sec;(S.comp=S.comp||{})[g.date]=!g.casual;const n=streak();more=(n>1?` That’s ${n} days in a row.`:'')+(g.casual?NOT:'')+' The next daily puzzle comes at midnight.'}$('board').classList.add('won');confetti();tell('done');if(isRace(S.cur))return say(`Solved in about ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}. Sending your time…`),PALS.done(S.cur);
-  say(`Solved${took(g)}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`+more,nextName(),onward)}
+  say(`Solved${took(g)}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:isDaily()?'':', no hints'}.`+more,nextName(),onward)}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
 function put(n,force){if(gated())return;const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
   if(S.notes&&!force&&!G().val[i]&&!(G().notes[i]>>n-1&1)&&bits(G().notes[i])>=6)return say('A cell can hold up to 6 notes. Tap one again to remove it.');
@@ -755,7 +753,7 @@ function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&
     i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`};singles(C);i=one();if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
   i=v.map((x,i)=>x?99:bits(C[i])).reduce((b,x,i,a)=>x<a[b]?i:b,0);return{i,n:G().sol[i],why:`This one takes trial and error: anything but ${G().sol[i]} leads to a dead end.`}}
 function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
-$('hint').onclick=()=>{const g=G();if(g.done||gated()||!can('hint'))return;if(g.val.every(x=>x))return;warn('A hint counts as a cheat. If you use it,','Use a hint',hint)};
+$('hint').onclick=()=>{const g=G();if(g.done||gated()||!helps()||g.val.every(x=>x))return;hint()};
 function hint(){const g=G();
   // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
   const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
@@ -770,12 +768,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sameTry()}
 $('start').onclick=()=>{sameTry();if(!gated())return;if(num(S.cur)&&!playable(S.cur))return lockTrad(S.cur);const fresh=!G().started;live=G().started=true;if(isDaily()){G().t0=G().t0||Date.now()-G().sec*1000;tick()}if(fresh)S.sel=-1;draw();save();fill(true);if(fresh)countdown();tell(fresh?'start':'resume')};
 // The daily can't be paused: its clock is the real time since Start (g.t0), also while the player is away. Only Exit leaves its board.
 function leave(){if(!live||G().done)return;endCount();$('fair').close();live=false;draw();save()}
-const pause=()=>{if(!isDaily())leave()};
+const pause=()=>{if(!isDaily()&&!isRace(S.cur))leave()};
 // One second of play. A game with g.t0 (when it started) goes by the real clock instead.
 function tick(){const g=G();g.sec=g.t0?Math.max(0,Math.round((Date.now()-g.t0)/1000)):g.sec+1}
 $('pause').onclick=pause;$('again').onclick=()=>$('restart').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('check').onclick=()=>{if(!gated()&&can('check'))warn('Check counts as a cheat. If you use it,','Check anyway',check)};
+$('check').onclick=()=>{if(!gated()&&helps())check()};
 function check(){G().checks=(G().checks||0)+1;const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')}
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
@@ -862,8 +860,7 @@ window.PALS={code:'',visit(){},done(){},races:()=>Object.keys(S.slots).filter(is
   drop(k){if(k!=S.cur){delete S.slots[k];delete hist[k];save()}},
   say(k,t){if(S.cur==k)say(t,nextName(),onward)},
   left(){if(isRace(S.cur)){go(S.back&&KEYS.test(S.back)&&!isRace(S.back)?S.back:'1#1');page('pals')}}};
-// The inviter's settings for the competition on screen: hint and check on or off, and undo, a number or -1 for no limit.
-const can=w=>O.hints&&(!isRace(S.cur)||!!G().opts?.[w]);
+// Competitions have no Hint, Check or Pause. The inviter sets opts.undo, the number of undos, or -1 for no limit.
 for(const b of ['trad','d','free'])$('b-'+b).addEventListener('click',()=>helping()&&help(false));
 $('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').onclick=()=>menu()!='free'&&freestyle(!canFree()&&begun()||lastLevel());
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
