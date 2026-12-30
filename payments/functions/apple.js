@@ -3,7 +3,8 @@
 //   {items:{mines:{id,at,off,test}}, sub:{id,tx,until,at,ends,endsAt,test}, trial:true}
 // The proof arrives twice: from the app right after paying (applebuy), and from Apple itself (/api/apple), which also reports renewals,
 // cancellations and refunds. Either may come first, late, or more than once.
-// appleids/{number} says which player a number signed into a purchase stands for. applebuys/{purchase} ties a purchase to one player.
+// appleids/{number} says which player a number signed into a purchase stands for. applebuys/{purchase} ties a purchase to one player,
+// {uid,off:{payment:date}}, and remembers what Apple paid back, also after the player is gone: a proof from before a refund never opens anything again.
 const{X509Certificate,createHash,verify}=require('crypto');
 const APP='app.web.dezoito',MONTHLY='monthly',GRACE=3*864e5;
 // Apple Root CA - G3, https://www.apple.com/certificateauthority/ (SHA-256 of the certificate). .github/workflows/ios.yml compares it with Apple's file.
@@ -37,8 +38,9 @@ function next(had,item,t,renewal,ended){const a={...had},test=t.environment!='Pr
   if(item!=MONTHLY){const old=a.items?.[item],off=!!t.revocationDate;
     // A refund of an old purchase doesn't close one bought again since.
     if(!old||(old.id==id?at>=old.at:!off))a.items={...a.items,[item]:{id,at,off,test}};return a}
-  const old=a.sub,until=t.revocationDate?0:+t.expiresDate||0,tx=String(t.transactionId);let s=old;
-  if(!old||(old.tx==tx?at>=old.at:until>old.until))s={id,tx,until,at,test,ends:old?.tx==tx&&!!old.ends,endsAt:old?.tx==tx&&old.endsAt||0};
+  // What was known about renewing holds for a newer payment only if Apple said it after that payment.
+  const old=a.sub,paid=Math.min(+t.purchaseDate||0,at),until=t.revocationDate?0:+t.expiresDate||0,tx=String(t.transactionId);let s=old;
+  if(!old||(old.tx==tx?at>=old.at:until>old.until)){const keep=!!old&&(old.tx==tx||old.id==id&&old.endsAt>=paid);s={id,tx,until,at,test,ends:keep&&!!old.ends,endsAt:keep?old.endsAt||0:paid}}
   if(s.id==id&&renewal&&+renewal.signedDate>=s.endsAt)s={...s,ends:renewal.autoRenewStatus===0,endsAt:+renewal.signedDate};
   if(s.id==id&&s.tx==tx&&ended)s={...s,ends:true,until:Math.min(s.until,at)};
   return{...a,sub:s,trial:true}}
@@ -48,19 +50,25 @@ module.exports=({db,items,Oops,root})=>{
   const see=jws=>{try{return open(jws,root)}catch(e){if(e instanceof Bad)throw new Oops('proof');throw e}};
   const sale=jws=>{const t=see(jws),item=String(t.productId).startsWith(APP+'.')?t.productId.slice(APP.length+1):'';
     if(t.bundleId!=APP||!['Production','Sandbox'].includes(t.environment)||!/^\d{1,30}$/.test(t.originalTransactionId)||item!=MONTHLY&&!items.includes(item))throw new Oops('proof');return{t,item}};
-  const put=(uid,{t,item},renewal,ended)=>db.runTransaction(async x=>{const bind=buys(t.originalTransactionId),n=String(t.appAccountToken||'').toLowerCase();
-    const[b,s,o]=await Promise.all([x.get(bind),x.get(subs(uid)),n?x.get(ids(n)):null]),holder=b.data()?.uid||o?.data()?.uid;
-    if(holder&&holder!=uid)throw new Oops('otherlogin',409);
-    x.set(bind,{uid});x.set(subs(uid),{apple:next(s.data()?.apple,item,t,renewal,ended)},{merge:true})});
+  // Writes a purchase down for the player it belongs to. uid: who sent it, or null for a message from Apple.
+  const put=(uid,{t,item},renewal,ended)=>db.runTransaction(async x=>{const id=t.originalTransactionId,bind=buys(id),n=String(t.appAccountToken||'').toLowerCase();
+    const[b,o]=await Promise.all([x.get(bind),n?x.get(ids(n)):null]),was=b.data()||{},signed=o?.data()?.uid;let who=was.uid||signed||uid;
+    // Apple keeps one number for a subscription, also when another player here pays for it again with the same Apple account after it ran out.
+    if(item==MONTHLY&&was.uid&&signed&&signed!=was.uid){const s=(await x.get(subs(was.uid))).data()?.apple?.sub;if(!(s?.id==id&&s.until>(+t.purchaseDate||0)))who=signed}
+    if(uid&&who!=uid)throw new Oops('otherlogin',409);
+    const pay=item==MONTHLY?String(t.transactionId):id,at=+t.signedDate,off={...was.off};
+    if(t.revocationDate)off[pay]=Math.max(off[pay]||0,at);else if(off[pay]>at)t={...t,revocationDate:off[pay],signedDate:off[pay]};else delete off[pay];
+    const had=who?(await x.get(subs(who))).data()?.apple:null;
+    if(who||b.exists||Object.keys(off).length)x.set(bind,{...who?{uid:who}:{},off});
+    if(who)x.set(subs(who),{apple:next(had,item,t,renewal,ended)},{merge:true})});
   return{
     // Before paying. taken: the player already has it.
     async start(uid,taken){if(taken)throw new Oops('owned',409);const owner=number(uid);await ids(owner).set({uid});return{owner}},
     async buy(uid,{jws}){const p=sale(jws);await put(uid,p);return{item:p.item}},
-    // A message from Apple. For a player who is gone there is nothing to do.
+    // A message from Apple. For a player who is gone, only a refund is remembered.
     async notice({signedPayload}){const m=see(signedPayload),d=m.data;if(!d?.signedTransactionInfo||d.bundleId!=APP)return;
       let p;try{p=sale(d.signedTransactionInfo)}catch(e){if(e instanceof Oops)return console.warn('Apple message without a known purchase',m.notificationType);throw e}
-      const uid=(await buys(p.t.originalTransactionId).get()).data()?.uid||(p.t.appAccountToken&&(await ids(p.t.appAccountToken.toLowerCase()).get()).data()?.uid);
-      if(uid)await put(uid,p,d.signedRenewalInfo?see(d.signedRenewalInfo):null,m.notificationType=='EXPIRED')},
+      await put(null,p,d.signedRenewalInfo?see(d.signedRenewalInfo):null,m.notificationType=='EXPIRED')},
     // The account is deleted. Its purchases can be restored in another one; a subscription can only be cancelled by the player, at Apple.
-    async forget(uid){const all=(await db.collection('applebuys').where('uid','==',uid).get()).docs;for(const d of all)await d.ref.delete();await ids(number(uid)).delete()}}};
+    async forget(uid){const all=(await db.collection('applebuys').where('uid','==',uid).get()).docs;for(const d of all){const off=d.data().off||{};if(Object.keys(off).length)await d.ref.set({off});else await d.ref.delete()}await ids(number(uid)).delete()}}};
 Object.assign(module.exports,{open,next,owns,active,view,number});

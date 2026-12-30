@@ -18,7 +18,9 @@ const m=(n,until,o={})=>t({productId:'app.web.dezoito.monthly',transactionId:Str
 let s=A.next(a,'monthly',m(1,now+30*D));ok('subscribed: active, and the game stays',on(s)&&A.owns({apple:s},'mines')&&s.trial);ok('not after it ran out',!on(s,now+34*D)&&on(s,now+31*D));
 s=A.next(s,'monthly',m(1,now+30*D),{autoRenewStatus:0,signedDate:now+2});ok('cancelled: still active, says it ends',on(s)&&A.view({apple:s},now).ends);ok('and closes on the day',!on(s,now+30*D+1));
 ok('an older message doesn’t undo that',A.next(s,'monthly',m(1,now+30*D),{autoRenewStatus:1,signedDate:now+1}).sub.ends);
-s=A.next(s,'monthly',m(2,now+60*D));ok('renewed: a month longer, no longer ending',on(s,now+50*D)&&!A.view({apple:s},now).ends);ok('last month’s proof changes nothing',A.next(s,'monthly',m(1,now+30*D,{signedDate:now+50})).sub.until==now+60*D);
+s=A.next(s,'monthly',m(2,now+60*D,{purchaseDate:now+5,signedDate:now+6}));ok('renewed: a month longer, no longer ending',on(s,now+50*D)&&!A.view({apple:s},now).ends);ok('last month’s proof changes nothing',A.next(s,'monthly',m(1,now+30*D,{signedDate:now+50})).sub.until==now+60*D);
+ok('a cancellation from before the renewal, arriving late, doesn’t end it',!A.next(s,'monthly',m(1,now+30*D),{autoRenewStatus:0,signedDate:now+4}).sub.ends);ok('a later one does',A.next(s,'monthly',m(2,now+60*D,{purchaseDate:now+5,signedDate:now+8}),{autoRenewStatus:0,signedDate:now+8}).sub.ends);
+{let e=A.next(undefined,'monthly',m(1,now+30*D));e=A.next(e,'monthly',m(1,now+30*D),{autoRenewStatus:0,signedDate:now+20});ok('cancelled just after a renewal that arrives later: still ends',A.next(e,'monthly',m(2,now+60*D,{purchaseDate:now+10,signedDate:now+30})).sub.ends)}
 ok('expired: closed',!on(A.next(s,'monthly',m(2,now-1,{signedDate:now+60}),null,true)));ok('refunded: closed at once',!on(A.next(s,'monthly',m(2,now+60*D,{signedDate:now+60,revocationDate:now}))));
 ok('a player’s number is a proper UUID, the same each time',/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/.test(A.number('u'))&&A.number('u')==A.number('u')&&A.number('u')!=A.number('v'));
 console.log(bad?bad+' PROBLEMS':'all ok');process.exit(bad?1:0);

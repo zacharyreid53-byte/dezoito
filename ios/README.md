@@ -17,7 +17,7 @@ A small app that shows https://dezoito.web.app full screen. The game itself isn'
 
 ## Products
 
-`app.web.dezoito.` plus `monthly` (subscription, $1.99, first month free), `trad` ($4.99), `mines`, `shapes`, `mystery`, `color` ($1.99 each, bought once). They must exist in App Store Connect under these exact names. TestFlight purchases are pretend and never charge anyone, but they do open things in the account that makes them; the server marks them `test`. Someone who already had the website's free month can still get Apple's, because Apple decides who is offered it.
+`app.web.dezoito.` plus `monthly` (subscription, $1.99, first month free), `trad` ($4.99), `mines`, `shapes`, `mystery`, `color` ($1.99 each, bought once). They must exist in App Store Connect under these exact names. TestFlight purchases are pretend and never charge anyone, but they do open things in the account that makes them; the server marks them `test` but treats them like real ones, because Apple's reviewers need them to work. Before the App Store launch, remove the `apple` field from `subs/{uid}` and the matching `applebuys` for the testers' accounts, or they keep what they got for nothing. Someone who already had the website's free month can still get Apple's, because Apple decides who is offered it.
 
 ## Tests
 
