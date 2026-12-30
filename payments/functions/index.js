@@ -83,7 +83,7 @@ async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards and Freestyle puzzles'}}}],
     subscription_data:{metadata:{uid},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
-    custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under Daily, Manage subscription.'}},
+    custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
 async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)throw new Oops('none',404);
   const S=stripe(),had=(await S.billingPortal.configurations.list({active:true,limit:1})).data[0];

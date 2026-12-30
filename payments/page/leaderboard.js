@@ -5,7 +5,7 @@ let user=null,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=f
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,move=(d,n)=>{const[y,m,q]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,q+n));return t.toISOString().slice(0,10)};
 const pretty=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('en-US',{month:'long',day:'numeric'})};
-const TERMS=first=>(first?'Free for 30 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time, right here in the game.';
+const TERMS=first=>(first?'Free for 30 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time under your profile icon.';
 const fine=t=>el('p',{className:'lb-fine'},t+' ',el('a',{href:'terms.html',textContent:'Terms'}));
 async function api(what,body={},keep){const t=await(await acc).token();if(!t)throw Error('login');
   const r=await fetch(API+'/'+what,{method:'POST',keepalive:!!keep,headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'server'),{status:r.status});return j}
@@ -54,8 +54,7 @@ function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];c
     el('p',{className:'lb-lead',textContent:lead}),
     d.rows.length?el('table',{},el('thead',{},el('tr',{},el('th',{textContent:'Rank'}),el('th',{textContent:'Player'}),el('th',{textContent:'Time'}))),el('tbody',{},...d.rows.map(row),y&&!d.rows.some(r=>r.me)?row(y):null)):el('p',{textContent:'Nobody has finished this one yet.'}),
     el('p',{className:'lb-fine',textContent:'Only competitive times are ranked: no Hint, no Check and up to 3 undos.'}),name(),
-    el('p',{className:'lb-fine',textContent:mine.ends?`Your subscription ends on ${new Date(mine.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card under Manage subscription.':mine.status=='trialing'?`Your free month runs until ${new Date(mine.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}, then it’s $1.99 a month.`:`Your subscription renews on ${new Date(mine.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})} for $1.99.`}),
-    btn('Manage subscription',leave('manage'))]}
+    mine.status=='past_due'?el('p',{className:'lb-fine',textContent:'Your last payment didn’t go through. Tap the profile icon to update your card.'}):null]}
 function name(){if(mine.name&&!naming)return el('p',{className:'lb-who'},`You play as ${mine.name}. `,btn('Change',()=>{naming=true;draw();$('lb-name').focus()}));
   const i=el('input',{id:'lb-name',maxLength:16,autocomplete:'off',spellcheck:false,value:mine.name||''}),f=el('form',{},el('label',{htmlFor:'lb-name',textContent:'Pick the name other players see'}),el('div',{},i,btn('Save',null)));
   f.onsubmit=e=>{e.preventDefault();const n=i.value;act(async()=>{mine.name=(await api('name',{name:n})).name;naming=false;data=await api('board',{date:data.date})},e=>({taken:'Someone already has that name. Try another.',name:'Use 3 to 16 letters or numbers, and keep it friendly.'})[e.message]||'That didn’t save. Please try again.')()};return f}
@@ -75,7 +74,13 @@ says('pro','An endless supply of brand new puzzles for every board and level, ma
 says('trad','Puzzles 1 to 5 are free, and there are 240 more waiting: puzzles 6 to 25 on every board and level, from Junior to Extreme. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subscription at once, and anything you bought is gone for good.'});$('me-sure')?.querySelector('p')?.after(lose);
-function shops(){lose.hidden=!(mine?.active||mine?.trad);const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
+// What this player pays for sits under the profile icon, above signing out.
+const plan=el('div',{id:'lb-plan',hidden:true});$('me-in')?.querySelector('.row')?.before(plan);
+const on=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+function plans(){plan.hidden=!(mine?.active||mine?.trad);if(plan.hidden)return plan.replaceChildren();
+  plan.replaceChildren(...[mine.active?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card under Manage subscription.':mine.status=='trialing'?`Your free month runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
+    mine.trad?el('p',{textContent:'You own Traditional puzzles 6 to 25.'}):null,mine.active?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
+function shops(){plans();lose.hidden=!(mine?.active||mine?.trad);const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
   set('pro-buy',btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra))}
 

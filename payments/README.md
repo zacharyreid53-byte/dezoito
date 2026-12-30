@@ -11,7 +11,7 @@ functions/engine.js is a copy of the game's puzzle generator. If the generator c
 
 ## The private test
 1. Daily, See where you rank, Start my free month. The leaderboard and Freestyle open. Puzzle 6 stays locked.
-2. Manage subscription, cancel. The leaderboard shows when it ends.
+2. Profile icon, Manage subscription, cancel. The profile window shows when it ends.
 3. Puzzle 6, Unlock them all for $4.99. All puzzles open. Refund it in Stripe: they lock again after a reload.
 4. Delete the account. The customer is gone in Stripe.
 
