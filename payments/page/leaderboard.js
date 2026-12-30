@@ -93,7 +93,7 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
 const TRAD='$4.99',EXTRA='$1.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
-says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, the daily leaderboards, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
+says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, Rokko, which is played on hexagons, the daily leaderboards, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
 says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subscription at once, and anything you bought is gone for good.'});$('me-sure')?.querySelector('p')?.after(lose);
