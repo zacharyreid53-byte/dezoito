@@ -2,10 +2,8 @@
   "hosting": {
     "public": "dist",
     "predeploy": "bash tools/collect.sh",
-    "ignore": [
-      "**/.*",
-      "**/.*/**"
-    ],
+    "appAssociation": "NONE",
+    "ignore": [],
     "headers": [
       {
         "source": "**",
@@ -22,6 +20,15 @@
           {
             "key": "Cache-Control",
             "value": "public, max-age=2592000"
+          }
+        ]
+      },
+      {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
           }
         ]
       }

@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.web.dezoito'
+    compileSdk 36
+    defaultConfig {
+        // Google Play never lets this name change once the app is uploaded.
+        applicationId 'app.web.dezoito'
+        minSdk 23
+        targetSdk 36
+        versionCode 1   // one higher for every upload to Google Play
+        versionName '1.0'
+    }
+    buildTypes { release { minifyEnabled true } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

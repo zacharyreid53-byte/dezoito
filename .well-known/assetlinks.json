@@ -1,0 +1,3 @@
+[{"relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {"namespace": "android_app", "package_name": "app.web.dezoito", "sha256_cert_fingerprints": [
+    "10:93:5B:5C:6B:B5:F9:29:7C:05:83:73:C9:3C:D6:00:3F:BD:BB:C2:10:90:C5:B0:F1:B8:71:91:0C:05:94:33"]}}]
