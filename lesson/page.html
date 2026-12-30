@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Learn Dezoito in a minute</title>
+<meta name="description" content="Learn the two rules of Dezoito by solving a tiny board, step by step.">
+<meta name="theme-color" content="#0d4f9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#13213f;--lemon:#ffd83d;--red:#c9201c;--well:#041737b3;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:#fff;font:17px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background:
+ radial-gradient(circle at 88% 8%,#ff9d84 0,#d9583c 9vmax,#d9583c00 9.2vmax),
+ radial-gradient(circle at 6% 34%,#35c4c6 0,#0b8fa3 17vmax,#0b8fa300 17.2vmax),
+ radial-gradient(circle at 97% 62%,#4a86ee 0,#1f5fe0 21vmax,#1f5fe000 21.2vmax),
+ radial-gradient(circle at 26% 102%,#2fb8ae 0,#0a7f9c 19vmax,#0a7f9c00 19.2vmax),
+ linear-gradient(155deg,#0d4f9e,#07305f 55%,#052043)}
+/* One screen, no scrolling: the words, the board as large as fits, then the numbers under the thumb. */
+main{max-width:480px;height:100vh;height:100dvh;margin:auto;padding:10px 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+header{flex:none;display:flex;align-items:center;gap:12px}h1{flex:1;font:700 22px/1.1 var(--hand);margin:0}
+button,a{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:#08244ea6;box-shadow:inset 0 0 0 1px #ffffff59;padding:8px 14px;touch-action:manipulation;-webkit-user-select:none;user-select:none;text-decoration:none;display:grid;place-items:center;text-align:center}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#dots{display:flex;gap:6px}#dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40}#dots .on{background:var(--lemon)}
+#msg{flex:none;min-height:126px;background:var(--well);border-radius:18px;box-shadow:inset 0 0 0 1px #ffffff2e;padding:12px 16px}
+#msg h2{font:700 21px/1.2 var(--hand);margin:0 0 3px}#msg p{margin:0}#msg.no h2{color:#ffb3a8}#msg.yes h2{color:var(--lemon)}
+#plate{flex:1 1 0;min-height:150px;background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),#08244ea6;border:1px solid #ffffff59;border-radius:22px;padding:6px;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);-webkit-tap-highlight-color:transparent}
+.cell{outline:0;transition:opacity .25s}.cell path{fill:#fffffff5}.cell.alt path{fill:#dff0fc}.cell.near path{fill:#fff3b8}.cell.sel path{fill:var(--lemon)!important}
+.cell.dim{opacity:.3}.cell.open{cursor:pointer}.cell.bad path{fill:#ffb3a8!important}.cell:focus-visible path{fill:var(--lemon)}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:#1747a0;pointer-events:none}.cell.given text{fill:var(--ink)}
+.cell .q{opacity:.45}.cell.sel .q{animation:ask 1.1s ease-in-out infinite alternate}@keyframes ask{from{opacity:.35}}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}#ring{stroke:#e0245e;stroke-width:9;stroke-linecap:round}
+@keyframes pop{40%{fill:var(--lemon)}}.won .cell path{animation:pop .7s calc(var(--d)*140ms) both}
+#act{flex:none;height:114px;display:grid}#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pad button{background:#ffffffe6;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:0}#pad button:active{background:var(--lemon)}
+#next,#end{align-content:center;display:grid;gap:8px}#next button,#end .go{background:var(--lemon);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d;font:700 21px var(--hand);min-height:56px;width:100%}#end div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#end div>*{font-size:15px;padding:6px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(max-height:600px){main{gap:7px;padding-block:7px}body{font-size:16px;line-height:1.3}#msg{min-height:112px;padding:9px 14px}#msg h2{font-size:19px}#act{height:100px}#end{gap:6px}#end .go{min-height:48px}#end div>*{padding:3px}}
+@media(max-width:350px){body{font-size:15px}h1{font-size:19px}}
+@media(orientation:landscape) and (max-height:600px),(min-width:900px){main{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 20px}#plate{grid-area:1/1/4/2;min-height:0}#act{align-self:start}}
+@media(min-width:900px){main{max-height:760px;padding-block:24px}}
+@media(orientation:landscape) and (max-height:380px){#msg{min-height:0}#act{height:92px}#end .go{min-height:44px;padding-block:4px}#end div>*{min-height:40px;padding:3px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<header><h1>Learn to play</h1><div id="dots" role="img"></div><a id="skip" href="./">Skip</a></header>
+<div id="msg" role="status"></div>
+<div id="plate"><svg id="board" role="group" aria-label="Practice board"></svg></div>
+<div id="act"><div id="pad" role="group" aria-label="Numbers"></div><div id="next" hidden><button id="go">Next</button></div>
+<div id="end" hidden><a class="go" href="./#first-puzzle">Play a real puzzle</a><div><button id="again">Do it again</button><a href="./#hints-and-strategies">Hints and strategies</a></div></div></div>
+</main>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<script>{
+/*ENGINE*/
+/*GAME*/
+}</script></body></html>

@@ -1,0 +1,12 @@
+const WS=require('ws'),{execSync}=require('child_process'),fs=require('fs');let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,v?'':x)};
+const sleep=ms=>new Promise(f=>setTimeout(f,ms)),shot=n=>fs.writeFileSync(`shots/${n}.png`,execSync('adb exec-out screencap -p',{maxBuffer:5e7})),pages=async()=>(await(await fetch('http://127.0.0.1:9222/json')).json()).filter(p=>p.type=='page');
+(async()=>{const t=(await pages()).find(p=>p.url.startsWith('https://dezoito.web.app'));if(!t){console.log('FAIL the game is not open');process.exit(1)}
+const w=new WS(t.webSocketDebuggerUrl);await new Promise(f=>w.on('open',f));let n=0;const ev=e=>new Promise((f,x)=>{const id=++n,g=m=>{const d=JSON.parse(m);if(d.id==id){w.off('message',g);d.result?.exceptionDetails?x(Error(d.result.exceptionDetails.exception?.description)):f(d.result?.result?.value)}};w.on('message',g);w.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true,userGesture:true}}))});
+const id=i=>`document.getElementById('${i}')`,shut=()=>ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close())`);
+console.log('screen',await ev('innerWidth+"x"+innerHeight+" of "+screen.width+"x"+screen.height'),'from',await ev('document.referrer'));
+ok('the site knows it is in the app',await ev(`sessionStorage.getItem('dezoito-app')`)=='android');ok('the home screen fits',await ev('document.documentElement.scrollHeight<=innerHeight+1'),await ev('document.documentElement.scrollHeight+" of "+innerHeight'));
+await ev(id('b-extras')+'.click()');await sleep(1500);shot('2-arcade');ok('no prices in the Arcade',!/\$\d/.test(await ev('document.body.innerText')));
+await ev(id('trad')+'.showModal()');await sleep(1000);shot('3-locked');ok('no price or buy button',!/\$\d/.test(await ev(id('trad')+'.innerText')),await ev(id('trad')+'.innerText'));await shut();
+await ev(id('b-d')+'.click()');await sleep(800);await ev(id('start')+'.click()');await sleep(2500);shot('4-daily');ok('the daily plays',await ev(`document.documentElement.classList.contains('play')`));
+await ev(id('me')+'.click()');await sleep(2500);await ev(`${id('me-age')}.click()`);await ev(id('me-go')+'.click()');await sleep(12000);shot('5-sign-in');const u=(await pages()).map(p=>p.url);ok('Google sign-in opens',u.some(x=>x.startsWith('https://accounts.google.com')),u.map(x=>x.slice(0,80)).join(' '));
+console.log(bad?bad+' PROBLEMS':'all ok');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
