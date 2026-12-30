@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Minesweeper</title>
+<meta name="description" content="Dezoito Mines, a Minesweeper style logic puzzle game on the triangle board of the Dezoito number puzzle.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4f9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
+.name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+.trial :is(#b-c,#l2,#l3,#l4)::after{content:"";display:inline-block;width:12px;height:12px;margin-left:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 7h10v7H3z' fill='%23ffd93b'/%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23ffd93b' stroke-width='2'/%3E%3C/svg%3E")}@media(max-width:360px){h1{font-size:25px!important}.trial :is(#b-c,#l2,#l3,#l4)::after{margin-left:2px;width:10px;height:10px}#size button{padding-inline:6px}}#trial .quiet{background:none;box-shadow:inset 0 0 0 2px #13213f40;margin-top:10px}
+:root{color-scheme:light;--ink:#13213f;--lemon:#ffd83d;--red:#c9201c;--well:#041737b3;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:#fff;font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background:
+ radial-gradient(circle at 88% 8%,#ff9d84 0,#d9583c 9vmax,#d9583c00 9.2vmax),
+ radial-gradient(circle at 6% 34%,#35c4c6 0,#0b8fa3 17vmax,#0b8fa300 17.2vmax),
+ radial-gradient(circle at 97% 62%,#4a86ee 0,#1f5fe0 21vmax,#1f5fe000 21.2vmax),
+ radial-gradient(circle at 26% 102%,#2fb8ae 0,#0a7f9c 19vmax,#0a7f9c00 19.2vmax),
+ linear-gradient(155deg,#0d4f9e,#07305f 55%,#052043)}
+main{max-width:460px;margin:auto;padding:8px 12px 10px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between}h1,h2{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:32px}h2{font-size:26px}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:#08244ea6;box-shadow:inset 0 0 0 1px #ffffff59;padding:6px 14px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#b-how{width:44px;padding:0;font:700 22px var(--hand)}
+.seg{display:grid;gap:3px;padding:3px;border-radius:17px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}
+.seg button{background:none;box-shadow:none;padding:4px 2px}.seg button[aria-pressed=true]{background:#ffffffeb;color:var(--ink)}
+#pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#size{grid-template-columns:1fr 1fr}#lv{grid-template-columns:repeat(4,1fr)}
+#plate{background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),#08244ea6;border:1px solid #ffffff59;border-radius:22px;padding:3px;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#board{display:block;width:100%;-webkit-tap-highlight-color:transparent}
+.cell{cursor:pointer;outline:0}.cell path.f{fill:#2f74dd}.cell.alt path.f{fill:#4f92f0}.cell.open path.f{fill:#fffffff5}.cell.open.alt path.f{fill:#e3f1fc}
+.cell.near path.f{fill:#7fb6ff}.cell.open.near path.f{fill:#fff3b8}.cell.pick path.f{fill:var(--lemon)!important}
+.cell.hsafe path.f{fill:#48d6a8!important}.cell.hmine path.f{fill:#ffab7a!important}.cell.boom path.f{fill:#ff7d6e!important}.cell:focus-visible path.f{fill:var(--lemon)}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);pointer-events:none}.n1{fill:#1747a0}.n2{fill:#0b7a55}.n3{fill:var(--red)}
+.mark{pointer-events:none}.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}#ring{stroke:#e0245e;stroke-width:10}
+.box{cursor:pointer}.box rect{fill:var(--ink)}.box text{fill:#fff;text-anchor:middle;dominant-baseline:central;font:700 38px "Nunito Sans",sans-serif;pointer-events:none}.box.pick rect{fill:#e0245e}
+.bar{display:flex;align-items:center;gap:8px}.bar span{font:700 18px var(--hand);font-variant-numeric:tabular-nums;white-space:nowrap}#time{margin-right:auto;opacity:.85;padding-left:6px}
+#mode{grid-template-columns:1fr 1fr}#mode button{min-height:48px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}#mode button[aria-pressed=true]{background:var(--lemon)}
+#msg{min-height:62px;background:var(--well);border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff2e;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#msg p{margin:0;flex:1 1 190px}#msg button{background:var(--lemon);color:var(--ink)}
+dialog{border:0;border-radius:22px;background:#fdfdf9;color:var(--ink);max-width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#03132eb3}
+dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14px;align-items:center}dialog button{background:var(--lemon);box-shadow:none;width:100%}
+@media(min-width:900px){main{max-width:1060px;grid-template-columns:minmax(0,660px) minmax(0,340px);gap:12px 28px;padding:24px 16px;grid-template-rows:repeat(5,auto) 1fr;justify-content:center}#plate{grid-column:1;grid-row:1/7;max-width:calc(100vh - 48px);width:100%;align-self:start;justify-self:end}h1{font-size:40px}#msg{align-self:start}}
+</style></head><body>
+<main>
+<header><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Minesweeper</h1><button id="b-how" aria-label="How to play">?</button></header>
+<div id="pick"><div id="size" class="seg" role="group" aria-label="Board"><button id="b-j">Junior</button><button id="b-c">Classic</button></div>
+<div id="lv" class="seg" role="group" aria-label="Level"><button id="l1" aria-label="Level 1">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4">4</button></div></div>
+<div id="plate"><svg id="board" role="group" aria-label="Board"></svg></div>
+<div class="bar"><span id="left"></span><span id="time" aria-label="Time"></span><button id="hint">Hint</button><button id="new">New</button></div>
+<div id="mode" class="seg" role="group" aria-label="What a tap does"><button id="m-open">Open</button><button id="m-flag"><svg viewBox="-20 -26 44 50" width="22" height="24" aria-hidden="true"><path d="M-10 22V-22" stroke="currentColor" stroke-width="5" fill="none"/><path d="M-10-22L18-10L-10 3Z" fill="#e0245e"/></svg>Flag</button></div>
+<div id="msg" role="status"></div>
+</main>
+<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Junior, level 1 is free, with as many new boards as you like. The Classic board and levels 2 to 4 are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
+<dialog id="how" aria-labelledby="how-t"><h2 id="how-t">How to play</h2>
+<p>Open every triangle that is safe. The rest hide mines.</p>
+<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A dark box</b> says how many of the 8 triangles in its square are mines. Squares overlap. A small box with no number gives no clue.</p></div>
+<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>An open triangle</b> says how many mines lie directly across its three sides. No number means none, so those triangles open too.</p></div>
+<p><b>To play:</b> tap to open. Switch to Flag, or press and hold, to mark a mine. Tap a box or a number to see which triangles it counts.</p>
+<p>Every board can be finished by logic, with no guessing. A wrong flag is never pointed out.</p>
+<button id="how-x">Got it</button></dialog>
+<script>{
+// Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic and XL).
+// w is the width of the flat edges in squares: 1, or 2 on XL, whose corners are cut less. LV: see generate().
+// Each cell is split by a diagonal. A triangle is named by its right-angle corner: 0 UL, 1 UR, 2 LL, 3 LR.
+function geometry(h,w,LV){const T=[],at={},SQ=[],DI=[],by={},N=2*h;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const k of (c+r+h+w)%2?[0,3]:[1,2]){
+    const x=c+(k&1),y=r+(k>>1),dx=k&1?-1:1,dy=k&2?-1:1;       // right angle at (x,y), legs go dx,dy
+    if(Math.abs(c+.5+dx*-.17-h)+Math.abs(r+.5+dy*-.17-h)>h+w)continue; // outside the octagon
+    at[[c,r,k]]=T.length;T.push({c,r,k,x,y,dx,dy,sq:[],di:0});
+  }
+  for(let y=1;y<N;y++)for(let x=1;x<N;x++)if((x+y+h+w)%2==0&&Math.abs(x-h)+Math.abs(y-h)<h+w-1){
+    const m=[];T.forEach((t,i)=>{if((t.c==x||t.c==x-1)&&(t.r==y||t.r==y-1)){m.push(i);t.sq.push(SQ.length)}});SQ.push({x,y,m});
+  }
+  T.forEach((t,i)=>{let k=t.x+','+t.y;if(t.y==N)k=t.x+',0';if(t.x==N)k='0,'+t.y;(by[k]=by[k]||[]).push(i)});
+  for(const k in by){by[k].forEach(i=>T[i].di=DI.length);const[x,y]=k.split(',').map(Number);DI.push({x,y,m:by[k],wrap:y==0?'v':x==0?'h':''})}
+  const PEER=T.map((t,i)=>[...new Set(t.sq.flatMap(s=>SQ[s].m))].filter(j=>j!=i));
+  return{h,w,LV,T,at,SQ,DI,PEER}}
+// Zach's levels: fewest and most numbers given at the start, and the most given in any one diamond.
+const JUNIOR=geometry(3,1,[,[36,39,4],[32,35,3],[28,31,2],[24,27,2]]);
+const CLASSIC=geometry(4,1,[,[48,53,4],[43,47,3],[37,41,2],[30,35,2]]);
+const XL=geometry(4,2,[,[68,72,3],[59,65,3],[50,56,2],[44,48,2]]);
+let B,T,at,SQ,DI,PEER,HALF,LV;
+function use(b){({h:HALF,T,at,SQ,DI,PEER,LV}=B=b)}   // everything below works on the board in use
+use(CLASSIC);
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Mines on the Dezoito board. A clue is a group of triangles and how many of them are mines:
+// a dark box counts the 8 triangles of its square; an opened triangle counts the triangles across its three sides (Q[i]).
+function sides(){const seg={};T.forEach((t,i)=>{const p=[[t.x,t.y],[t.x+t.dx,t.y],[t.x,t.y+t.dy]];
+    for(let a=0;a<3;a++){const k=[p[a],p[(a+1)%3]].map(String).sort().join('|');(seg[k]=seg[k]||[]).push(i)}});
+  const E=T.map(()=>[]);for(const k in seg)if(seg[k].length==2){const[a,b]=seg[k];E[a].push(b);E[b].push(a)}return E}
+for(const b of [JUNIOR,CLASSIC]){use(b);b.Q=sides()}
+const count=(m,mine)=>m.reduce((n,i)=>n+(mine[i]?1:0),0);
+// K: 0 closed, 1 open, 2 known mine. Every clue in sight, less what is already known: u closed triangles holding n mines.
+function clues(K,mine,box){const L=[],seen=new Set();
+  const add=(m,src)=>{const u=m.filter(j=>!K[j]);if(!u.length)return;const k=u.join();if(seen.has(k))return;seen.add(k);L.push({u,n:count(u,mine),src})};
+  SQ.forEach((s,k)=>box[k]&&add(s.m,{box:k}));K.forEach((k,i)=>k==1&&add(B.Q[i],{cell:i}));return L}
+const plain=c=>c.n==0||c.n==c.u.length;
+// The next thing logic can show: from one clue, or by comparing two that share triangles. Null when stuck.
+function step(L,tier){
+  const c=L.find(c=>!c.n)||L.find(plain);if(c)return{by:[c],safe:c.n?[]:c.u,mines:c.n?c.u:[]};
+  if(tier>1)for(const a of L)for(const b of L){if(a==b)continue;const only=a.u.filter(j=>!b.u.includes(j));if(only.length==a.u.length)continue;
+    const rest=b.u.filter(j=>!a.u.includes(j));
+    // a has more mines than b by the whole number of triangles only a counts: those are all mines, and what only b counts is safe
+    if(a.n-b.n==only.length&&only.length+rest.length)return{by:[a,b],safe:rest,mines:only}}
+  return null}
+// Plays the board by logic alone. hard: how often two clues had to be compared. first: clues that settle something at once.
+function solve_(mine,start,box,tier){const K=mine.map(()=>0);let hard=0,first=-1;
+  const open=i=>{if(K[i])return;if(mine[i])throw Error('opened a mine');K[i]=1;if(!count(B.Q[i],mine))B.Q[i].forEach(open)};start.forEach(open);
+  for(;;){const L=clues(K,mine,box);if(first<0)first=L.filter(plain).length;
+    let s=L.filter(plain);if(s.length){for(const c of s)c.u.forEach(c.n?j=>{K[j]=2}:open);continue}
+    s=step(L,tier);if(!s)return{ok:K.every(k=>k),hard,first};
+    hard++;s.mines.forEach(j=>K[j]=2);s.safe.forEach(open)}}
+// Per board and level: mines, most triangles open at the start, boxes left blank, and fewest and wanted comparisons.
+const LEVELS={j:[,{mines:9,open:4,blank:0,min:0,want:0},{mines:11,open:4,blank:1,min:1,want:2},{mines:13,open:6,blank:3,min:2,want:3},{mines:16,open:8,blank:4,min:3,want:5}],
+  c:[,{mines:15,open:4,blank:0,min:0,want:0},{mines:18,open:4,blank:3,min:1,want:2},{mines:22,open:6,blank:5,min:2,want:3},{mines:26,open:8,blank:7,min:3,want:5}]};
+function mineBoard(bd,level){const P=LEVELS[bd][level],tier=level>1?2:1,ALL=T.map((_,i)=>i);let best=null;
+  for(let tries=0;tries<400&&!(best&&tries>60);tries++){
+    const mine=ALL.map(()=>false);shuffle(ALL.slice()).slice(0,P.mines).forEach(i=>mine[i]=true);
+    const box=SQ.map(()=>true),ok=(s,b)=>solve_(mine,s,b,tier).ok;let start=[];
+    for(const i of shuffle(ALL.filter(i=>!mine[i]))){start.push(i);if(ok(start,box)||start.length>P.open)break}
+    if(!ok(start,box))continue;
+    for(const i of start.slice()){const s=start.filter(j=>j!=i);if(s.length&&ok(s,box))start=s}
+    let blank=0;for(const k of shuffle(SQ.map((_,k)=>k))){if(blank>=P.blank)break;box[k]=false;if(ok(start,box))blank++;else box[k]=true}
+    const r=solve_(mine,start,box,tier);if(r.first<(level<3?2:1)||r.hard<P.min)continue;
+    const score=Math.min(r.hard,P.want)*3+blank-start.length/2;
+    if(!best||score>best.score)best={mine,start,box,score,hard:r.hard};if(r.hard>=P.want&&blank>=P.blank)break}
+  return best||mineBoard(bd,level)}
+const $=id=>document.getElementById(id),KEY='dezoito-mines-v1';
+// One game per board and level: K 0 closed, 1 open, 2 flagged, 3 a mine that went off.
+let S={cur:'j1',flag:false,seen:false,games:{}},look=null,tip=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.games)S=o}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const G=()=>S.games[S.cur],lv=()=>+S.cur[1];
+function deal(){const p=mineBoard(S.cur[0],lv());S.games[S.cur]={mine:p.mine.map(Number),start:p.start,box:p.box.map(Number),K:[],sec:0,hits:0,hints:0,moved:false,done:false};fresh()}
+function fresh(){const g=G();Object.assign(g,{K:g.mine.map(()=>0),sec:0,hits:0,hints:0,moved:false,done:false});g.start.forEach(spread)}
+// Opening a triangle with no mines across its sides opens those too.
+function spread(i){const g=G();if(g.K[i]==1||g.mine[i])return;g.K[i]=1;if(!count(B.Q[i],g.mine))B.Q[i].forEach(spread)}
+let OWNED;try{OWNED=localStorage.getItem('dezoito-mines-open')=='1'}catch{}document.documentElement.classList.toggle('trial',!OWNED);
+$('trial-x').onclick=()=>$('trial').close();$('trial-go').onclick=()=>{location.href='./#minesweeper'};
+function go(k){if(!OWNED&&k!='j1')return $('trial').showModal();S.cur=k;use(k[0]=='j'?JUNIOR:CLASSIC);if(!G())deal();look=tip=null;build();draw();intro();save()}
+const P=(x,y)=>x*100+' '+y*100,tri=t=>`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z`,mid=t=>[(t.x+t.dx*.31)*100,(t.y+t.dy*.31)*100];
+const FLAG='<path d="M-10 21V-21" stroke="#fff" stroke-width="6" fill="none"/><path d="M-12-22L18-10L-12 4Z" fill="#ff3b5f" stroke="#fff" stroke-width="3"/>';
+const MINE='<path d="M0-22V22M-22 0H22M-15-15L15 15M15-15L-15 15" stroke="#13213f" stroke-width="5"/><circle r="14" fill="#13213f"/><circle cx="-5" cy="-5" r="4" fill="#fff"/>';
+const boxAt=(x,y,n)=>{const r=n===''?11:23;return`<rect x="${x*100-r}" y="${y*100-r}" width="${2*r}" height="${2*r}" rx="3"/><text x="${x*100}" y="${y*100+2}">${n}</text>`};
+let cells=[],boxes=[];
+function build(){const g=G(),N=HALF*200;$('board').setAttribute('viewBox',`-8 -8 ${N+16} ${N+16}`);
+  $('board').innerHTML=T.map((t,i)=>`<g class="cell${t.x%2?' alt':''}" data-i="${i}" role="button" tabindex="${i?-1:0}"><path class="f" d="${tri(t)}"/><g class="mark" transform="translate(${mid(t).join()})"></g></g>`).join('')
+   +`<path class="lines" d="${T.map(tri).join('')}"/><path id="ring" class="lines"/>`
+   +SQ.map((s,k)=>`<g class="box" data-b="${k}"><circle cx="${s.x*100}" cy="${s.y*100}" r="30" fill="transparent"/>${boxAt(s.x,s.y,g.box[k]?count(s.m,g.mine):'')}</g>`).join('');
+  cells=[...$('board').querySelectorAll('.cell')];boxes=[...$('board').querySelectorAll('.box')]}
+function draw(){const g=G(),near=new Set(look?look.m:[]);
+  cells.forEach((e,i)=>{const k=g.K[i],n=count(B.Q[i],g.mine),c=e.classList,shown=k==3||g.done&&g.mine[i];
+    c.toggle('open',k==1);c.toggle('boom',k==3);c.toggle('near',near.has(i));c.toggle('pick',!!look&&look.cell===i);
+    c.toggle('hsafe',!!tip&&tip.safe.includes(i));c.toggle('hmine',!!tip&&tip.mines.includes(i));
+    e.lastChild.innerHTML=k==1?n?`<text class="n${n}" y="2">${n}</text>`:'':shown?MINE:k==2?FLAG:'';
+    e.setAttribute('aria-label',`Triangle ${i+1}: `+(k==1?n+(n==1?' mine':' mines')+' across its sides':shown?'mine':k==2?'flagged':'closed'))});
+  boxes.forEach((e,k)=>e.classList.toggle('pick',!!look&&look.box===k||!!tip&&tip.by.some(c=>c.src.box===k)));
+  // While a hint shows, outline each clue it rests on.
+  $('ring').setAttribute('d',tip?tip.by.map(c=>'box'in c.src?square(SQ[c.src.box]):tri(T[c.src.cell])).join(''):look&&look.box>=0?square(SQ[look.box]):'');
+  const m=count(T.map((_,i)=>i),g.mine);$('left').textContent='Mines left: '+(g.done?0:m-g.K.filter(k=>k>1).length);
+  for(const b of 'jc')$('b-'+b).setAttribute('aria-pressed',b==S.cur[0]);for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==S.cur[1]);
+  $('m-open').setAttribute('aria-pressed',!S.flag);$('m-flag').setAttribute('aria-pressed',S.flag);$('hint').disabled=g.done;clock()}
+const square=s=>`M${P(s.x-1,s.y-1)}h200v200h-200Z`;
+const clock=()=>{const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')};
+function say(text,...btns){const m=$('msg'),p=document.createElement('p');p.textContent=text;m.replaceChildren(p,...btns.map(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;return b}))}
+const intro=()=>G().done?won():say('Boxes count mines in their square. Open triangles count mines across their three sides.');
+const nm=n=>n==1?'1 mine':n+' mines';
+function won(){const g=G(),x=[];if(g.hits)x.push(g.hits==1?'1 mine went off':g.hits+' mines went off');if(g.hints)x.push(g.hints==1?'1 hint':g.hints+' hints');
+  say(`Board cleared in ${$('time').textContent}${x.length?', with '+x.join(' and '):''}.`,['New board',newBoard],['Play it again',again])}
+function newBoard(){deal();look=tip=null;build();draw();intro();save()}
+function again(){fresh();look=tip=null;draw();intro();save()}
+function act(i,flag){const g=G(),k=g.K[i];tip=null;look=null;
+  if(k==1){look={cell:i,m:B.Q[i]};const f=B.Q[i].filter(j=>g.K[j]>1).length,n=count(B.Q[i],g.mine);draw();return say(n?`${nm(n)} across its sides, ${f} marked so far.`:'No mines across its sides.')}
+  if(g.done||k==3)return draw();
+  if(flag){g.K[i]=k==2?0:2;g.moved=true;draw();intro();return save()}
+  if(k==2){draw();return say('That triangle is flagged. Take the flag off to open it.')}
+  g.moved=true;
+  if(g.mine[i]){g.K[i]=3;g.hits++;draw();save();return say('That was a mine. Keep going with it marked, or start this board over.',['Start over',again])}
+  spread(i);if(g.K.every((k,j)=>k==1||g.mine[j])){g.done=true;draw();won()}else{draw();intro()}save()}
+function boxInfo(k){const g=G();tip=null;look={box:k,m:SQ[k].m};draw();const n=count(SQ[k].m,g.mine),c=SQ[k].m.filter(j=>!g.K[j]).length,f=SQ[k].m.filter(j=>g.K[j]>1).length;
+  say(g.box[k]?`${nm(n)} in this square, ${f} marked so far, ${c} still closed.`:'This box gives no clue on this board.')}
+$('hint').onclick=()=>{const g=G();look=null;
+  // Right flags count as known. A wrong one is treated as closed, so the hint stays true.
+  const s=step(clues(g.K.map((k,i)=>k==1?1:k>1&&g.mine[i]?2:0),g.mine,g.box),2);if(!s)return;tip=s;g.hints++;g.moved=true;draw();save();
+  const say1=(m,w)=>m.length?(m.length==1?'the '+w[0]+' triangle is '+w[1]:`the ${m.length} ${w[0]} triangles are ${w[2]}`):'',end=[say1(s.safe,['green','safe','safe']),say1(s.mines,['orange','a mine','mines'])].filter(Boolean).join(' and ');
+  say((s.by.length>1?'Compare the two outlined clues: ':'From the outlined clue: ')+end+'.')};
+$('new').onclick=()=>{const g=G();g.done||!g.moved?newBoard():say('Leave this board and get a new one?',['New board',newBoard],['Start this one over',again],['Keep playing',intro])};
+$('m-open').onclick=()=>{S.flag=false;draw();save()};$('m-flag').onclick=()=>{S.flag=true;draw();save()};
+for(const b of 'jc')$('b-'+b).onclick=()=>go(b+S.cur[1]);for(const l of '1234')$('l'+l).onclick=()=>go(S.cur[0]+l);
+// Touch: a tap acts on release, holding for 0.4 s flags. Sliding or pinching does nothing.
+let press=null,held=false;const svg=$('board');
+const drop=()=>{if(press){clearTimeout(press.timer);press=null}};
+svg.onpointerdown=e=>{drop();held=false;const c=e.target.closest('.cell');if(!e.isPrimary||e.button||!c)return;const i=+c.dataset.i;
+  press={x:e.clientX,y:e.clientY,timer:setTimeout(()=>{press=null;held=true;if(G().K[i]!=1)act(i,true)},400)}};
+svg.onpointermove=e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){drop();held=true}};
+svg.onpointerup=svg.onpointercancel=svg.onpointerleave=drop;
+svg.onclick=e=>{if(held){held=false;return}const c=e.target.closest('.cell'),b=e.target.closest('.box');if(b)boxInfo(+b.dataset.b);else if(c)act(+c.dataset.i,S.flag)};
+svg.oncontextmenu=e=>{e.preventDefault();const c=e.target.closest('.cell');if(c&&e.pointerType!='touch'&&!held&&G().K[+c.dataset.i]!=1)act(+c.dataset.i,true)};
+svg.onkeydown=e=>{const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(e.key=='Enter'||e.key==' '){e.preventDefault();act(i,S.flag)}else if(e.key=='f'||e.key=='F')act(i,true);
+  else if(d){e.preventDefault();const[x,y]=mid(T[i]);let w=-1,b=1e9;T.forEach((t,j)=>{const[a,c]=mid(t),f=(a-x)*d[0]+(c-y)*d[1],o=Math.abs((a-x)*d[1])+Math.abs((c-y)*d[0]);if(f>15&&f+2*o<b){b=f+2*o;w=j}});if(w>=0){cells[i].tabIndex=-1;cells[w].tabIndex=0;cells[w].focus()}}};
+setInterval(()=>{const g=G();if(g.moved&&!g.done&&!document.hidden&&!$('how').open){g.sec++;clock();if(g.sec%5==0)save()}},1000);
+document.addEventListener('visibilitychange',save);
+// How to play pictures: one square cut from the junior board, with made-up mines.
+use(JUNIOR);{const s=SQ[4],o=(t,f,m)=>`<path d="${tri({...t,x:t.x-s.x+1,y:t.y-s.y+1})}" fill="${f}" stroke="#13213f" stroke-width="4"/>`+(m?`<g transform="translate(${mid({...t,x:t.x-s.x+1,y:t.y-s.y+1}).join()})">${m}</g>`:'');
+  const w=s.m.find(i=>B.Q[i].filter(j=>s.m.includes(j)).length==2),q=B.Q[w].filter(j=>s.m.includes(j)),bx=n=>`<g class="box">${boxAt(1,1,n)}</g>`;
+  $('ex1').innerHTML=s.m.map((i,k)=>o(T[i],T[i].x%2?'#4f92f0':'#2f74dd',k==1||k==6?FLAG:'')).join('')+bx(2);
+  $('ex2').innerHTML=s.m.map(i=>o(T[i],i==w?'#fffffff5':q.includes(i)?'#7fb6ff':'#2f74dd',i==q[0]?FLAG:i==w?'<text class="n1" y="2" text-anchor="middle" dominant-baseline="central" style="font:700 42px var(--hand)">1</text>':'')).join('')+bx('')}
+$('b-how').onclick=()=>$('how').showModal();$('how-x').onclick=()=>$('how').close();$('how').onclick=e=>{if(e.target==$('how'))$('how').close()};
+go(OWNED?S.cur:'j1');if(!S.seen){S.seen=true;save();$('how').showModal()}
+}</script></body></html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rokko</title>
+<script>// These games are unlocked on the main page, which notes here whether they are open.
+{let open;try{open=localStorage.getItem('dezoito-shapes-open')}catch{}if(open!='1')location.replace('./#shaped-play')}</script>
+<meta name="description" content="Rokko, a number logic puzzle game like sudoku.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4f9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
+.name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+:root{color-scheme:light;--sea:#1c4fa3;--deep:#ffffff24;--tile:#fdfdf9;--tint:#eef4fb;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background:
+ radial-gradient(circle at 88% 8%,#ffb199 0,#ff7a59 9vmax,#ff7a5900 9.2vmax),
+ radial-gradient(circle at 6% 34%,#4fe0df 0,#0b9fb4 17vmax,#0b9fb400 17.2vmax),
+ radial-gradient(circle at 97% 62%,#5b9bff 0,#1f5fe0 21vmax,#1f5fe000 21.2vmax),
+ radial-gradient(circle at 26% 102%,#38cfc4 0,#0a7f9c 19vmax,#0a7f9c00 19.2vmax),
+ linear-gradient(155deg,#0d4f9e,#07305f 55%,#052043)}
+header,#plate,#side,#how>div{background:linear-gradient(140deg,#ffffff38,#ffffff12 45%,#ffffff1f),#0a2a5a73;border:1px solid #ffffff59;border-radius:24px;
+ -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
+header,#side{padding:16px}#plate{padding:10px}header p{text-wrap:balance}@media(max-width:600px){main{padding-inline:12px}#plate{padding:3px}}
+main{max-width:1120px;margin:auto;padding:20px 16px 32px;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr)}
+h1,h2{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:clamp(30px,7vw,50px)}h2{font-size:28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header p{margin:6px 0 0;max-width:34ch}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:var(--deep);box-shadow:inset 0 0 0 1px #ffffff40;padding:8px 14px;touch-action:manipulation}
+button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#levels{position:relative;flex:none;width:126px;height:110px}
+#levels button{position:absolute;width:62px;height:54px;min-height:0;padding:0 0 5px;border-radius:0;box-shadow:none;background:var(--tile);color:var(--ink);font:700 20px var(--hand);display:grid;place-items:end center;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#levels button:hover{background:#cfe1f7}#levels button[aria-pressed=true]{background:var(--lemon)}#levels button:focus-visible{background:#9cc4f0}
+#l1{left:32px;top:0}#l2{left:0;top:56px}#levels #l3{left:32px;top:56px;padding:5px 0 0;place-items:start center;clip-path:polygon(0 0,100% 0,50% 100%)}#l4{left:64px;top:56px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bar b{font:700 19px var(--hand);margin-right:auto}
+#time{font:700 19px var(--hand);font-variant-numeric:tabular-nums}
+#plate{width:100%;max-width:min(680px,calc(100vh - 400px));min-width:min(100%,340px);margin:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}#board{display:block;width:100%}
+@media(max-width:600px){#plate{max-width:none}.bar{flex-wrap:nowrap}#new{font-size:17px!important;padding-inline:8px}}
+.cell{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}.t0 path{fill:#fffffff7}.t1 path{fill:#dcecfbf5}.t2 path{fill:#bfdcf6f5}
+.cell.ok path{fill:#8fe3e0}
+.cell.near path{fill:#fff3b8}.cell.near.ok path{fill:#cdeaa6}.cell.sel path{fill:var(--lemon)!important}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:var(--mine);pointer-events:none}
+.cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell.bad:not(.sel) path{fill:#ffdcd6!important}
+.cell .n{font-size:20px;font-family:"Nunito Sans",sans-serif;fill:#3d5588}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:6;stroke-linejoin:round}.lines.thin{stroke-width:2;opacity:.55}.dot{fill:var(--ink);pointer-events:none}
+#ring{stroke:#e0245e;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{40%{fill:var(--lemon)}}.won .cell path{animation:pop .7s calc(var(--d)*90ms) both}
+#side{display:grid;gap:12px;align-content:start}
+#pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#pad button{background:#ffffffe6;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:54px}#pad button:hover{background:var(--lemon)}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}#mode{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;border-radius:18px;background:#04173799;box-shadow:inset 0 0 0 1px #ffffff40}#mode button{background:none;box-shadow:none}#mode button:hover{background:#ffffff24}#mode button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}
+#new{border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d;background:var(--lemon);color:var(--ink);font:700 19px var(--hand);min-height:52px}#new:hover{background:#ffe573}#new:focus-visible{outline-color:#fff}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
+#notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+#info{background:#04173799;box-shadow:inset 0 0 0 1px #ffffff2e;border-radius:16px;padding:14px 16px;min-height:132px}
+#info p{margin:0}#sum{font:700 20px/1.4 var(--hand)}#need{margin-top:4px!important}
+#msg{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#msg button{background:var(--lemon);color:var(--ink)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,680px) minmax(0,360px);justify-content:center;grid-template-rows:auto auto auto auto 1fr}
+ #plate{grid-column:1;grid-row:1/6;max-width:min(680px,calc(100vh - 50px))}#pad{grid-template-columns:repeat(3,minmax(0,1fr))}#pad button{min-height:62px}}
+#how{padding:0 16px 40px}#how>div{max-width:1088px;margin:auto;padding:clamp(18px,3vw,32px)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 48px;margin-top:20px}
+.rule{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center}.rule svg{width:120px}.rule text{text-anchor:middle;dominant-baseline:central;font:700 30px var(--hand);fill:var(--ink)}
+#how p{margin:0;max-width:64ch}.rule b{font:700 20px/1.25 var(--hand);display:block;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main>
+<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Rokko</h1><p>Around each dot: 1 to 6, once each.<br>Each hexagon adds up to 18.</p></div>
+<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div></header>
+<div id="mode" role="group" aria-label="Edition"><button id="b-s">Small</button><button id="b-l">Large</button></div>
+<button id="new">Generate a new puzzle</button>
+<div id="plate"><svg id="board" viewBox="-250 -260 500 520" role="group" aria-label="Rokko board"></svg></div>
+<div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
+<div id="side">
+<div id="pad" role="group" aria-label="Numbers"></div>
+<div id="games"><button id="restart">Restart</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="info"><p id="sum"></p><p id="need"></p></div>
+<div id="msg" role="status"></div>
+</div>
+</main>
+<section id="how"><div><h2>How to play</h2><div class="two">
+<div class="rule"><svg id="ex1" viewBox="0 0 212 188" aria-hidden="true"></svg><p><b>Every dot: 1 to 6, no repeats</b>A dot sits where three hexagons meet. The six triangles touching it hold each number once. A triangle between two dots has to fit both.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 188" aria-hidden="true"></svg><p><b>Every hexagon: adds up to 18</b>Each bold outline holds six triangles. Numbers may repeat, as in 4 + 1 + 5 + 2 + 4 + 2, unless they touch the same dot.</p></div>
+<p><b>Two boards.</b> Small has 7 hexagons and large has 19.</p>
+<p><b>The rim.</b> Corners at the edge of the board have no dot, so only the hexagon totals and the inner dots count there. Nothing wraps around.</p>
+<p><b>New puzzles.</b> Pick a level from 1 to 4, then press Generate. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two triangles you can work out straight from the clues, and no level needs a guess.</p>
+<p><b>Levels.</b> Level 1 needs only the last open triangle of a hexagon and the only place left around a dot. Higher levels add hexagons with more open triangles, and pairs and triples around a dot.</p>
+<p><b>Keys.</b> 1 to 6 fills a triangle, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. A hexagon turns teal once all six triangles are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
+</div></div></section>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<script>{
+// Board: hexagons of six equilateral triangles, packed together (rings=1: 7 hexagons, rings=2: 19).
+// Lattice point (a,b) sits at x=a+b/2, y=b*sqrt(3)/2. Points with (a-b)%3==0 are hexagon centres;
+// the others are corners where three hexagons meet. A corner with all six triangles on the board is a "dot".
+// Rules: the six triangles around a dot hold 1-6 once each; the six triangles of a hexagon add up to 18.
+const N=6,ALL=63,TOTAL=18;
+const bits=m=>{let n=0;while(m){m&=m-1;n++}return n},low=m=>32-Math.clz32(m&-m);
+function geometry(rings){const T=[],by={},L=2*rings+3,mid=(a,b)=>((a-b)%3+3)%3==0;
+  for(let b=-L;b<=L;b++)for(let a=-L;a<=L;a++)for(const p of [[[a,b],[a+1,b],[a,b+1]],[[a+1,b],[a+1,b+1],[a,b+1]]]){
+    const c=p.find(q=>mid(...q)),j=(c[1]-c[0])/3,i=c[0]+j;
+    if(Math.max(Math.abs(i),Math.abs(j),Math.abs(i+j))>rings)continue;
+    const xy=p.map(([a,b])=>[a+b/2,b*Math.sqrt(3)/2]),x=(xy[0][0]+xy[1][0]+xy[2][0])/3,y=(xy[0][1]+xy[1][1]+xy[2][1])/3;
+    p.forEach(q=>(by[q]=by[q]||[]).push(T.length));
+    T.push({p:xy,x,y,down:p[0][1]==p[1][1],hex:0,dots:[]})}
+  const HEX=[],DOT=[];
+  for(const k in by){const[a,b]=k.split(',').map(Number),x=a+b/2,y=b*Math.sqrt(3)/2,m=by[k];if(m.length<6)continue;
+    m.sort((i,j)=>Math.atan2(T[i].y-y,T[i].x-x)-Math.atan2(T[j].y-y,T[j].x-x)); // in order around the point
+    if(mid(a,b)){m.forEach(i=>T[i].hex=HEX.length);HEX.push({x,y,m,tint:((a%3)+3)%3})}else{m.forEach(i=>T[i].dots.push(DOT.length));DOT.push({x,y,m})}}
+  const PEER=T.map((t,i)=>[...new Set(t.dots.flatMap(d=>DOT[d].m))].filter(j=>j!=i));
+  // For each hexagon, which earlier cells must differ from each cell because they share a dot.
+  for(const h of HEX)h.adj=h.m.map((i,p)=>h.m.map((j,q)=>q<p&&PEER[i].includes(j)?q:-1).filter(q=>q>=0)),h.kind=h.adj.map(a=>a.join('')).join('/')+':';
+  return{rings,T,HEX,DOT,PEER}}
+const SMALL=geometry(1),LARGE=geometry(2);
+let T,HEX,DOT,PEER,RINGS;
+function use(b){({rings:RINGS,T,HEX,DOT,PEER}=b)}   // everything below works on the board in use
+use(SMALL);
+const SUBS=[];for(let s=1;s<ALL;s++)if(bits(s)>1&&bits(s)<5)SUBS.push(s);
+// One pass of a technique over candidate masks. Returns -1 contradiction, 0 nothing, 1 progress.
+function singles(C){let ch=0;
+  for(let i=0;i<C.length;i++){if(!C[i])return -1;if(!(C[i]&(C[i]-1)))for(const j of PEER[i])if(C[j]&C[i]){C[j]&=~C[i];ch=1;if(!C[j])return -1}}
+  for(const d of DOT){let one=0,two=0;for(const i of d.m){two|=one&C[i];one|=C[i]}if(one!=ALL)return -1;
+    const u=one&~two;if(u)for(const i of d.m){const x=C[i]&u;if(x&&C[i]!=x){if(x&(x-1))return -1;C[i]=x;ch=1}}}
+  return ch}
+// Keep only numbers that fit some way of reaching 18, in hexagons with at most `max` open cells.
+// Results are remembered, since the same hexagon comes up again and again while a puzzle is being made.
+let memo=new Map();
+function fits(h,c){const ok=[0,0,0,0,0,0],v=[];
+  const rec=(p,s)=>{if(p==6){for(let q=0;q<6;q++)ok[q]|=1<<v[q]-1;return true}let any=false;
+    for(let x=1;x<=N;x++)if(c[p]>>x-1&1){const r=TOTAL-s-x,k=5-p;if(r<k||r>k*N||h.adj[p].some(q=>v[q]==x))continue;v[p]=x;any=rec(p+1,s+x)||any}
+    return any};
+  return rec(0,0)?ok:null}
+function total(C,h){const c=h.m.map(i=>C[i]),key=h.kind+c.map(x=>String.fromCharCode(48+x)).join('');let ok=memo.get(key);
+  if(ok===undefined){if(memo.size>200000)memo=new Map();memo.set(key,ok=fits(h,c))}
+  if(!ok)return -1;let ch=0;for(let p=0;p<6;p++)if(ok[p]!=c[p]){C[h.m[p]]=ok[p];ch=1}return ch}
+const open=(C,h)=>h.m.reduce((n,i)=>n+(C[i]&(C[i]-1)?1:0),0);
+function sums(C,max){let ch=0;for(const h of HEX){if(open(C,h)>max)continue;const r=total(C,h);if(r<0)return -1;ch|=r}return ch}
+function subsets(C){let ch=0;
+  for(const d of DOT)for(const u of SUBS){let un=0;const n=bits(u);for(let p=0;p<6;p++)if(u>>p&1)un|=C[d.m[p]];
+    const k=bits(un);if(k<n)return -1;if(k==n)for(let p=0;p<6;p++)if(!(u>>p&1)&&C[d.m[p]]&un){C[d.m[p]]&=~un;ch=1}}
+  return ch}
+const full=C=>C.every(m=>m&&!(m&(m-1)));
+// What each level may need. 1: singles and the last cell of a hexagon. 2: totals with up to 3 cells open.
+// 3: totals with up to 4 open, plus pairs and triples around a dot. 4: any hexagon total. Never trial and error.
+const OPENMAX=[0,1,3,4,6];
+function solve(C,tier){for(;;){
+  let r=singles(C);if(r<0)return -1;if(r)continue;if(full(C))return sums(C,6)<0?-1:1;
+  r=0;for(let k=1;k<=OPENMAX[tier]&&!r;k++)r=sums(C,k);if(r<0)return -1;if(r)continue;
+  if(tier>2){r=subsets(C);if(r<0)return -1;if(r)continue}
+  return 0}}
+const masks=g=>g.map(v=>v?1<<v-1:ALL);
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function randomSolution(){for(;;){let left=150;
+  const go=C=>{if(!left--)return null;const r=solve(C,2);if(r<0)return null;if(r)return C;let b=99,w=[];C.forEach((m,i)=>{const n=bits(m);if(n>1){if(n<b){b=n;w=[]}if(n==b)w.push(i)}});
+    const i=w[Math.random()*w.length|0];for(const v of shuffle([1,2,3,4,5,6]))if(C[i]>>v-1&1){const D=C.slice();D[i]=1<<v-1;const s=go(D);if(s||left<0)return s}return null};
+  const s=go(Array(T.length).fill(ALL));if(s)return s.map(low)}}
+// Cells whose number follows in one step from the clues.
+function openings(g){const C=basic(g),o=new Set();
+  g.forEach((x,i)=>{if(!x&&bits(C[i])==1)o.add(i)});
+  for(const h of HEX){const e=h.m.filter(i=>!g[i]);if(e.length==1)o.add(e[0])}
+  for(const d of DOT)for(let b=1;b<ALL;b<<=1){const w=d.m.filter(i=>C[i]&b);if(w.length==1&&!g[w[0]])o.add(w[0])}
+  return o.size}
+const basic=v=>v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,ALL));
+const OPEN=[0,3,3,2,2],fair=(g,l)=>openings(g)>=Math.min(OPEN[l],g.filter(x=>!x).length)&&solve(masks(g),l)==1;
+const FLOOR={1:[0,27,21,18,15],2:[0,60,44,36,28]};
+function generate(level){const F=FLOOR[RINGS];let best=null;for(let tries=0;tries<30;tries++){
+  const sol=randomSolution(),g=sol.slice(),easy=()=>level>1&&solve(masks(g),level-1)==1;let n=g.length;
+  // Take numbers away down to the level's count, then further only while an easier level's logic still solves it.
+  for(const i of shuffle(g.map((_,i)=>i))){if(n<=F[level]&&!easy())break;const v=g[i];g[i]=0;if(fair(g,level))n--;else g[i]=v}
+  const hard=!easy();if(!best||hard)best={level,given:g,sol,hard};if(hard)break}
+  return best}
+const $=id=>document.getElementById(id),KEY='dezoito-hex-v1';
+let S={cur:'s1',slots:{},sel:-1,notes:false,last:{}},hist={},ring=null,wrong=new Set();
+const slot=(level,given,sol)=>({level,given,sol,val:given.slice(),notes:given.map(()=>0),sec:0,done:false,hints:0});
+// Game keys: small board 's1'-'s4', large board 'l1'-'l4'.
+const bd=k=>k[0],lv=k=>+k[1],geo=k=>bd(k)=='l'?LARGE:SMALL,label=k=>(bd(k)=='l'?'large':'small')+' level '+lv(k);
+function makeSlot(k){use(geo(k));const l=lv(k),p=generate(l);return slot(l,p.given,p.sol)}
+const G=()=>S.slots[S.cur],H=()=>hist[S.cur]=hist[S.cur]||{u:[],r:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Board
+const P=p=>(p[0]*100).toFixed(1)+' '+(p[1]*100).toFixed(1),path=a=>'M'+a.map(P).join('L')+'Z';
+const corners=(h,r=1)=>[0,1,2,3,4,5].map(k=>[h.x+r*Math.cos(k*Math.PI/3),h.y+r*Math.sin(k*Math.PI/3)]);
+const dot=d=>`<path class="dot" d="${path(corners(d,.13))}"/>`;
+let cells=[],drawn;
+function build(){if(drawn==RINGS)return;drawn=RINGS;const X=T.flatMap(t=>t.p.map(p=>p[0])),Y=T.flatMap(t=>t.p.map(p=>p[1])),w=Math.max(...X)*100+6,h=Math.max(...Y)*100+6;
+$('board').setAttribute('viewBox',`${-w} ${-h} ${2*w} ${2*h}`);$('board').setAttribute('data-size',RINGS);
+$('board').innerHTML=T.map((t,i)=>`<g class="cell t${HEX[t.hex].tint}" data-i="${i}" role="button" tabindex="-1" style="--d:${Math.hypot(t.x,t.y).toFixed(1)}"><path d="${path(t.p)}"/><g></g></g>`).join('')
+ +`<path class="lines thin" d="${T.map(t=>path(t.p)).join('')}"/><path class="lines" d="${HEX.map(h=>path(corners(h))).join('')}"/>`
+ +DOT.map(dot).join('')+'<path id="ring" class="lines"/>';
+cells=[...$('board').querySelectorAll('.cell')];}
+$('pad').innerHTML=[1,2,3,4,5,6].map(n=>`<button id="d${n}" data-n="${n}">${n}</button>`).join('');
+// Notes: 1 to 6 keep fixed places in the triangle, in rows of one, two and three.
+function mark(t,mask){let o='';for(let n=1;n<=N;n++)if(mask>>n-1&1){
+  const row=t.down?(n<4?0:n<6?1:2):(n<2?0:n<4?1:2),c=t.down?[3,2,1][row]:row+1,q=n-(t.down?[1,4,6]:[1,2,4])[row];
+  o+=`<text class="n" x="${t.x*100+(q-(c-1)/2)*22}" y="${t.y*100+(row-1)*19+(t.down?1:-5)}">${n}</text>`}return o}
+function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]),okH=HEX.map(h=>h.m.every(i=>v[i]));
+  cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;
+    cl.toggle('given',giv);cl.toggle('ok',okH[t.hex]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
+    e.lastChild.innerHTML=v[i]?`<text x="${t.x*100}" y="${t.y*100-(t.down?6:2)}">${v[i]}</text>`:g.notes[i]?mark(t,g.notes[i]):'';
+    e.setAttribute('aria-label',`Hexagon ${t.hex+1}, triangle ${HEX[t.hex].m.indexOf(i)+1}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);
+    e.tabIndex=i==(sel<0?0:sel)?0:-1});
+  $('ring').setAttribute('d',sel<0?'':path(corners(ring||HEX[T[sel].hex])));
+  if(sel<0){$('sum').textContent='Pick a triangle';$('need').textContent='You will see its hexagon’s total and the numbers its dots still need.'}
+  else{const m=HEX[T[sel].hex].m,tot=m.reduce((a,i)=>a+v[i],0),e=m.filter(i=>!v[i]).length;
+    $('sum').textContent=m.map(i=>v[i]||'?').join(' + ')+(e?`: ${tot} so far`:'');
+    const q=T[sel].dots.map(d=>[1,2,3,4,5,6].filter(n=>!DOT[d].m.some(i=>v[i]==n)).join(' ')||'nothing');
+    $('need').textContent=q.length==2?`Its dots still need ${q[0]}, and ${q[1]}.`:q.length?`Its dot still needs ${q[0]}.`:'This triangle touches no dot, only its hexagon.'}
+  $('name').textContent=(bd(S.cur)=='l'?'Large':'Small')+', level '+lv(S.cur);
+  for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'sl')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));
+  $('new').textContent=`Generate a new ${label(S.cur)} puzzle`;$('notes').setAttribute('aria-pressed',S.notes);
+  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
+function select(i,focus){S.sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
+const snap=()=>JSON.stringify([G().val,G().notes]);
+function change(fn){const g=G();if(g.done)return;const b=snap();fn(g);if(snap()==b)return;H().u.push(b);H().r=[];const o=JSON.parse(b)[0];wrong=new Set([...wrong].filter(i=>g.val[i]==o[i]));ring=null;say('');finish();draw();save()}
+// Winning confetti: triangles, diamonds and strips in the game's colours, fired from both sides, then gone.
+let party=0;
+function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  c.width=W*q;c.height=H*q;c.hidden=false;x.scale(q,q);
+  const col=['#ffd83d','#ff7a59','#4fe0df','#5b9bff','#ffffff','#e0245e'],R=(a,b)=>a+Math.random()*(b-a),v=Math.sqrt(H)*31;
+  const bits=Array.from({length:W<600?130:220},(_,i)=>{const left=i%2,a=R(.7,1.4);return{x:left?-10:W+10,y:H*R(.6,.85),vx:Math.cos(a)*v*R(.5,1.5)*(left?1:-1)*Math.max(1,W/900),vy:-Math.sin(a)*v*R(.8,1.5),s:R(6,12),r:R(0,6),vr:R(-7,7),f:R(0,6),w:R(4,9),k:Math.random()*3|0,c:col[Math.random()*6|0],t:-R(0,.5)}});
+  let last=performance.now();const t0=last;
+  const frame=now=>{const d=Math.min(.04,(now-last)/1000);last=now;x.clearRect(0,0,W,H);let live=0;const age=(now-t0)/1000;
+    for(const p of bits){p.t+=d;if(p.t<0){live++;continue}p.vx*=1-1.1*d;p.vy=Math.min(p.vy+v*1.15*d,v*.3);p.x+=(p.vx+Math.sin(p.t*3+p.f)*30)*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y>H+20)continue;live++;
+      x.save();x.globalAlpha=Math.max(0,Math.min(1,(6-age)/1.2));x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.t*p.w+p.f));x.fillStyle=p.c;x.beginPath();const s=p.s;
+      if(p.k==0){x.moveTo(-s,s*.8);x.lineTo(s,s*.8);x.lineTo(0,-s*.8)}else if(p.k==1){for(let a=0;a<6;a++)x.lineTo(s*Math.cos(a*Math.PI/3),s*Math.sin(a*Math.PI/3))}else x.rect(-s*.9,-s*.35,s*1.8,s*.7);
+      x.fill();x.restore()}
+    if(live&&age<6)party=requestAnimationFrame(frame);else c.hidden=true};
+  party=requestAnimationFrame(frame)}
+function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
+function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
+  say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
+  else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
+  change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
+    g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
+function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
+function step(a,b){const h=H();if(!h[a].length)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
+function go(k){calm();S.cur=k;S.last[bd(k)]=k;use(geo(k));build();if(!S.slots[k])S.slots[k]=makeSlot(k);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
+function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
+  if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
+// The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
+function nextStep(v){const C=basic(v);
+  for(const h of HEX){const e=h.m.filter(i=>!v[i]);if(e.length==1){const s=h.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:TOTAL-s,why:`The other five triangles in this hexagon add up to ${s}, so this one is ${TOTAL-s}.`}}}
+  for(const d of DOT)for(let n=1;n<=N;n++){if(d.m.some(i=>v[i]==n))continue;const w=d.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,dot:d,why:`Around the outlined dot, this is the only triangle that can hold ${n}.`}}
+  const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
+  let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its dots already use every number except ${low(C[i])}.`};
+  for(let k=2;k<=6;k++)for(const h of HEX){if(h.m.filter(i=>!v[i]).length>k)continue;const D=C.slice();if(total(D,h)<0)continue;
+    const j=h.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The open triangles in this hexagon must add up to ${TOTAL-h.m.reduce((a,i)=>a+v[i],0)}. With the numbers its dots allow, only ${low(D[j])} works here.`}}
+  for(let t=0;t<200;t++){let r=0,why='Combining nearby hexagon totals with the dots leaves only';for(let k=1;k<=6&&!r;k++)r=sums(C,k);
+    if(!r){r=subsets(C);why='Matching pairs or triples around a dot, plus the hexagon totals, leave only'}if(r<=0)break;
+    i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
+  i=v.indexOf(0);return{i,n:G().sol[i],why:`This cell is ${G().sol[i]}.`}}
+function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
+$('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
+  // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
+  const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
+  if(g.val[h.i]){const i=S.sel>=0&&!g.val[S.sel]?S.sel:g.val.indexOf(0);h={i,n:g.sol[i],why:`This cell is ${g.sol[i]}.`}}
+  select(h.i);ring=h.dot||null;g.hints++;draw();save();say(h.why,'Fill it in',()=>{S.sel=h.i;put(h.n,true)})};
+$('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
+$('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
+$('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;
+for(const b of 'sl')$('b-'+b).onclick=()=>bd(S.cur)!=b&&go(S.last[b]||b+1);
+
+$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+for(const l of '1234')$('l'+l).onclick=()=>go(bd(S.cur)+l);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+  if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
+  if(e.altKey)return;
+  if(/^[1-6]$/.test(k))put(+k);else if(k=='n')$('notes').click();else if(k=='backspace'||k=='delete'){e.preventDefault();erase()}
+  else if((k=='enter'||k==' ')&&e.target.classList?.contains('cell')){e.preventDefault();select(+e.target.dataset.i,true)}
+  else if(k.startsWith('arrow')&&!G().done){e.preventDefault();if(S.sel<0)return select(0,true);
+    const[ax,ay]={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k],o=T[S.sel],X=t=>t.x,Y=t=>t.y;let b=-1,bs=9e9;
+    T.forEach((t,i)=>{const dx=X(t)-X(o),dy=Y(t)-Y(o),al=dx*ax+dy*ay,pe=Math.abs(dx*ay)+Math.abs(dy*ax);if(al>.2&&al+2.2*pe<bs){bs=al+2.2*pe;b=i}});if(b>=0)select(b,true)}});
+setInterval(()=>{const g=G();if(g&&!g.done&&!document.hidden){g.sec++;clock();if(g.sec%5==0)save()}},1000);
+// Rule pictures
+const tri=(t,n,f)=>`<path d="${path(t.p)}" fill="${f}" stroke="#13213f" stroke-width="3"/><text x="${t.x*100}" y="${t.y*100-(t.down?6:2)}">${n}</text>`;
+function pictures(){use(SMALL);const show=(id,o,nums,f,extra)=>{const e=$(id);e.setAttribute('viewBox',`${o.x*100-106} ${o.y*100-94} 212 188`);e.innerHTML=o.m.map((i,q)=>tri(T[i],nums[q],f(i))).join('')+extra};
+  const tint=['#fff','#cfe6fb','#a5e9ea'];show('ex1',DOT[0],[4,1,6,3,5,2],i=>tint[HEX[T[i].hex].tint],dot(DOT[0]));show('ex2',HEX[3],[4,1,5,2,4,2],()=>'#a5e9ea','')}
+const valid=d=>d?.slots?.[d.cur]&&Object.entries(d.slots).every(([k,s])=>/^[sl][1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==geo(k).T.length));
+function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(valid(o)){S=o;S.last=S.last||{}}else S.slots.s1=makeSlot('s1');use(geo(S.cur));build();
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
