@@ -69,7 +69,7 @@ header>div:first-child{flex:1}#corner{flex:none;display:flex;gap:6px}#corner but
 header:has(#b-board:not([hidden])) #corner{gap:2px}header:has(#b-board:not([hidden])) #corner button{width:36px}.home:not(.play) header:has(#b-board:not([hidden])) h1{font-size:26px!important}
 @media(max-width:360px),(orientation:landscape) and (max-width:700px){header:has(#b-board:not([hidden])) #corner button{width:31px}header:has(#b-board:not([hidden])) #corner svg{width:20px}.home:not(.play) header:has(#b-board:not([hidden])) h1{font-size:23px!important}}
 @media(orientation:landscape) and (max-width:600px){.home:not(.play) header:has(#b-board:not([hidden])) h1{font-size:15px!important}}
-dialog{color:#fff;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#0006}
+dialog{color:#fff;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}html:has(#me-d[open]) #me{visibility:hidden}.grow{position:fixed;z-index:8;display:grid;place-items:center;pointer-events:none;color:#fff;border-radius:24px;border:1px solid #ffffff59;background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}#me-d>.grow{position:absolute;inset:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}dialog::backdrop{background:#0006}
 .top{display:flex;justify-content:space-between;align-items:center}h3{font:700 17px var(--hand);margin:16px 0 8px}
 #stats{font-variant-numeric:tabular-nums}#st-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 10px}#st-top div{background:var(--well);border-radius:16px;padding:12px 6px;text-align:center;font-size:14px;line-height:1.25}#st-top b{display:block;font:700 30px/1.1 var(--hand)}
 #stats table{width:100%;border-collapse:collapse}#stats :is(th,td){padding:8px 0;border-top:1px solid #ffffff33;font-weight:400;text-align:left}#st-all td{text-align:right;font-weight:700}#stats tr:first-child>*{border:0}#st-best :is(td,th[scope=col]){text-align:center;font-size:14px}#st-best b{display:block;font-size:16px}#st-best small{font-size:12px}
@@ -93,7 +93,7 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 .no-time #time{display:none}
 @media(max-width:600px),(min-width:900px){header{gap:8px!important}h1{font-size:34px!important}}
 .bar{background:var(--glass);border-radius:14px;padding:6px 14px;min-height:44px}
-#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}:is(#mode,#lv){display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}:is(#mode,#lv) button{padding-inline:4px;background:none;box-shadow:none}:is(#mode,#lv) button:hover{background:#ffffff24}:is(#mode,#lv) button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}#lv{grid-template-columns:repeat(4,1fr)}#lv button{white-space:nowrap}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}:is(#mode,#lv){display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}:is(#mode,#lv) button{padding-inline:4px;background:none;box-shadow:none}:is(#mode,#lv) button:hover{background:#ffffff24}:is(#mode,#lv){position:relative;z-index:0}:is(#mode,#lv) button{position:relative;transition:color .2s}:is(#mode,#lv) button[aria-pressed=true]{background:none;color:var(--ink)}:is(#mode,#lv) button[aria-pressed=true]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#ffffffe6}#lv{grid-template-columns:repeat(4,1fr)}#lv button{white-space:nowrap}
 #nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}#nav button{min-height:52px;padding-inline:8px;font:700 17px var(--hand);background:var(--glass)}#nav button:hover{background:#ffffff40}#prev,#next{font-size:28px!important;padding:0 0 6px!important}#nav #choose,#nav #random,#start,:is(#pro-f,#trad-f) button{background:var(--lemon);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d}#nav #choose:hover,#nav #random:hover,#start:hover,:is(#pro-f,#trad-f) button:hover{background:#ffe573}
 #random{grid-column:1/-1}
 #tabs{position:fixed;z-index:4;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 16px));display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:22px;background:linear-gradient(140deg,#ffffff24,#ffffff0d),var(--well);border:1px solid #ffffff59;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 30px #03132e80}
@@ -865,13 +865,41 @@ for(const b of ['trad','d','free'])$('b-'+b).addEventListener('click',()=>helpin
 $('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').onclick=()=>menu()!='free'&&freestyle(!canFree()&&begun()||lastLevel());
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
 $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
-// Changing tabs slides the new screen in a little, from the side its tab is on, and the white highlight glides over to it.
+// Buttons slide what they change: a tab, a page, a board or the full-screen puzzle comes in from the side it lies on, and the white
+// highlights glide over to their new place. Every click is compared before and after, so new buttons join in by themselves.
 // No fading: a see-through screen would lose its frosted glass until the end.
-{const T=$('tabs'),at=()=>T.querySelector('[aria-current]');let was;
-T.addEventListener('click',()=>{was=at()},true);
-T.addEventListener('click',()=>{const now=at();if(!was||!now||now==was||!now.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const far=was.offsetLeft-now.offsetLeft,how={duration:260,easing:'cubic-bezier(.2,.8,.3,1)'},from=x=>[{transform:`translateX(${x}px)`},{transform:'none'}];
-  now.animate(from(far),{...how,pseudoElement:'::before'});for(const e of document.querySelectorAll('main,#pals,#extras'))if(e.offsetHeight)e.animate(from(far<0?36:-36),how)})}
+{const PAGES=['main','#how','#tips','#pals','#extras','#shaped'],DEEP={help:1,tips:2,shaped:1},ONE='#tabs [aria-current],#mode [aria-pressed=true],#lv [aria-pressed=true]',
+  place=k=>k=='d'?0:'jcx'.indexOf(bd(k))*1e4+lkey(k).slice(-1)*1e3+(num(k)||0),tab=()=>[...$('tabs').children].findIndex(b=>b.hasAttribute('aria-current')),
+  now=()=>({play:isFull(),view:view()||'',tab:tab(),cur:S.cur,on:[...document.querySelectorAll(ONE)]}),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,
+  how={duration:380,easing:'cubic-bezier(.16,.9,.3,1)'},move=(e,x,o)=>e.animate?.([{transform:`translateX(${x}px)`},{transform:'none'}],{...how,...o}),
+  screen=way=>{if(!still())for(const e of document.querySelectorAll(PAGES.join()))if(e.offsetHeight)move(e,way*Math.min(innerWidth,600))};
+// Windows open behind a round mask that widens from the button that was pressed.
+let hit=null,hitAt=0;const reveal=e=>{const q=e.getBoundingClientRect(),h=Math.min(q.height,innerHeight-q.top),p=performance.now()-hitAt<3000&&hit,x=p?p.left+p.width/2-q.left:q.width/2,y=p?p.top+p.height/2-q.top:h/2,
+  near=Math.hypot(x-Math.min(Math.max(x,0),q.width),y-Math.min(Math.max(y,0),h)),far=Math.hypot(Math.max(x,q.width-x),Math.max(y,h-y))+60;
+  e.animate?.([{clipPath:`circle(${near}px at ${x}px ${y}px)`},{clipPath:`circle(${far}px at ${x}px ${y}px)`}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)'})};
+// The account button itself grows into the account window, and the window shrinks back into it. A copy of the icon rides along.
+const icon=()=>{const g=document.createElement('div');g.className='grow';g.setAttribute('aria-hidden','true');g.append($('me').querySelector('svg').cloneNode(true));return g},
+  small=(p,q)=>({transformOrigin:'0 0',transform:`translate(${p.left-q.left}px,${p.top-q.top}px) scale(${p.width/q.width},${p.height/q.height})`,borderRadius:`${14*q.width/p.width}px/${14*q.height/p.height}px`}),
+  big={transformOrigin:'0 0',transform:'none',borderRadius:'24px'},grow={duration:420,easing:'cubic-bezier(.3,.1,.15,1)'};
+let size;const open=d=>{const b=$('me');if(d.id!='me-d'||!b.offsetWidth||!d.animate)return reveal(d);
+    const p=b.getBoundingClientRect(),q=d.getBoundingClientRect(),g=icon();for(const e of d.children)e.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],grow);
+    d.append(g);d.animate([small(p,q),big],grow);g.firstChild.animate([{transform:`scale(${q.width/p.width},${q.height/p.height})`},{transform:'none'}],grow);g.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],grow).finished.catch(()=>{}).then(()=>g.remove())},
+  shut=()=>{const b=$('me');if(!size||!b.offsetWidth||!b.animate)return;const p=b.getBoundingClientRect(),q=size,g=icon();Object.assign(g.style,{left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px',boxSizing:'border-box'});document.body.append(g);b.style.opacity=0;
+    g.firstChild.animate([{transform:'none',opacity:0},{transform:`scale(${q.width/p.width},${q.height/p.height})`,opacity:1}],{...grow,duration:320});g.animate([big,small(p,q)],{...grow,duration:320}).finished.catch(()=>{}).then(()=>{g.remove();b.style.opacity=''})};
+addEventListener('click',e=>{const o=e.target.closest?.('button,a');hit=o?.offsetWidth?o.getBoundingClientRect():null;hitAt=performance.now();const d=$('me-d');if(d?.open&&!d.getAnimations?.().length)size=d.getBoundingClientRect()},true);
+addEventListener('keydown',()=>{const d=$('me-d');if(d?.open&&!d.getAnimations?.().length)size=d.getBoundingClientRect()},true);
+new MutationObserver(l=>{if(still())return;const D=[...new Set(l.map(m=>m.target))].filter(e=>e.localName=='dialog'),on=D.filter(d=>d.open);on.forEach(open);if(!on.length&&D.some(d=>d.id=='me-d'))shut()}).observe(document.body,{subtree:true,attributeFilter:['open']});
+let was=now();const compare=t=>{const a=was,b=was=now();if(still())return;
+  for(const e of b.on)if(!a.on.includes(e)&&e.offsetWidth){const o=a.on.find(x=>x.parentNode==e.parentNode);if(o)move(e,o.offsetLeft-e.offsetLeft,{pseudoElement:'::before'})}
+  if(a.play!=b.play)screen(b.play?1:-1);
+  else if(b.view=='help'&&a.view!='help'&&t?.closest?.('#b-how'))reveal($('how').firstElementChild);
+  else if(!b.play&&(a.view!=b.view||a.tab!=b.tab))screen(a.tab>=0&&b.tab>=0&&a.tab!=b.tab?Math.sign(b.tab-a.tab):(DEEP[b.view]||0)>=(DEEP[a.view]||0)&&b.view?1:-1);
+  else if(a.cur!=b.cur&&!b.view)move($('plate'),(t?.closest?.('#prev')?-1:t?.closest?.('#next,#random,#msg')?1:Math.sign(place(b.cur)-place(a.cur))||1)*(innerWidth>innerHeight?120:Math.min(innerWidth,600)))};
+addEventListener('click',()=>{was=now()},true);addEventListener('click',e=>compare(e.target));
+// Back button. A swipe back on a phone already slides by itself.
+addEventListener('popstate',e=>e.hasUAVisualTransition||compare());
+// Coming back from an Arcade game or the lesson, which are pages of their own and slide in too (bonus/hook.py).
+addEventListener('pageshow',e=>{if(e.persisted||/\/(bonus-\w+|lesson)(\.html)?([?#]|$)/.test(document.referrer)&&performance.getEntriesByType('navigation')[0]?.type=='navigate')screen(-1)})}
 
 $('restart').onclick=()=>{if(isDaily()||isRace(S.cur))return;const g=G(),over=g.done,b=touched(g);note();
   const was={sec:g.sec,hints:g.hints,checks:g.checks||0,undos:g.undos||0,miss:g.miss||0,id:g.id,from:g.from,full:g.full,tries:g.tries||0};if(!live)g.started=false;if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=g.hints=g.checks=g.undos=g.miss=0;delete g.prev;if(g.id){g.tries=was.tries+1;delete g.id}
