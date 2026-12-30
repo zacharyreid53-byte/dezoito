@@ -10,7 +10,7 @@ const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought
 const BONUS=defineInt('BONUS_PRICE',{default:299}); // The bonus games, bought once, in cents. Must match BONUS in leaderboard.js
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
-  bonus:{price:BONUS,name:'Dezoito bonus games',description:'Every game in the Bonus section',keep:'The games stay'}};
+  bonus:{price:BONUS,name:'Dezoito bonus games',description:'All seven bonus games',keep:'The games stay'}};
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
 const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJECT=process.env.GCLOUD_PROJECT;
