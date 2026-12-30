@@ -15,6 +15,8 @@ final class GameViewController: UIViewController {
     private let bridge = Bridge()
     private let cover = UIImageView(image: UIImage(named: "Mark"))
     private let offline = UIStackView()
+    /// Whether a page has been shown. If a later one can't load, the one on screen stays.
+    private var opened = false
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -94,8 +96,8 @@ final class GameViewController: UIViewController {
         if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
         if e.domain == "WebKitErrorDomain" && e.code == 102 { return }
         cover.isHidden = true
-        offline.isHidden = web.url != nil && web.url?.absoluteString != "about:blank" && web.title?.isEmpty == false
-        web.isHidden = !offline.isHidden
+        offline.isHidden = opened
+        web.isHidden = !opened
     }
 
     static func isOurs(_ url: URL?) -> Bool {
@@ -114,6 +116,7 @@ extension GameViewController: WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        opened = true
         cover.isHidden = true
         offline.isHidden = true
         web.isHidden = false
@@ -124,6 +127,7 @@ extension GameViewController: WKNavigationDelegate, WKUIDelegate {
 
     /// iOS can stop a web page to free memory while the app is in the background.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        opened = false
         if Self.isOurs(webView.url) { webView.reload() } else { load() }
     }
 }

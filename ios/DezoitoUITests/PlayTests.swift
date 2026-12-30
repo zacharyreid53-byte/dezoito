@@ -23,18 +23,18 @@ final class PlayTests: XCTestCase {
     }
 
     func ask(_ path: String) throws -> String {
-        var answer = "", wait = expectation(description: path)
+        var answer = ""
+        let wait = expectation(description: path)
         URLSession.shared.dataTask(with: URL(string: site + path)!) { data, _, _ in
             answer = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
             wait.fulfill()
         }.resume()
         self.wait(for: [wait], timeout: 10)
-        wait = expectation(description: "done"); wait.fulfill()
         return answer
     }
 
     func test1NoInternetTheFirstTime() {
-        let app = open("http://localhost:9/")
+        let app = open("http://localhost:8151/")
         XCTAssertTrue(app.staticTexts["You’re offline"].waitForExistence(timeout: 30))
         shot("0-offline-first-time")
     }
@@ -49,11 +49,13 @@ final class PlayTests: XCTestCase {
         sleep(2)
         shot("1-home")
         app.webViews.buttons["Arcade"].tap()
-        let unlock = app.webViews.buttons["Unlock Minesweeper for $1.99"]
+        let unlock = app.webViews.descendants(matching: .any)["Unlock Minesweeper for $1.99"].firstMatch
         XCTAssertTrue(unlock.waitForExistence(timeout: 20), "Apple's price is missing")
         shot("2-arcade")
         unlock.tap()
-        let pay = app.webViews.buttons.matching(NSPredicate(format: "label == 'Unlock Minesweeper for $1.99'")).allElementsBoundByIndex.last!
+        // The window's own button. The one in the list opens a window, so iOS doesn't call it a button.
+        let pay = app.webViews.buttons["Unlock Minesweeper for $1.99"].firstMatch
+        XCTAssertTrue(pay.waitForExistence(timeout: 10))
         shot("3-buy")
         pay.tap()
         XCTAssertTrue(app.webViews.staticTexts["Thank you! Minesweeper is unlocked, for good."].waitForExistence(timeout: 30))

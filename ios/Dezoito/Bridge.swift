@@ -12,7 +12,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     func attach(to content: WKUserContentController, screen: UIViewController) {
         self.screen = screen
         let about = "window.DZAPP={app:'ios',google:\(GoogleLogin.ready)}"
-        content.addUserScript(WKUserScript(source: about, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        for script in [about, Self.edges] {
+            content.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         content.addScriptMessageHandler(self, contentWorld: .page, name: "dezoito")
     }
 
@@ -25,6 +27,16 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             catch { replyHandler(nil, (error as? URLError) == nil ? "failed" : "offline") }
         }
     }
+
+    /// The page keeps clear of the clock and the home bar. Its background fades into one color at the edges, and the app fills
+    /// the rest of the screen with that color, the middle one of the background the player picked.
+    private static let edges = """
+    addEventListener('DOMContentLoaded',()=>{const sky=document.getElementById('sky')||document.body,page=document.documentElement;let last='';
+      const tell=()=>{const c=(getComputedStyle(sky).getPropertyValue('--g').match(/#[0-9a-f]{6}/gi)||[])[1]||'#07305f';if(c==last)return;last=c;
+        page.style.setProperty('--edge',c);webkit.messageHandlers.dezoito.postMessage({what:'edge',color:c}).catch(()=>{})};
+      const look=document.createElement('style');look.textContent='#sky::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 48px 16px var(--edge)}';
+      document.head.append(look);tell();new MutationObserver(tell).observe(page,{attributes:true,attributeFilter:['data-bg']})})
+    """
 
     private func answer(_ what: String, _ body: [String: Any]) async throws -> Any {
         switch what {
@@ -41,6 +53,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         case "manage":
             guard let scene = screen?.view.window?.windowScene else { throw Problem.failed }
             try await shop.manage(in: scene)
+            return true
+        case "edge":
+            guard let hex = body["color"] as? String, hex.count == 7, let number = Int(hex.dropFirst(), radix: 16) else { throw Problem.refused }
+            screen?.view.backgroundColor = UIColor(red: CGFloat(number >> 16) / 255, green: CGFloat(number >> 8 & 255) / 255, blue: CGFloat(number & 255) / 255, alpha: 1)
             return true
         case "google":
             guard let window = screen?.view.window else { throw Problem.failed }
