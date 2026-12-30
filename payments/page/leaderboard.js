@@ -63,8 +63,8 @@ const ASK='dezoito-app-buy',leave=(what,item)=>IOS?viaApple(what,item):act(async
 // Buying in the iPhone app. Apple's proof goes to the server, which decides what opens; only then is the purchase finished for Apple.
 // If that is cut off, the app keeps the proof, and leftover() sends it the next time.
 const claim=async p=>{const r=await sure(()=>api('applebuy',{jws:p.jws}));await IOS({what:'finish',id:p.id});return r};
-const NOAPPLE=e=>({cancelled:'',pending:'Your purchase is waiting for approval. It opens here once it’s approved.',offline:'The App Store couldn’t be reached. Check your connection and try again.',
-  owned:'You already have this. Close the game and open it again if it’s still locked.',otherlogin:'This was bought with another Dezoito login. Sign in with that one to use it.',nothing:'There’s nothing to restore on this Apple account.'})[word(e)]??'That didn’t work. Please try again.';
+const NOAPPLE=e=>({cancelled:'',pending:'Your purchase is waiting for approval. It opens here once it’s approved.',offline:'The App Store couldn’t be reached. Check your connection, then try again.',
+  owned:'You already have this. Close the game and open it again if it’s still locked.',otherlogin:'This was bought with another Dezoito account. Sign in to that one to use it.',nothing:'There’s nothing to restore on this Apple account.'})[word(e)]??'That didn’t work. Please try again.';
 const viaApple=(what,item)=>act(async()=>{if(what=='manage'){await IOS({what:'manage'});await later(1500);mine=null;return look()}
   const{owner}=await api('applestart',item?{item}:{}),p=await IOS({what:'buy',id:PRE+(what=='subscribe'?'monthly':item||'trad'),owner});
   await claim(p);mine=null;await look();
