@@ -84,9 +84,28 @@ const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subsc
 const plan=el('div',{id:'lb-plan',hidden:true});$('me-in')?.querySelector('.row')?.before(plan);
 const on=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric'});
 function plans(){plan.hidden=!any();if(plan.hidden)return plan.replaceChildren();const own=[mine.trad&&'Traditional puzzles 3 to 50',...Object.keys(GAMES).map(k=>mine[k]&&GAMES[k])].filter(Boolean);
+  // Someone with a redeem code owns everything. A subscription that they had before keeps running until they cancel it.
+  const paid=mine.paid??mine.active;if(mine.gift)return plan.replaceChildren(...[el('p',{textContent:'Everything in Dezoito is unlocked in your account, for good.'}),paid&&!mine.ends?el('p',{textContent:'You’re still paying for a subscription that you no longer need. You can cancel it here.'}):null,paid?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean));
   plan.replaceChildren(...[mine.active?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card under Manage subscription.':mine.status=='trialing'?`Your free month runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
     own.length?el('p',{textContent:`You own ${own.length>1?own.slice(0,-1).join(', ')+' and ':''}${own.at(-1)}.`}):null,mine.active?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
-function shops(){plans();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
+// Redeem codes: one form under the profile icon, and the Unlock code boxes take them too. A code belongs to a login, so a player who isn't
+// signed in gets the login window first, and the code is used right after.
+const CODE='dezoito-code',isCode=t=>/^DZ[A-Z0-9]{12}$/.test(t.toUpperCase().replace(/[^A-Z0-9]/g,'')),codeM=el('p',{className:'lb-m'}),codeI=el('input',{id:'lb-code',autocomplete:'off',spellcheck:false,maxLength:24});
+codeI.autocapitalize='characters';codeM.setAttribute('role','status');
+const codeF=el('form',{id:'lb-codes',hidden:true},el('label',{htmlFor:'lb-code',textContent:'Redeem a code'}),el('div',{},codeI,el('button',{textContent:'Redeem'})));
+const madeM=el('p',{className:'lb-made'}),makeB=el('button',{id:'lb-make',type:'button',textContent:'Make a redeem code',hidden:true});madeM.setAttribute('role','status');plan.after(codeF,codeM,makeB,madeM);
+async function redeem(code,m){m.textContent='Checking your code…';try{await join();for(let n=0;n<60&&!user&&signed();n++)await later(100);
+    if(!user){try{sessionStorage.setItem(CODE,code)}catch{}m.textContent='Sign in, and your code will be used right after.';for(const d of document.querySelectorAll('dialog[open]'))if(d.id!='me-d')d.close();if(!$('me-d').open)$('me').click();return}
+    try{sessionStorage.removeItem(CODE)}catch{}await sure(()=>api('redeem',{code}));mine=null;await look();m.textContent='';codeI.value='';for(const d of document.querySelectorAll('dialog[open]'))if(d.id!='me-d')d.close();if(!$('me-d').open)$('me').click();codeM.textContent='Your code worked. Everything is unlocked.'}
+  catch(e){console.warn('code',e.message);m.textContent=({badcode:'That code didn’t match. Check it and try again.',usedcode:'Someone has already used that code.'})[e.message]||'That didn’t work. Check your connection and try again.'}}
+codeF.onsubmit=e=>{e.preventDefault();const t=codeI.value.trim();if(!t)codeM.textContent='Type your code first.';else if(!isCode(t))codeM.textContent='That code didn’t match. Check it and try again.';else redeem(t,codeM)};
+addEventListener('submit',e=>{const w=/^(\w+)-f$/.exec(e.target.id||'')?.[1],i=w&&$(w+'-c');if(!i||!isCode(i.value))return;e.preventDefault();e.stopImmediatePropagation();redeem(i.value,$(w+'-m')).then(()=>{if(mine?.gift)i.value=''})},true);
+makeB.onclick=async()=>{makeB.disabled=true;madeM.textContent='';try{const{code}=await api('makecode'),b=el('button',{type:'button',textContent:navigator.share?'Share':'Copy'}),text=`Here’s a code that unlocks everything in Dezoito: ${code}\nOpen ${location.origin}, sign in, tap the profile icon and enter it under Redeem a code.`;
+    b.onclick=()=>navigator.share?navigator.share({text}).catch(()=>{}):navigator.clipboard.writeText(text).then(()=>{b.textContent='Copied'},()=>{});madeM.replaceChildren(el('b',{textContent:code}),el('span',{textContent:'It works once and isn’t shown again.'}),b)}
+  catch(e){console.warn('code',e.message);madeM.textContent='That didn’t work. Please try again.'}makeB.disabled=false};
+function codes(){codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!mine?.maker)madeM.replaceChildren();
+  let c=null;try{c=sessionStorage.getItem(CODE)}catch{}if(c&&user){try{sessionStorage.removeItem(CODE)}catch{}redeem(c,codeM)}}
+function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
   set('pro-buy',btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
   for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One payment, not a subscription.'+extra))}
