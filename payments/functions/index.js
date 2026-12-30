@@ -7,10 +7,12 @@ initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=30;
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
-const BONUS=defineInt('BONUS_PRICE',{default:299}); // The bonus games, bought once, in cents. Must match BONUS in leaderboard.js
+const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Minesweeper and Shaped Play, each bought once, in cents. Must match EXTRA in leaderboard.js
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
-  bonus:{price:BONUS,name:'Dezoito bonus games',description:'All seven bonus games',keep:'The games stay'}};
+  mines:{price:EXTRA,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
+  shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Rokko, Octagon, Heart, Fish, Cat and Mystery',keep:'The games stay'}};
+const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!d[k]])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
 const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJECT=process.env.GCLOUD_PROJECT;
@@ -48,7 +50,7 @@ const count=async q=>(await q.count().get()).data().count;
 const field=date=>db.collection('plays').where('date','==',date);
 async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date');
   const[s,n]=await Promise.all([sub(uid),count(field(date).where('score','>=',0))]),d=s||{};
-  return{active:active(d,Date.now()),name:d.name||null,status:d.status||null,until:d.until||null,ends:!!d.ends,trial:!d.trialUsed,trad:!!d.trad,bonus:!!d.bonus,finished:n}}
+  return{active:active(d,Date.now()),name:d.name||null,status:d.status||null,until:d.until||null,ends:!!d.ends,trial:!d.trialUsed,...owned(d),finished:n}}
 
 async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
   const s=(await sub(uid));if(!active(s,Date.now()))throw new Oops('subscribe',402);
@@ -78,12 +80,12 @@ const conf=()=>db.doc('config/stripe-'+(LIVE()?'live':'test'));
 async function listen(){if((await conf().get()).data()?.secret)return;const url=`https://us-central1-${PROJECT}.cloudfunctions.net/api/stripe`;
   const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id})}
 async function customer(uid,email){await listen();const d=(await sub(uid));if(d?.customer)return d.customer;
-  const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,trad:false,tradPay:null,bonus:false,bonusPay:null},{merge:true});return c.id}
+  const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,...none},{merge:true});return c.id}
 async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await refresh(uid,c);const d=(await sub(uid));
   if(active(d,Date.now()))return manage(uid,b,u,home);
   const free=!d.trialUsed;
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards and Freestyle puzzles'}}}],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards and Freeplay puzzles'}}}],
     subscription_data:{metadata:{uid},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
