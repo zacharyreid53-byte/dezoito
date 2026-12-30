@@ -9,12 +9,12 @@
    "localizations": [
     {
      "description": "Every board and level: 576 more puzzles",
-     "displayName": "Puzzles 3 to 50",
+     "displayName": "Traditional puzzles 3 to 50",
      "locale": "en_US"
     }
    ],
    "productID": "app.web.dezoito.trad",
-   "referenceName": "Puzzles 3 to 50",
+   "referenceName": "Traditional puzzles 3 to 50",
    "type": "NonConsumable"
   },
   {
