@@ -25,7 +25,9 @@ while :; do
   # Nothing shows while pasting, so it is easy to paste twice. Stripe itself says whether the key is good.
   [ "$(printf %s "$K" | grep -o "[sr]k_${MODE}_" | wc -l)" = 1 ] || { echo "The key was pasted more than once. Paste it just once."; continue; }
   C=$(printf 'user = "%s:"' "$K" | curl -s -o /dev/null -w '%{http_code}' -K - https://api.stripe.com/v1/balance || true)
-  [ "$C" = 200 ] && { echo "Stripe accepts this key."; break; }
+  [ "$C" = 200 ] && { echo "Stripe accepts this key."
+    A=$(printf 'user = "%s:"' "$K" | curl -s -K - https://api.stripe.com/v1/account | grep -oE '"charges_enabled": *(true|false)' | grep -oE 'true|false' || true)
+    echo "Stripe allows this account to take payments: ${A:-unknown}"; break; }
   echo "Stripe didn't accept that key (answer $C). Copy it again and paste it once."
 done
 printf %s "$K" | $FB functions:secrets:set STRIPE_KEY --data-file - --force --project $P; unset K
