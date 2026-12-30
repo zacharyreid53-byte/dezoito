@@ -7,8 +7,8 @@ const APPSALES=false;
 // The app opens the site with ?app=android; the note lasts as long as that window, so ordinary Chrome on the same phone keeps its offers.
 const APP=(()=>{try{const q=new URLSearchParams(location.search);if(q.get('app')=='android'||document.referrer.startsWith('android-app://app.web.dezoito')){sessionStorage.setItem('dezoito-app','android');if(q.has('app')){q.delete('app');history.replaceState(history.state,'',location.pathname+(q.size?'?'+q:'')+location.hash)}}return sessionStorage.getItem('dezoito-app')=='android'}catch{return false}})();
 const HIDE=APP&&!APPSALES;
-const ELSEWHERE='This isn’t sold in the app. If you got it on the Dezoito website, sign in here with the same Google login and it opens.';
-let user=null,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=false,naming=false,turn=0;
+const ELSEWHERE='This isn’t sold in the app. If you got it on the Dezoito website, sign in here with the same login and it opens.';
+let user=null,known=false,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=false,naming=false,turn=0;
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,move=(d,n)=>{const[y,m,q]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,q+n));return t.toISOString().slice(0,10)};
 const pretty=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('en-US',{month:'long',day:'numeric'})};
@@ -20,7 +20,7 @@ const later=ms=>new Promise(f=>setTimeout(f,ms));
 async function sure(f){for(let n=0;;n++)try{return await f()}catch(e){if(e.status&&e.status<500||n>2)throw e;await later(700*3**n)}}
 
 // Logins. account.js is only fetched for players who are signed in, or who ask to be.
-function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;mine=data=null;if(!u){member(null);put(DONE,null)}look()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
+function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;known=true;mine=data=null;if(!u){member(null);put(DONE,null)}look()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
 // The Arcade games' names, as players see them. The server has its own in ITEMS, and terms.html names them too.
 const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||ONCE.some(k=>mine[k]));
@@ -38,7 +38,7 @@ addEventListener('dezoito-daily',({detail:d})=>{const{what,date,sec,val}=d,casua
   if(what=='show'||what=='done'){if(date!=day){day=date;data=null;shown=null}wins.last=what=='done'||window.DZ.get().S.slots.d?.done?{date,sec,casual}:null}
   if(what!='show'&&signed()){if(what=='done')finished({what,date,sec,casual,val});else report({what,date,sec,casual},what=='pause').catch(()=>{})}
   if(what=='show'||what=='done')look()});
-const signed=()=>{try{return!!(user||localStorage.getItem('dezoito-account'))}catch{return!!user}};
+const signed=()=>{try{return!!(user||!known&&localStorage.getItem('dezoito-account'))}catch{return!!user}};
 
 // What the Daily section shows
 async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
@@ -66,7 +66,7 @@ function offer(){const w=wins.last,first=mine?mine.trial:true,won=!!w&&w.date==d
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
     el('p',{textContent:'You’ll also unlock Freeplay, with endless new puzzles on every board and level, and Climb, where the boards get harder and you have three lives.'}),
     ...HIDE?instead():[btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
-    fine(TERMS(first)+(user?'':' You’ll sign in with Google first.'))]]}
+    fine(TERMS(first)+(user?'':' You’ll sign in first.'))]]}
 const WHY={casual:'You used Hint, Check or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
 function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];const d=data,y=d.you,today=d.date==day;
   const row=r=>el('tr',{className:r.me?'lb-me':''},el('td',{textContent:r.rank}),el('td',{},el('span',{textContent:r.name||(r.me?'You':'Unnamed player')}),r.me&&r.name?el('small',{textContent:' You'}):null),el('td',{textContent:clock(r.sec)}));
@@ -121,7 +121,7 @@ makeB.onclick=async()=>{makeB.disabled=true;madeM.textContent='';try{const{code}
   catch(e){console.warn('code',e.message);madeM.textContent='That didn’t work. Please try again.'}makeB.disabled=false};
 function codes(){codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!mine?.maker)madeM.replaceChildren();
   let c=null;try{c=sessionStorage.getItem(CODE)}catch{}if(c&&user){try{sessionStorage.removeItem(CODE)}catch{}redeem(c,codeM)}}
-function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...HIDE?instead():k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
+function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...HIDE?instead():k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
   set('pro-buy',btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
   for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One payment, not a subscription.'+extra))}
