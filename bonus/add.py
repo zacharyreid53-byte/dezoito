@@ -1,5 +1,5 @@
 # Adds the Arcade page to a built page that already has Friends, and puts its games next to it.
-# The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds four things, each with its own unlock:
+# The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds four things, each with its own unlock, and Swap, which is free:
 # Freeplay (Freestyle's new name; it comes with the monthly subscription), Minesweeper and Mystery (level 1 is
 # free to try) and Shaped Play (five games on a page of their own).
 # Usage: add.py index.html   (run it before payments/page/add.py)
@@ -29,7 +29,9 @@ extras='<section id="extras"><div><h2>'+NAME+'</h2><ul id="ex-list">'+''.join([
  card('free',SHUFFLE,'Freeplay','Endless new puzzles on every board and level.',f'<button id="b-free">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}<span class="pl">Play</span></button>'),
  card('mines',img('mines'),'Minesweeper','Find the mines by logic, never by luck.',f'<a id="go-mines" class="go" href="bonus-mines.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mines','Minesweeper')),
  card('mystery',img('mystery'),'Mystery','Dezoito, but every diamond has its own total.',f'<a id="go-mystery" class="go" href="bonus-mystery.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mystery','Mystery')),
- card('shapes',img('heart'),'Shaped Play','Five games on boards of other shapes.','<button id="go-shapes"><span class="un">See the games</span><span class="pl">Play</span></button>'+unlock('un-shapes','Shaped Play'))])+'</ul></div></section>'
+ card('shapes',img('heart'),'Shaped Play','Five games on boards of other shapes.','<button id="go-shapes"><span class="un">See the games</span><span class="pl">Play</span></button>'+unlock('un-shapes','Shaped Play')),
+ # Swap is free for everyone, so its card has no lock.
+ card('swap',img('swap'),'Swap','A full board, but scrambled. Swap numbers until it works.','<a id="go-swap" href="bonus-swap.html">Play free</a>').replace(' class="locked"','')])+'</ul></div></section>'
 games=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in SHAPES)
 shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Five puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
 sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
