@@ -1,5 +1,5 @@
 /* The Arcade tab (code name extras) and Shaped Play: pages beside the home screen, like How to play and Friends */
-#extras,#shaped{display:none;padding:20px 12px 100px}.extras #extras,.shaped #shaped{display:block}:is(.extras,.shaped) :is(main,#how),.play :is(#extras,#shaped){display:none}
+#extras,#shaped{display:none;padding:20px 12px 100px}.extras #extras,.shaped #shaped{display:block}:is(.extras,.shaped) :is(main,#how,#tips,#pals),.play :is(#extras,#shaped){display:none}
 :is(#extras,#shaped)>div{max-width:920px;margin:auto;padding:clamp(16px,3vw,32px);background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),var(--glass);border:1px solid #ffffff59;border-radius:24px;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
 #ex-list,#sh-list{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}#ex-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 #ex-list li{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto 1fr auto;column-gap:14px;padding:12px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}
@@ -20,3 +20,5 @@
 @media(max-width:380px){.acts>*{font-size:15px;padding:0 4px}#ex-list button.un>.key{display:none}}
 .sale .wait,:not(.sale)>.acts .offer,#shaped:not(.sale) .offer{display:none}#ex-list .locked:not(.sale) button.un,#ex-list .locked:not(.sale) #b-free,#shaped:not(.sale) #un-all{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
 #ex-list .sale .go{background:#ffffff24;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}#ex-list .sale:not(.locked) .go{background:var(--lemon);color:var(--ink)}
+/* Hints and strategies also has to hide on the Friends page */
+.pals #tips{display:none}
