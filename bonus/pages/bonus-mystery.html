@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Mystery Dezoito</title>
-<script>// These games are unlocked on the main page, which notes here whether they are open.
-{let open;try{open=localStorage.getItem('dezoito-shapes-open')}catch{}if(open!='1')location.replace('./#shaped-play')}</script>
 <meta name="description" content="Mystery Dezoito, where every diamond has its own printed total.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
@@ -12,6 +10,8 @@
 @font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
 .back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
 .name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+.trial :is(#b-c,#l2,#l3,#l4)::after{content:"";display:inline-block;width:12px;height:12px;margin-left:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 7h10v7H3z' fill='%23ffd93b'/%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23ffd93b' stroke-width='2'/%3E%3C/svg%3E")}@media(max-width:360px){h1{font-size:25px!important}.trial :is(#b-c,#l2,#l3,#l4)::after{margin-left:2px;width:10px;height:10px}#size button{padding-inline:6px}}#trial .quiet{background:none;box-shadow:inset 0 0 0 2px #13213f40;margin-top:10px}
+#trial{width:min(420px,calc(100% - 24px));padding:20px;border:0;border-radius:22px;background:#fffef9;color:#13213f}#trial::backdrop{background:#03132ea6}#trial h2{margin:0;font:700 26px/1.1 var(--hand)}#trial p{margin:12px 0}#trial button{width:100%;min-height:46px;background:#ffd83d;color:#13213f;box-shadow:none}#trial .quiet{background:none!important}
 :root{color-scheme:light;--sea:#1c4fa3;--deep:#ffffff24;--tile:#fdfdf9;--tint:#eef4fb;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--hand:Mali,"Comic Sans MS",cursive}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#062b28}
@@ -70,7 +70,7 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 @media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
 </style></head><body>
 <main>
-<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Mystery Dezoito</h1><p>Squares hold 1 to 8. Diamonds add up to their number.</p></div><button id="new" aria-label="Generate a new puzzle">New</button></header>
+<header><div class="name"><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Mystery Dezoito</h1><p>Squares hold 1 to 8. Diamonds add up to their number.</p></div><button id="new" aria-label="Generate a new puzzle">New</button></header>
 <div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
 <div id="plate" style="--ar:1.000"><svg id="board" viewBox="-20 -20 840 840" role="group" aria-label="Mystery Dezoito board"></svg></div>
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
@@ -90,6 +90,7 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 <p><b>New puzzles.</b> Pick a level from 1 to 4, then press New. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two cells you can work out straight away, and no level needs a guess.</p>
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. A diamond changes colour once it is full, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
 </div></div></section>
+<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Level 1 is free, with as many new puzzles as you like. Levels 2 to 4 are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>{
 const SHAPE={
@@ -267,7 +268,9 @@ function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
 function step(a,b){const h=H();if(!h[a].length)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
-function go(k){calm();S.cur=k;if(!S.slots[k])S.slots[k]=makeSlot(k);setTotals(G().sol);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
+let OWNED;try{OWNED=localStorage.getItem('dezoito-mystery-open')=='1'}catch{}document.documentElement.classList.toggle('trial',!OWNED);
+$('trial-x').onclick=()=>$('trial').close();$('trial-go').onclick=()=>{location.href='./#mystery'};
+function go(k){if(!OWNED&&k!='1')return $('trial').showModal();calm();S.cur=k;if(!S.slots[k])S.slots[k]=makeSlot(k);setTotals(G().sol);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
 function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
@@ -312,7 +315,7 @@ function pictures(){const tri=(i,n)=>{const t=T[i];return `<path d="M${P(t.x,t.y
   show('ex2',d,[8,7,6,4],badge({...d,total:25}));}
 const valid=S=>S?.slots?.[S.cur]&&Object.entries(S.slots).every(([k,s])=>/^[1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==T.length));
 function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(valid(o))S=o;else S.slots[1]=makeSlot('1');setTotals(G().sol);build();
+  if(valid(o))S=o;else S.slots[1]=makeSlot('1');if(!OWNED){S.cur='1';if(!S.slots[1])S.slots[1]=makeSlot('1')}setTotals(G().sol);build();
   if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
