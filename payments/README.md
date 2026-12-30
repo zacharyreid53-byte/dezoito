@@ -1,6 +1,6 @@
 # Payments and the daily leaderboard
 
-Not open yet: the published page doesn't use any of this, and nothing here is published with the website.
+Open since December 29, 2026. tools/collect.sh adds the page part when the site is published; the server is put online by hand.
 
 - functions/: the server, on Cloud Functions. It times the daily puzzle, ranks it, and asks Stripe who has paid. It holds no keys.
 - page/: what add.py adds to index.html, plus the terms and the payment part of the privacy page.
@@ -15,7 +15,7 @@ functions/engine.js is a copy of the game's puzzle generator. If the generator c
 1. Daily, See where you rank, Start my free month. The leaderboard and Freeplay open. Puzzle 3 stays locked.
 2. Profile icon, Manage subscription, cancel. The profile window shows when it ends.
 3. Puzzle 3, Unlock them all for $4.99. All puzzles open. Refund it in Stripe: they lock again after a reload.
-4. Arcade: Minesweeper, Shaped Play and Mystery, $1.99 each. Each opens only itself. Refund one: it locks again.
+4. Arcade: Minesweeper, Shaped Play, Wild Sums and Color Dezoito, $1.99 each. Each opens only itself. Refund one: it locks again.
 5. Delete the account. The customer is gone in Stripe.
 
 In Stripe, under Developers, Webhooks, every message should show as delivered.
