@@ -80,7 +80,7 @@ async function customer(uid,email){await listen();const d=(await sub(uid));if(d?
 async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await refresh(uid,c);const d=(await sub(uid));
   if(active(d,Date.now()))return manage(uid,b,u,home);
   const free=!d.trialUsed;
-  const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,payment_method_types:['card'],
+  const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards and Freestyle puzzles'}}}],
     subscription_data:{metadata:{uid},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under Daily, Manage subscription.'}},
@@ -92,7 +92,7 @@ async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)thr
 // One payment opens Traditional 6 to 25 on every board and level, for good. A full refund closes them again.
 async function buy(uid,b,u,home){if(!(TRAD.value()>=50))throw new Oops('notforsale');if((await sub(uid))?.trad)throw new Oops('owned',409);
   const c=await customer(uid,u.email),meta={uid,item:'trad'};
-  const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,payment_method_types:['card'],
+  const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:TRAD.value(),product_data:{name:'Dezoito Traditional puzzles 6 to 25',description:'Every board and level: 240 more puzzles'}}}],
     metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:'One payment, no subscription. The puzzles stay unlocked in your Dezoito account.'}},
     success_url:home+'/?bought=1',cancel_url:home+'/?bought=0'});return{url:s.url}}

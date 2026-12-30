@@ -16,6 +16,7 @@ http.createServer((q,r)=>{let b='';q.on('data',c=>b+=c).on('end',async()=>{const
  if(m=/^\/v1\/customers\/(\w+)$/.exec(p)){const c=cus[m[1]];if(!c)return J({error:{code:'resource_missing',type:'invalid_request_error',message:'no'}},404);if(q.method=='DELETE'){for(const s of Object.values(subs))if(s.customer==c.id)s.status='canceled';delete cus[c.id];return J({id:c.id,deleted:true})}return J(c)}
  if(p=='/v1/subscriptions')return J(list(Object.values(subs).filter(s=>s.customer==u.searchParams.get('customer'))));
  if((m=/^\/v1\/subscriptions\/(\w+)$/.exec(p))&&q.method=='DELETE'){subs[m[1]].status='canceled';return J(subs[m[1]])}
+ if(p=='/v1/checkout/sessions'&&Object.keys(o).some(k=>k.startsWith('payment_method_types')))return J({error:{type:'invalid_request_error',message:'payment_method_types is no longer supported'}},400); // as the real one does
  if(p=='/v1/checkout/sessions')return J({id:'cs_'+ ++n,object:'checkout.session',url:'http://127.0.0.1:8130/'+(o.mode=='payment'?'buy?uid='+o['metadata[uid]']+'&':'pay?')+'c='+o.customer+'&trial='+(o['subscription_data[trial_period_days]']?1:0)});
  if(p=='/v1/billing_portal/configurations'){if(q.method=='GET')return J(list(conf));conf.push({id:'bpc_'+ ++n,object:'billing_portal.configuration'});return J(conf.at(-1))}
  if(p=='/v1/billing_portal/sessions')return J({id:'bps_1',url:'http://127.0.0.1:8130/portal?c='+o.customer});
