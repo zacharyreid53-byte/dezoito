@@ -9,7 +9,7 @@ await p.tap('#b-extras');await p.waitForTimeout(200);ok('Extras opens',hash()=='
 // Not on sale: no prices anywhere. On sale: each item's own buttons change.
 const offers=()=>p.evaluate(()=>['x-free','x-mines','x-mystery','x-color','x-shapes'].map(i=>+document.getElementById(i).innerText.includes('$')).join(''));
 const sale=on=>p.evaluate(on=>{for(const k of ['pro','mines','mystery','color','shapes'])document.getElementById(k+'-buy').hidden=!on},on);
-if(!U.includes('8124')){ok('no price while not on sale',await offers()=='00000'&&(await p.innerText('#extras')).match(/Coming soon/g).length==7)}
+if(!U.includes('8124')){ok('no price while not on sale',await offers()=='00000'&&(await p.innerText('#extras')).match(/Coming soon/g).length==6)}
 await sale(false);await p.waitForTimeout(50);ok('coming soon',await offers()=='00000');await p.evaluate(()=>{document.getElementById('mines-buy').hidden=false});await p.waitForTimeout(50);ok('one on sale changes only itself',await offers()=='01000');await sale(true);await p.waitForTimeout(50);ok('all on sale',await offers()=='11111');ok('offer words fit',await p.evaluate(()=>[...document.querySelectorAll('.acts>*')].every(e=>e.scrollWidth<=e.clientWidth)));await shot('selling');await sale(false);
 // Three windows, three locks
 await p.tap('#b-free');ok('Freeplay window',await see('#pro')&&await see('#extras'));await p.tap('#pro .x');

@@ -2,7 +2,7 @@
 const {chromium,devices}=require('playwright'),U=process.argv[2]||'http://127.0.0.1:8123/',out=process.argv[3],D=devices[process.argv[4]||'iPhone 13'];
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n)};
 const page=async(at,o={},fresh)=>{const c=await b.newContext({...D,timezoneId:'America/New_York',...o}),p=await c.newPage();p.setDefaultTimeout(4000);p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});await p.clock.install({time:new Date(at)});
-  await p.addInitScript(f=>{if(!localStorage.getItem('t')){localStorage.setItem('t',1);localStorage.setItem('dezoito-free-open','1');if(!f)localStorage.setItem('dezoito-boss-seen','1')}},fresh);await p.goto(U+'bonus-boss.html');await p.clock.runFor(300);return p};
+  await p.addInitScript(f=>{if(!localStorage.getItem('t')){localStorage.setItem('t',1);if(!f)localStorage.setItem('dezoito-boss-seen','1')}},fresh);await p.goto(U+'bonus-boss.html');await p.clock.runFor(300);return p};
 const G=p=>p.evaluate(()=>{dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('dezoito-boss-v1'))}),wins=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('dezoito-boss-badges')||'{}'));
 // Taps the middle of a triangle, not of its box
 const hit=async(p,i)=>{const [x,y]=await p.evaluate(i=>{const n=document.querySelectorAll('.cell')[i].querySelector('path').getAttribute('d').match(/-?\d+/g).map(Number),r=new DOMPoint((n[0]+n[2]+n[4])/3,(n[1]+n[3]+n[5])/3).matrixTransform(document.getElementById('board').getScreenCTM());return[r.x,r.y]},i);await p.touchscreen.tap(x,y);await p.clock.runFor(50)};

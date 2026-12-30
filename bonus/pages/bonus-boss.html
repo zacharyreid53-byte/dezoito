@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Boss Board</title>
-<script>// Boss Board comes with the subscription. The main page notes here whether it is open.
-{let open;try{open=localStorage.getItem('dezoito-free-open')}catch{}if(open!='1')location.replace('./#boss')}</script>
 <meta name="description" content="One giant Dezoito puzzle a week, the same for every player.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
@@ -62,7 +60,7 @@ dialog p{margin:12px 0}dialog svg{flex:none}.ex{display:flex;gap:14px;align-item
 </main>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t" tabindex="-1" autofocus>One boss a week</h2>
-<p>Every Monday a new boss moves in, on the biggest Dezoito board there is. All members get the same one. Fill the whole board correctly before the week ends to beat the boss and keep its badge.</p>
+<p>Every Monday a new boss moves in, on the biggest Dezoito board there is. Everyone gets the same one. Fill the whole board correctly before the week ends to beat the boss and keep its badge.</p>
 <div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has eight triangles around a small box. They hold 1 to 8, once each.</p></div>
 <div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has four triangles that add up to 18. A half on the edge pairs with the half straight across.</p></div>
 <p>The boss loses health with every triangle you fill, right or wrong, so its health never gives a mistake away. Logic alone gets you to the end.</p>
