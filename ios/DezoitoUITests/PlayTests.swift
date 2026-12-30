@@ -63,7 +63,8 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(pay.waitForExistence(timeout: 10))
         shot("3-buy")
         pay.tap()
-        XCTAssertTrue(app.webViews.staticTexts["Thank you! Minesweeper is unlocked, for good."].waitForExistence(timeout: 30))
+        // The simulated App Store can take long to answer on a busy build machine; the button stays dimmed until then.
+        XCTAssertTrue(app.webViews.staticTexts["Thank you! Minesweeper is unlocked, for good."].waitForExistence(timeout: 120), "the purchase didn't finish")
         shot("4-bought")
         // The proof carries the player's number and the right product, and nothing is left waiting at Apple.
         let sent = try ask("test/proof")
