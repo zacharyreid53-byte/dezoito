@@ -1,24 +1,29 @@
 /* The Arcade tab (code name extras) and Shaped Play: pages beside the home screen, like How to play and Friends */
 #extras,#shaped{display:none;padding:20px 12px 100px}.extras #extras,.shaped #shaped{display:block}:is(.extras,.shaped) :is(main,#how,#tips,#pals),.play :is(#extras,#shaped){display:none}
 :is(#extras,#shaped)>div{max-width:920px;margin:auto;padding:clamp(16px,3vw,32px);background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),var(--glass);border:1px solid #ffffff59;border-radius:24px;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
-#ex-list,#sh-list{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}#ex-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-#ex-list li{display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto 1fr auto;column-gap:14px;padding:12px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}
-.pic{grid-row:1/3;width:72px;height:72px}.pic>*{display:block;width:100%;height:100%;object-fit:contain}.pic svg{padding:15px;border-radius:18px;background:#ffffff24}
-#ex-list h3{font:700 21px/1.15 var(--hand);margin:3px 0 0}#ex-list p{font-size:15px;line-height:1.35;margin:3px 0 0}
-.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}.acts>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 8px;border-radius:14px;font:700 16px/1.1 var(--hand);text-decoration:none;white-space:nowrap;touch-action:manipulation}
-.acts .go{color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}
-#ex-list .sale button:is(.un,#b-free),#ex-list :not(.locked)>.acts>*,#ex-list .go,.sale #un-all{background:var(--lemon);color:var(--ink);box-shadow:none}#ex-list .sale button:is(.un,#b-free):hover,#ex-list :not(.locked)>.acts>*:hover,#ex-list .go:hover,.sale #un-all:hover{background:#ffe573}
-#ex-list .locked .pl,#ex-list li:not(.locked) .un,#ex-list li:not(.locked) .key,#shaped:not(.locked) #un-all{display:none}#ex-list .key,#extras #b-free.locked .key{display:block;position:static;width:14px;height:14px;flex:none}#ex-list li:not(.locked) #b-free .key{display:none}
+#sh-list{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+/* Arcade: rows in three groups, sorted by price. A row's main link or lock button covers the whole row (::after). */
+#extras>div{max-width:620px}#ex-list ul{margin:0;padding:0;list-style:none;border-radius:18px;overflow:hidden;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}
+.g{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 8px}.g h3{font:700 19px/1.15 var(--hand);margin:0}.g small{font-size:15px;line-height:1.3;text-align:right}
+#ex-list li{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr) auto;column-gap:12px;align-items:center;min-height:70px;padding:9px 12px}#ex-list li+li{border-top:1px solid #ffffff2e}
+.pic{grid-row:1/3;width:50px;height:50px}.pic>*{display:block;width:100%;height:100%;object-fit:contain}.pic svg{padding:10px;border-radius:14px;background:#ffffff24}
+#ex-list h4{font:700 18px/1.15 var(--hand);margin:0;align-self:end}#ex-list p{font-size:14px;line-height:1.3;margin:2px 0 0;align-self:start}
+.acts{grid-column:3;grid-row:1/3;display:flex;align-items:center}.acts>*{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:12px;font:700 15px/1.1 var(--hand);text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.acts>button.un,.locked #b-free{position:absolute;inset:0;width:100%;min-height:0;border-radius:0;background:none;box-shadow:none}.acts>button.un:hover,.locked #b-free:hover{background:#ffffff14}.locked #b-free{justify-content:flex-end;padding:0 24px}
+#ex-list li:not(.locked)>.acts>:is(a,button)::after{content:"";position:absolute;inset:0}#ex-list .acts>:focus-visible{outline-offset:-3px}
+.acts .go{z-index:1;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.acts .go:hover{background:#ffffff40}
+#ex-list li:not(.locked)>.acts>*,#un-every,.sale #un-all{background:var(--lemon);color:var(--ink);box-shadow:none}#ex-list li:not(.locked)>.acts>*:hover,#un-every:hover,.sale #un-all:hover{background:#ffe573}
+#ex-list .locked .pl,#ex-list li:not(.locked) :is(.un,.key),#shaped:not(.locked) #un-all{display:none}#ex-list .key,#extras #b-free.locked .key{display:block;position:static;width:14px;height:14px;flex:none;min-height:0;padding:0;border-radius:0;pointer-events:none}#ex-list .acts>.key{margin-right:12px}
 .hd{display:flex;align-items:center;gap:12px}#sh-x{display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none}#shaped p{margin:10px 0 0;max-width:60ch}
-#un-all{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;width:100%;font:700 19px var(--hand);min-height:52px}
+#un-all,#un-every{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;width:100%;font:700 19px var(--hand);min-height:52px}
+#un-every{margin-top:8px;font-size:17px}ul:not(:has(.locked.sale))+#un-every{display:none}
 #sh-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}#sh-list a{position:relative;display:flex;flex-direction:column;height:100%;padding:10px 12px 12px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40;color:#fff;text-decoration:none;touch-action:manipulation}#sh-list a:hover{background:#ffffff24}
 #sh-list img{display:block;width:100%;height:112px;object-fit:contain;margin-bottom:8px}#sh-list b{font:700 19px/1.15 var(--hand)}#sh-list span{font-size:15px;line-height:1.35;margin-top:3px}
 #sh-list .key{display:none}#shaped.locked #sh-list .key{display:block;position:absolute;top:10px;right:10px;width:32px;height:32px;padding:8px;border-radius:50%;background:var(--lemon);color:var(--ink)}
 .unl form{margin-top:16px}.unl label{display:block;font-weight:700;margin-bottom:6px}.unl form div{display:flex;gap:8px}.unl input{flex:1;min-width:0;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink);text-transform:uppercase}.unl form p:empty{display:none}.unl form button{background:var(--lemon);color:var(--ink)}
 /* Said only while there is nothing to buy: payments/ shows the -buy part once buying works */
 .unl>[id$="-buy"]:not([hidden])~.soon{display:none}
-@media(max-width:380px){.acts>*{font-size:15px;padding:0 4px}#ex-list button.un>.key{display:none}}
-.sale .wait,:not(.sale)>.acts .offer,#shaped:not(.sale) .offer{display:none}#ex-list .locked:not(.sale) button.un,#ex-list .locked:not(.sale) #b-free,#shaped:not(.sale) #un-all{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
-#ex-list .sale .go{background:#ffffff24;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}#ex-list .sale:not(.locked) .go{background:var(--lemon);color:var(--ink)}
+@media(max-width:380px){.acts>*{padding:0 9px}#ex-list li{column-gap:9px;padding-inline:9px}}
+.sale .wait,#shaped:not(.sale) .offer,.g:has(+ul>.sale) .wait,.g:not(:has(+ul>.sale)) .offer,.g:not(:has(+ul>.locked)) .price{display:none}#shaped:not(.sale) #un-all{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
 /* Hints and strategies also has to hide on the Friends page */
 .pals #tips{display:none}

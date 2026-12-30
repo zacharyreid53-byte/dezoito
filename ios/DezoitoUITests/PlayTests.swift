@@ -74,7 +74,7 @@ final class PlayTests: XCTestCase {
         let app = open()
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
         app.webViews.buttons["Arcade"].tap()
-        app.webViews.links["Play"].firstMatch.tap()
+        app.webViews.links["Play free"].firstMatch.tap()
         sleep(4)
         shot("8-game-page")
         app.terminate()

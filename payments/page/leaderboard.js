@@ -152,13 +152,16 @@ function shops(){plans();codes();lose.hidden=!any();lose.textContent=mine?.apple
   set('trad-buy',btn(`Unlock them all for ${costs('trad',TRAD)}`,need('buy'),'lb-go'),fine('One-time purchase, not a subscription.'+extra));
   for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${costs(k,EXTRA)}`,need('buy',k),'lb-go'),fine('One-time purchase, yours for good. The subscription opens it too, while you subscribe.'+extra))}
 
-// The Arcade's buttons say their prices; in the app they only say that a game is locked.
-if(HIDE){for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
+// The Arcade says its prices; in the app it only says that a game is locked.
+if(HIDE){for(const e of document.querySelectorAll('.price,#un-every'))e.hidden=true;for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
   new MutationObserver(plain).observe($('extras')?.parentNode||document.body,{subtree:true,attributes:true,attributeFilter:['aria-label']});plain()}
 // In the iPhone app they say Apple's price, or only that a game is locked while there is none. The page itself says dollars.
 if(IOS){const ITEM=b=>b.id=='b-free'||b.id=='un-climb'?'monthly':b.id=='un-all'?'shapes':b.id.slice(3),was=new Map(),tags=()=>{for(const b of document.querySelectorAll('button.un,#b-free')){const p=costs(ITEM(b)),o=b.querySelector('.offer');
     if(o){if(!was.has(o))was.set(o,o.textContent);const t=p?was.get(o).replace(/\$[\d.]+/,()=>p):'Locked';if(o.textContent!=t)o.textContent=t}
-    const a=b.getAttribute('aria-label')||'',g=!/ for /.test(a)&&!/, locked$/.test(a)?a:p?`Unlock ${b.dataset.name} for ${p}${ITEM(b)=='monthly'?' a month':''}`:b.dataset.name+', locked';if(b.classList.contains('un')&&g!=a)b.setAttribute('aria-label',g)}};
+    const a=b.getAttribute('aria-label')||'',g=!/ for /.test(a)&&!/, locked$/.test(a)?a:p?`Unlock ${b.dataset.name} for ${p}${ITEM(b)=='monthly'?' a month':''}`:b.dataset.name+', locked';if(b.classList.contains('un')&&g!=a)b.setAttribute('aria-label',g)}
+    // A group's heading says one price for all its games, or none if Apple's differ.
+    for(const e of document.querySelectorAll('#ex-list .price')){const all=new Set([...e.closest('.g').nextElementSibling.querySelectorAll('button.un,#b-free')].map(b=>costs(ITEM(b)))),p=all.size==1?[...all][0]:null,o=e.querySelector('.offer');if(!was.has(o))was.set(o,o.textContent);
+      e.hidden=!p;if(p)o.textContent=was.get(o).replace(/\$[\d.]+/,()=>p);else o.textContent=''}};
   new MutationObserver(tags).observe($('extras')?.parentNode||document.body,{subtree:true,attributes:true,attributeFilter:['aria-label']});tags();
   for(const k of['pro',...ONCE])$(k+'-f')?.style.setProperty('display','none');
   const price=()=>IOS({what:'products'}).then(l=>{goods=new Map(l.map(x=>[x.id,x]))}).catch(e=>console.warn('prices',word(e))).then(()=>{asking=false;tags();draw()});price();

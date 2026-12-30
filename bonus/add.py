@@ -26,19 +26,23 @@ SHUFFLE=FREE[len('<button id="b-free">'):FREE.index('</svg>')+6]
 sub(FREE,f'<button id="b-extras">{ICON}<path d="M3.500 3.500h7v7h-7zM13.500 13.500h7v7h-7zM3.500 13.500h7v7h-7zM17 3v8M13 7h8"/></svg>{NAME}</button>')
 LOCKED=lambda f:f'<span class="un"><span class="wait">Coming soon</span><span class="offer">{f}</span></span>'
 unlock=lambda id,what,f='':f'<button id="{id}" class="un" data-name="{what}" aria-haspopup="dialog">{KEY}{LOCKED(f"Unlock {f}{PRICE}")}</button>'
-card=lambda k,pic,name,text,acts:f'<li id="x-{k}" class="locked"><div class="pic">{pic}</div><h3>{name}</h3><p>{text}</p><div class="acts">{acts}</div></li>'
 img=lambda k:f'<img src="bonus-{k}.svg" alt="">'
-extras='<section id="extras"><div><h2>'+NAME+'</h2><ul id="ex-list">'+''.join([
- card('free',SHUFFLE,'Freeplay','Endless new puzzles on every board and level.',f'<button id="b-free">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}<span class="pl">Play</span></button>'),
- card('climb',img('climb'),'Climb','Harder and harder boards, and only three lives.',f'<a id="go-climb" class="go pl" href="bonus-climb.html">Play</a>'+f'<button id="un-climb" class="un" data-name="Climb" aria-haspopup="dialog">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}</button>'),
- # Boss Board is free for everyone, like Swap.
- card('boss',img('boss'),'Boss Board','One giant puzzle a week. Beat the boss, keep its badge.','<a id="go-boss" href="bonus-boss.html">Play free</a>').replace(' class="locked"',''),
- card('mines',img('mines'),'Minesweeper','Find the mines by logic, never by luck.',f'<a id="go-mines" class="go" href="bonus-mines.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mines','Minesweeper')),
- card('mystery',img('mystery'),WILD,'Dezoito, but every diamond has its own total.',f'<a id="go-mystery" class="go" href="bonus-mystery.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mystery',WILD)),
- card('color',img('color'),'Color Dezoito','Eight colors in place of the numbers. Gentle, and good for kids.',f'<a id="go-color" class="go" href="bonus-color.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-color','Color Dezoito')),
- card('shapes',img('heart'),'Shaped Play','Ten games on boards of other shapes.','<button id="go-shapes"><span class="un">See the games</span><span class="pl">Play</span></button>'+unlock('un-shapes','Shaped Play')),
- # Swap is free for everyone, so its card has no lock.
- card('swap',img('swap'),'Swap','A full board, but scrambled. Swap numbers until it works.','<a id="go-swap" href="bonus-swap.html">Play free</a>').replace(' class="locked"','')])+'</ul></div></section>'
+# One row each. A locked row is one big button (un-<name>) that opens its unlock window, with Try free or See games on top of it.
+row=lambda k,pic,name,text,acts,lock=True:f'<li id="x-{k}"{' class="locked"' if lock else ''}><div class="pic">{pic}</div><h4>{name}</h4><p>{text}</p><div class="acts">{acts}</div></li>'
+free=lambda k,name,text:row(k,img(k),name,text,f'<a id="go-{k}" href="bonus-{k}.html">Play free</a>',False)
+ask=lambda k,name:f'<button id="un-{k}" class="un" data-name="{name}" aria-haspopup="dialog"></button>'
+once=lambda k,name,text:row(k,img(k),name,text,ask(k,name)+f'<a id="go-{k}" class="go" href="bonus-{k}.html"><span class="un">Try free</span><span class="pl">Play</span></a>')
+# Zach's choice, 2026-12-30: sorted by what a player pays, so each price is said once, beside its heading.
+group=lambda name,rows,price='':f'<div class="g"><h3>{name}</h3>'+(f'<small class="price"><span class="wait">Coming soon</span><span class="offer">{price}</span></small>' if price else '')+'</div><ul>'+''.join(rows)+'</ul>'
+extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Free',[
+ free('swap','Swap','Fix a scrambled board'),
+ free('boss','Boss Board','A giant weekly puzzle')])+group('Buy once',[
+ once('color','Color Dezoito','Colors, not numbers'),
+ once('mystery',WILD,'Every diamond differs'),
+ once('mines','Minesweeper','Find mines by logic'),
+ row('shapes',img('heart'),'Shaped Play','Ten other boards',ask('shapes','Shaped Play')+'<button id="go-shapes" class="go"><span class="un">See games</span><span class="pl">Play</span></button>')],f'{PRICE} each')+group('Subscription',[
+ row('free',SHUFFLE,'Freeplay','Endless new puzzles',f'<button id="b-free">{KEY}<span class="pl">Play</span></button>'),
+ row('climb',img('climb'),'Climb','Only three lives',ask('climb','Climb')+KEY+'<a id="go-climb" class="go pl" href="bonus-climb.html">Play</a>')],f'{PRICE} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button></div></div></section>'
 games=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in SHAPES)
 shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Ten puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
 sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
@@ -64,8 +68,8 @@ sub("$('b-pals').toggleAttribute('aria-current',view()=='pals');","$('b-pals').t
 sub("for(const w of ['pro','trad'])$(w+'-f')","""// A locked Freeplay opens its window right here; an open one goes home to its puzzle.
 $('extras').addEventListener('click',e=>{if(e.target.closest('#b-free')&&!canFree()&&!begun()){e.stopPropagation();forGame=false;freestyle(lastLevel())}},true);
 // The members' games come with the subscription too, so they share Freeplay's window.
-let forGame=false;const proName=$('pro').querySelector('h2'),askMember=k=>{proName.textContent=$('un-'+k).dataset.name;lock();forGame=true};$('pro').addEventListener('close',()=>{proName.textContent='Freeplay'});for(const k of MEMBERS)$('un-'+k).onclick=()=>askMember(k);
-// On sale once payments/ shows an item's offer: the buttons turn from Coming soon into the price.
+let forGame=false;const proName=$('pro').querySelector('h2'),askMember=k=>{proName.textContent=$('un-'+k).dataset.name;lock();forGame=true};$('pro').addEventListener('close',()=>{proName.textContent='Freeplay'});for(const k of MEMBERS)$('un-'+k).onclick=()=>askMember(k);$('un-every').onclick=()=>{proName.textContent='Subscription';lock();forGame=true};
+// On sale once payments/ shows an item's offer: Coming soon turns into the price.
 for(const[k,b]of[['free','pro-buy'],...MEMBERS.map(k=>[k,'pro-buy']),['mines','mines-buy'],['mystery','mystery-buy'],['color','color-buy'],['shapes','shapes-buy']]){const e=$(b),f=()=>{const on=!e.hidden;for(const x of [$('x-'+k),k=='shapes'&&$('shaped')])if(x)x.classList.toggle('sale',on);
   for(const x of document.querySelectorAll(k=='shapes'?'#un-shapes,#un-all':'#un-'+k))x.setAttribute('aria-label',on?`Unlock ${x.dataset.name} for PRICE${MEMBERS.includes(k)?' a month':''}`:x.dataset.name+', coming soon')};new MutationObserver(f).observe(e,{attributes:true});f()}
 const lockExtra=k=>{$(k+'-m').textContent='';$(k).showModal()};$('un-mines').onclick=()=>lockExtra('mines');$('un-mystery').onclick=()=>lockExtra('mystery');$('un-color').onclick=()=>lockExtra('color');$('un-shapes').onclick=$('un-all').onclick=()=>lockExtra('shapes');
