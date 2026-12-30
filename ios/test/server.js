@@ -3,7 +3,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),D=path.join(__dirname,'../../dist'),T={html:'text/html',js:'text/javascript',svg:'image/svg+xml',css:'text/css',png:'image/png',woff2:'font/woff2',mp3:'audio/mpeg',webmanifest:'application/manifest+json'};
 const ACC='try{localStorage.setItem("dezoito-account","1")}catch{}export const onUser=f=>setTimeout(()=>f({uid:"u",email:"player@example.com"}),50),token=async()=>"t",beforeDelete=[];';
 let off=false,has={},proof='';
-http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;let b='';q.on('data',c=>b+=c).on('end',()=>{const send=(t,x,c=200)=>{r.writeHead(c,{'content-type':t,'cache-control':'no-cache'});r.end(x)},J=x=>send('application/json',JSON.stringify(x));
+http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;let b='';q.on('data',c=>b+=c).on('end',()=>{const send=(t,x,c=200)=>{r.writeHead(c,{'content-type':t,'cache-control':'no-cache',connection:'close'});r.end(x)},J=x=>send('application/json',JSON.stringify(x));
   if(u=='/test/off'||u=='/test/on'){off=u=='/test/off';return J({off})}if(u=='/test/proof')return send('text/plain',proof);if(off)return q.socket.destroy();
   if(u=='/account.js')return send(T.js,ACC);
   if(u.startsWith('/api/')){const w=u.slice(5),o=JSON.parse(b||'{}');console.log(w);if(w=='applebuy'){proof=Buffer.from(o.jws.split('.')[1],'base64url').toString();const k=JSON.parse(proof).productId.split('.').pop();if(k=='monthly')has={...has,active:true,apple:{until:Date.now()+30*864e5}};else has[k]=true;return J({item:k})}

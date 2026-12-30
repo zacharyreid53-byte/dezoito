@@ -22,14 +22,19 @@ final class PlayTests: XCTestCase {
         add(picture)
     }
 
+    /// Asks the test server. A new connection each time, and time enough for a busy build machine.
     func ask(_ path: String) throws -> String {
-        var answer = ""
+        var answer = "", problem: Error?
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
         let wait = expectation(description: path)
-        URLSession.shared.dataTask(with: URL(string: site + path)!) { data, _, _ in
+        session.dataTask(with: URL(string: site + path)!) { data, _, error in
+            problem = error
             answer = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
             wait.fulfill()
         }.resume()
-        self.wait(for: [wait], timeout: 10)
+        self.wait(for: [wait], timeout: 90)
+        if let problem { throw problem }
         return answer
     }
 
@@ -73,8 +78,8 @@ final class PlayTests: XCTestCase {
         sleep(4)
         shot("8-game-page")
         app.terminate()
-        _ = try ask("test/off")
         defer { _ = try? ask("test/on") }
+        XCTAssertTrue(try ask("test/off").contains("true"))
         app.launch()
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60), "the offline copy didn't open")
         shot("5-offline")
