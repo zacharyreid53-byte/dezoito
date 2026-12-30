@@ -13,7 +13,15 @@ echo "1 of 4: your Stripe $MODE key"
 while :; do
   read -rsp "Paste the secret key that starts with sk_${MODE}_ or rk_${MODE}_ once, then press Enter (it stays invisible): " K; echo
   K=$(printf %s "$K" | tr -d '[:space:]')
-  case "$K" in [sr]k_${MODE}_*) ;; *) echo "That isn't a Stripe $MODE secret key. Try again."; continue;; esac
+  # Says what was pasted instead, by its kind and length only, never the text itself.
+  case "$K" in
+    *[sr]k_${MODE}_*) K="${K#"${K%%[sr]k_${MODE}_*}"}"; K="${K%%[^A-Za-z0-9_]*}";;
+    '') echo "Nothing arrived. Click in this window, paste with Cmd+V, then press Enter."; continue;;
+    *pk_live_*|*pk_test_*) echo "That is the publishable key (pk_). The secret key is needed: it starts with sk_${MODE}_ or rk_${MODE}_."; continue;;
+    *[sr]k_test_*|*[sr]k_live_*) echo "That is a secret key, but from Stripe's other mode. It must start with sk_${MODE}_ or rk_${MODE}_."; continue;;
+    *whsec_*|*mk_*) echo "That is another kind of Stripe code, not the secret key."; continue;;
+    *) echo "That isn't a Stripe key: ${#K} characters arrived, without sk_${MODE}_ or rk_${MODE}_ in them. Copy the key in Stripe again."; continue;;
+  esac
   # Nothing shows while pasting, so it is easy to paste twice. Stripe itself says whether the key is good.
   [ "$(printf %s "$K" | grep -o "[sr]k_${MODE}_" | wc -l)" = 1 ] || { echo "The key was pasted more than once. Paste it just once."; continue; }
   C=$(printf 'user = "%s:"' "$K" | curl -s -o /dev/null -w '%{http_code}' -K - https://api.stripe.com/v1/balance || true)
