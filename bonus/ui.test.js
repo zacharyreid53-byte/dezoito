@@ -1,4 +1,4 @@
-// Extras on a phone: five separate locks, the free Minesweeper, Mystery and Color levels, all eight games. node ui.test.js http://127.0.0.1:8123/ [folder for pictures] [device]
+// Extras on a phone: five separate locks, the free Minesweeper, Mystery and Color levels, all thirteen games. node ui.test.js http://127.0.0.1:8123/ [folder for pictures] [device]
 // It calls DZPAID itself, so it doesn't test a purchase.
 const {chromium,devices}=require('playwright'),U=process.argv[2]||'http://127.0.0.1:8123/',out=process.argv[3];
 (async()=>{const b=await chromium.launch(),c=await b.newContext({...devices[process.argv[4]||'iPhone 13']}),p=await c.newPage();p.setDefaultTimeout(5000);let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n)};
@@ -40,7 +40,7 @@ await p.tap('#go-swap');await p.waitForURL('**/bonus-swap.html');ok('Swap opens'
 await p.tap('#go-shapes');await p.waitForTimeout(100);ok('nothing else shows with Shaped Play',await only('shaped'));ok('Shaped Play page',hash()=='#shaped-play'&&await see('#sh-list')&&!(await see('#ex-list'))&&await cur()=='b-extras'&&!(await wide()));await shot('shaped');
 await p.tap('#sh-list li:nth-child(1) a');ok('locked game opens its window',await see('#shapes'));await p.tap('#shapes-x');await p.tap('#un-all');ok('button opens it too',await see('#shapes'));await p.tap('#shapes-x');
 await p.goto(U+'bonus-heart.html');await p.waitForURL('**/#shaped-play');ok('locked page sends you back',await see('#sh-list'));
-for(const k of ['rokko','octagon','heart','fish','cat']){await pay({shapes:true});await p.tap(`#sh-list a[href="bonus-${k}.html"]`);await p.waitForURL(`**/bonus-${k}.html`);await p.waitForTimeout(400);
+for(const k of ['rokko','octagon','heart','fish','cat','star','butterfly','dog','duck','rocket']){await pay({shapes:true});await p.tap(`#sh-list a[href="bonus-${k}.html"]`);await p.waitForURL(`**/bonus-${k}.html`);await p.waitForTimeout(400);
  ok(k+' plays',await p.locator('.cell').count()>40&&!(await wide())&&await p.evaluate(()=>document.fonts.check('700 20px Mali')));await shot(k);await p.tap('.back');await p.waitForURL('**/#shaped-play');ok(k+' goes back',await see('#sh-list'))}
 await pay({shapes:true});await shot('shaped-open');ok('no locks left there',!(await see('#sh-list .key'))&&!(await see('#un-all')));await p.tap('#sh-x');ok('back to Extras',hash()=='#extras'&&await see('#ex-list'));
 await p.goBack();await p.waitForTimeout(150);ok('browser back',await see('#sh-list'));
