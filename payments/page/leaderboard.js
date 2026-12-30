@@ -13,8 +13,8 @@ const IOS=window.DZAPP?.app=='ios'?m=>window.webkit.messageHandlers.dezoito.post
 let goods=new Map(),asking=!!IOS;
 const costs=(item,web)=>IOS?goods.get(PRE+item)?.price:web,shut=item=>IOS?!goods.has(PRE+item):HIDE;
 const word=e=>String(e?.message??e);
-const ELSEWHERE='This isn’t sold in the app. If you got it on the Dezoito website, sign in here with the same Google login and it opens.';
-let user=null,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=false,naming=false,turn=0;
+const ELSEWHERE='This isn’t sold in the app. If you got it on the Dezoito website, sign in here with the same login and it opens.';
+let user=null,known=false,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=false,naming=false,turn=0;
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,move=(d,n)=>{const[y,m,q]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,q+n));return t.toISOString().slice(0,10)};
 const pretty=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('en-US',{month:'long',day:'numeric'})};
@@ -26,7 +26,7 @@ const later=ms=>new Promise(f=>setTimeout(f,ms));
 async function sure(f){for(let n=0;;n++)try{return await f()}catch(e){if(e.status&&e.status<500||n>2)throw e;await later(700*3**n)}}
 
 // Logins. account.js is only fetched for players who are signed in, or who ask to be.
-function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;mine=data=null;if(!u){member(null);put(DONE,null)}look();if(u)leftover()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
+function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;known=true;mine=data=null;if(!u){member(null);put(DONE,null)}look();if(u)leftover()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
 // The Arcade games' names, as players see them. The server has its own in ITEMS, and terms.html names them too.
 const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||ONCE.some(k=>mine[k]));
@@ -45,7 +45,7 @@ addEventListener('dezoito-daily',({detail:d})=>{const{what,date,sec,val}=d,casua
   if(what=='show'||what=='done'){if(date!=day){day=date;data=null;shown=null}wins.last=what=='done'||window.DZ.get().S.slots.d?.done?{date,sec,casual}:null}
   if(what!='show'&&signed()){if(what=='done')finished({what,date,sec,casual,val});else report({what,date,sec,casual},what=='pause').catch(()=>{})}
   if(what=='show'||what=='done')look()});
-const signed=()=>{try{return!!(user||localStorage.getItem('dezoito-account'))}catch{return!!user}};
+const signed=()=>{try{return!!(user||!known&&localStorage.getItem('dezoito-account'))}catch{return!!user}};
 
 // What the Daily section shows
 async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
@@ -82,7 +82,7 @@ $('me')?.addEventListener('click',()=>join().catch(()=>{}));
 const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c,disabled:busy});
 const instead=()=>[el('p',{textContent:!IOS?ELSEWHERE:asking?'Asking the App Store for the price…':'The App Store isn’t answering right now, so this can’t be bought. If you already have it, sign in and it opens.'}),user||signed()?null:btn('Sign in',()=>$('me').click(),'lb-go')].filter(Boolean);
 // Whether a free trial is on offer. In the iPhone app Apple decides that.
-const trial=()=>IOS?!!goods.get(PRE+'monthly')?.free:mine?mine.trial:true,signfirst=()=>IOS?' You’ll sign in first.':' You’ll sign in with Google first.';
+const trial=()=>IOS?!!goods.get(PRE+'monthly')?.free:mine?mine.trial:true,signfirst=()=>' You’ll sign in first.';
 const again=()=>IOS?btn('Restore purchases',user||signed()?restore():()=>$('me').click(),'lb-again'):null;
 function offer(){const w=wins.last,first=trial(),won=!!w&&w.date==day&&!w.casual,n=mine?.finished||0;
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
