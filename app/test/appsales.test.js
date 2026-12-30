@@ -1,0 +1,20 @@
+// Buying inside the Android app, once APPSALES is on: Google's notice, then Stripe. bash tools/collect.sh && node app/test/appsales.test.js
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright'),D=path.join(__dirname,'../../dist');let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,v?'':x)};
+const T={html:'text/html',js:'text/javascript',svg:'image/svg+xml'},calls=[];
+// A stand-in for the login code: always signed in
+const ACC='export const onUser=f=>setTimeout(()=>f({uid:"u",email:"a@example.com"}),50),token=async()=>"t",beforeDelete=[];';
+const s=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;let b='';q.on('data',c=>b+=c).on('end',()=>{const send=(t,x)=>{r.writeHead(200,{'content-type':t});r.end(x)};
+  if(u=='/pay')return send(T.html,'paying');if(u=='/account.js')return send(T.js,ACC);if(u=='/sw.js'){r.writeHead(404);return r.end()}
+  if(u.startsWith('/api/')){const w=u.slice(5);calls.push([w,JSON.parse(b||'{}')]);return send('application/json',JSON.stringify(w=='me'?{active:false,trial:true,finished:0}:w=='event'?{ok:true}:{url:'/pay'}))}
+  const f=D+(u=='/'?'/index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}let x=fs.readFileSync(f);if(u=='/')x=x.toString().replace('const APPSALES=false;','const APPSALES=true;');send(T[f.split('.').pop()]||'application/octet-stream',x)})}).listen(8145);
+(async()=>{const b=await chromium.launch(),U='http://127.0.0.1:8145/',err=[],c=await b.newContext({viewport:{width:412,height:839}}),p=await c.newPage();p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(6000);await c.addInitScript(()=>{try{localStorage.setItem('dezoito-account','1')}catch{}});
+const ask=()=>p.evaluate(()=>JSON.parse(localStorage['dezoito-app-buy']||'null')),paid=w=>calls.filter(x=>x[0]==w);
+const start=async(tab,dlg)=>{await p.goto(U+'?app=android');await p.waitForTimeout(400);await p.click('#'+tab);await p.evaluate(d=>document.getElementById(d).showModal(),dlg);await p.click(`#${dlg}-buy .lb-go`);await p.waitForFunction(()=>localStorage['dezoito-app-buy']);return ask()};
+let q=await start('b-extras','mines');ok('prices show',/\$1\.99/.test(await p.textContent('#mines-buy')));ok('asks the app first, not Stripe',q.what=='buy'&&q.item=='mines'&&!paid('buy').length,q);
+await p.goto(U+'?app=android&play=google-token-123&state='+q.state);await p.waitForURL(/pay/);ok('then Stripe, with the token',JSON.stringify(paid('buy'))=='[["buy",{"item":"mines","play":"google-token-123"}]]',JSON.stringify(paid('buy')));
+await p.goto(U+'?app=android&play=google-token-123&state='+q.state);await p.waitForTimeout(1200);ok('the same answer counts once',paid('buy').length==1&&!(await p.evaluate(()=>location.search)));
+q=await start('b-extras','pro');await p.goto(U+'?app=android&play=google-token-456&state='+q.state);await p.waitForURL(/pay/);ok('subscribing too',paid('subscribe')[0]?.[1].play=='google-token-456',paid('subscribe'));
+q=await start('b-trad','trad');await p.goto(U+'?app=android&noplay=3&state='+q.state);await p.waitForTimeout(900);ok('outside the US: says so, no payment',await p.isVisible('#trad')&&/only in the United States/.test(await p.textContent('#trad-buy'))&&paid('buy').length==1,await p.textContent('#trad-buy'));
+await start('b-trad','trad');await p.goto(U+'?app=android&play=google-token-789&state=forged');await p.waitForTimeout(900);ok('a made-up answer is ignored',paid('buy').length==1);
+{const w=await b.newContext(),z=await w.newPage();await z.addInitScript(()=>localStorage.setItem('dezoito-account','1'));await z.goto(U);await z.waitForTimeout(400);await z.evaluate(()=>document.getElementById('trad').showModal());await z.click('#trad-buy .lb-go');await z.waitForURL(/pay/);ok('the website goes straight to Stripe, without a token',!paid('buy').at(-1)[1].play)}
+ok('no page errors',!err.length,err.join('; '));console.log(bad?bad+' PROBLEMS':'all ok');await b.close();s.closeAllConnections();s.close();process.exit(bad?1:0)})().catch(e=>{console.log(e.message);process.exit(1)});

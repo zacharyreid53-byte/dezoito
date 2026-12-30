@@ -1,0 +1,14 @@
+// What is reported to Google Play, without the internet: node payments/test/play.test.js
+const a=require('assert'),D={},calls=[];let status=200;const doc=p=>({get:async()=>({data:()=>D[p]}),set:async(v,o)=>{D[p]={...(o?.merge?D[p]:{}),...v}}});
+const inv={id:'in_2',billing_reason:'subscription_cycle',amount_paid:199,currency:'usd',parent:{subscription_details:{metadata:{}}}};
+const st={invoicePayments:{list:async()=>({data:[{invoice:'in_2'}]})},invoices:{retrieve:async()=>inv},refunds:{list:async()=>({data:[{id:'re_1',amount:100,currency:'usd',created:9,status:'succeeded'}]})}};
+const P=require('../functions/play.js')({db:{doc},stripe:()=>st,call:async(url,body)=>{calls.push([url.split('externalTransactions')[1],body]);return{status,text:'x'}}});
+(async()=>{const id=await P.begin('token-1234567');a.match(id,/^[0-9a-f]{24}$/);
+await P.sold({mode:'payment',metadata:{play:id},amount_total:540,total_details:{amount_tax:41},currency:'usd',customer_details:{address:{country:'US'}}},1);
+a.deepEqual(calls[0],['?externalTransactionId='+id,{originalPreTaxAmount:{priceMicros:'4990000',currency:'USD'},originalTaxAmount:{priceMicros:'410000',currency:'USD'},transactionTime:'1970-01-01T00:00:01.000Z',oneTimeTransaction:{externalTransactionToken:'token-1234567'},userTaxAddress:{regionCode:'US'}}]);
+await P.sold({mode:'subscription',metadata:{play:id},amount_total:0,currency:'usd'},1);a.equal(calls[1][1].originalPreTaxAmount.priceMicros,'0');a.equal(calls[1][1].recurringTransaction.externalTransactionToken,'token-1234567');
+await P.renewed({...inv,billing_reason:'subscription_create'},1);await P.renewed(inv,1);await P.sold({mode:'payment',metadata:{}},1);await P.refunded({metadata:{},payment_intent:'pi',refunded:true},1);a.equal(calls.length,2,'website sales are never reported');
+inv.parent.subscription_details.metadata.play=id;await P.renewed({...inv,billing_reason:'subscription_create'},1);a.equal(calls.length,2);await P.renewed(inv,2);const r=calls[2];a.equal(r[1].recurringTransaction.initialExternalTransactionId,id);a.equal(r[1].originalPreTaxAmount.priceMicros,'1990000');a.ok(r[0].length<90&&r[0].includes(id+'-'));a.ok(!JSON.stringify(r).includes('token-'));
+await P.refunded({metadata:{},payment_intent:'pi',refunded:true},3);a.equal(calls[3][0],'/'+r[0].split('=')[1]+':refund');a.deepEqual(calls[3][1].fullRefund,{});
+await P.refunded({id:'ch',metadata:{play:id},refunded:false},3);await P.refunded({id:'ch',metadata:{play:id},refunded:false},3);a.equal(calls.length,5,'a partial refund goes once');a.deepEqual(calls[4][1].partialRefund,{refundId:'re_1',refundPreTaxAmount:{priceMicros:'1000000',currency:'USD'}});
+status=409;await P.renewed(inv,2);status=503;await a.rejects(P.renewed(inv,2));status=403;await a.rejects(P.renewed(inv,2));console.log('all ok')})().catch(e=>{console.log(e);process.exit(1)});

@@ -17,6 +17,9 @@ const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',descrip
 const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!(d[k]||d.gift)])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
+const gplay=require('./play.js')({db,stripe,...(fake?{call:async(url,body)=>{await db.collection('googlecalls').add({url,body});return{status:200,text:''}}}:{})});
+// The Android app sends the token that Google asks for with each sale made there
+const inApp=async b=>b.play==null?{}:typeof b.play=='string'&&b.play.length>10&&b.play.length<8000?{play:await gplay.begin(b.play)}:(()=>{throw new Oops('play')})();
 const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJECT=process.env.GCLOUD_PROJECT;
 // The address the player is on, if it is one of ours: Stripe sends them back there.
 const site=o=>o&&(sites().find(s=>new URL(s).origin==o)||(new RegExp(`^https://${PROJECT}--[\\w-]+\\.web\\.app$`).test(o)?o:null));
@@ -80,19 +83,19 @@ async function refresh(uid,customer){const list=(await stripe().subscriptions.li
   const x=live[0]||list.sort((a,b)=>b.created-a.created)[0];if(!x)return;
   await subs(uid).set({customer,status:x.status,until:(x.items.data[0]?.current_period_end||x.trial_end||0)*1000,ends:!!(x.cancel_at_period_end||x.cancel_at),trialUsed:true},{merge:true})}
 // Registers this server with Stripe the first time someone goes to pay, so nobody has to do it by hand.
-const EVENTS=['checkout.session.completed','charge.refunded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'];
+const EVENTS=['checkout.session.completed','charge.refunded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid'];
 const conf=()=>db.doc('config/stripe-'+(LIVE()?'live':'test'));
-async function listen(){if((await conf().get()).data()?.secret)return;const url=`https://us-central1-${PROJECT}.cloudfunctions.net/api/stripe`;
-  const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id})}
+async function listen(){const old=(await conf().get()).data();if(old?.secret){if(old.events!=EVENTS.join()){await stripe().webhookEndpoints.update(old.id,{enabled_events:EVENTS});await conf().set({events:EVENTS.join()},{merge:true})}return}const url=`https://us-central1-${PROJECT}.cloudfunctions.net/api/stripe`;
+  const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id,events:EVENTS.join()})}
 async function customer(uid,email){await listen();const d=(await sub(uid));if(d?.customer)return d.customer;
   const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,...none},{merge:true});return c.id}
 async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await refresh(uid,c);const d=(await sub(uid));
   if(active(d,Date.now()))return manage(uid,b,u,home);
   if(d.gift)throw new Oops('owned',409);
-  const free=!d.trialUsed;
+  const free=!d.trialUsed,app=await inApp(b);
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay and Climb'}}}],
-    subscription_data:{metadata:{uid},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
+    metadata:app,subscription_data:{metadata:{uid,...app},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
 async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)throw new Oops('none',404);
@@ -101,7 +104,7 @@ async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)thr
   return{url:(await S.billingPortal.sessions.create({customer:c,configuration:cf.id,return_url:home+'/'})).url}}
 // One payment opens an item for good. A full refund closes it again.
 async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');const have=await sub(uid);if(have?.[item]||have?.gift)throw new Oops('owned',409);
-  const c=await customer(uid,u.email),meta={uid,item};
+  const c=await customer(uid,u.email),meta={uid,item,...await inApp(b)};
   const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:it.price.value(),product_data:{name:it.name,description:it.description}}}],
     metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:`One payment, no subscription. ${it.keep} unlocked in your Dezoito account.`}},
@@ -126,6 +129,8 @@ async function hook(q,r){let e;try{e=stripe().webhooks.constructEvent(q.rawBody,
   const o=e.data.object;if(e.type=='charge.refunded'||e.type=='checkout.session.completed'&&o.mode=='payment'){if(o.payment_intent)await paid(o.payment_intent)}
   else if(/^customer\.subscription\./.test(e.type)||e.type=='checkout.session.completed'){
     const c=await stripe().customers.retrieve(o.customer);if(!c.deleted&&c.metadata.uid)await refresh(c.metadata.uid,c.id)}
+  // Last, so that what a player bought never waits for Google
+  if(LIVE()||fake){if(e.type=='checkout.session.completed')await gplay.sold(o,e.created);else if(e.type=='invoice.paid')await gplay.renewed(o,e.created);else if(e.type=='charge.refunded')await gplay.refunded(o,e.created)}
   r.send('ok')}
 
 const DO={event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
