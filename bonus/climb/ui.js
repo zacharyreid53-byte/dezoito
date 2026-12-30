@@ -27,7 +27,7 @@ function draw(hit){const r=R(),near=new Set(sel<0?[]:PEER[sel]),k=stepOf(r.n),pl
     e.lastChild.innerHTML=v?`<text x="${mid(t)[0]}" y="${mid(t)[1]}">${v}</text>`:r.notes[i]?mark(t,r.notes[i]):'';
     e.setAttribute('aria-label',`${v||'Empty'}${r.given[i]?', clue':''}${bad.has(i)?', wrong':''}, row ${t.r+1}, column ${t.c+1}`);e.tabIndex=i==Math.max(sel,0)?0:-1});
   $('ring').setAttribute('d',sel<0?'':diamond(DI[T[sel].di]));
-  $('floor').textContent='Board '+r.n;$('kind').textContent=`${SIZE[k[0]][1]}, level ${k[1]}`;
+  $('floor').textContent='Board '+r.n;$('kind').textContent=`${SIZE[k[0]][1]} Level ${k[1]}`;
   $('steps').innerHTML=STEPS.map((_,i)=>`<i class="${i<cleared()?'past':i==r.n-1||r.n>12&&i==11?'now':''}" style="height:${20+i*80/11}%"></i>`).join('');
   $('hearts').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<r.lives?'':'gone'}${hit&&i==r.lives?' hit':''}">${HEART}</svg>`).join('');$('hearts').setAttribute('aria-label',`${r.lives} of ${LIVES} lives left`);
   for(const b of $('pad').children)b.classList.toggle('noting',noting);
@@ -41,7 +41,7 @@ function talk(){const r=R();
   if(r.stage=='won')return say(r.n==12?'You reached the top! From here on, every board is an XL level 4.':`Board ${r.n} cleared.`+(r.n==S.best&&r.n>1?' That’s your best climb.':''),['Next board',()=>board(r.n+1,r.lives)]);
   if(r.stage=='over')return say(r.n<2?'That was your last life. Every climb starts somewhere.':`Last life gone. You cleared ${boards(r.n-1)}`+(r.n-1<S.best?`. Your best is ${S.best}.`:', your best climb!'),['Climb again',()=>board(1,LIVES)]);
   if(r.val.every(x=>x))return say(`The board is full. A mistake costs ${r.lives==1?'your last life':'a life'}.`,['Check it',check]);
-  if(sel<0)return say('Tap a triangle, then a number.');
+  if(sel<0)return say('Pick a cell, then a number.');
   const d=DI[T[sel].di],v=d.m.map(i=>r.val[i]).filter(x=>x),sum=v.reduce((a,b)=>a+b,0),left=d.m.length-v.length;
   const miss=s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>r.val[i]==n)),q=T[sel].sq.map(miss).map(a=>a.length?list(a):'nothing');
   say(`Diamond: ${v.length?v.join(' + ')+(v.length>1?' = '+sum:''):'empty'}${left?`, ${18-sum} to go`:''}. `+(q.length==1?`Square needs ${q[0]}.`:`Squares need ${q.join('; and ')}.`))}
@@ -49,7 +49,7 @@ const touched=()=>R().val.some((x,i)=>x!=R().given[i])||R().notes.some(x=>x);
 function start(){veil=false;draw();talk()}
 function change(f){const r=R();log.push([r.val.slice(),r.notes.slice()]);if(log.length>300)log.shift();f(r);bad.clear();draw();talk();save()}
 const live=()=>R().stage=='play'&&!veil;
-function put(n){const r=R(),i=sel;if(!live())return;if(i<0)return say('Tap a triangle first.');if(r.given[i])return say('That number is a clue, so it stays.');
+function put(n){const r=R(),i=sel;if(!live())return;if(i<0)return say('Pick a cell first.');if(r.given[i])return say('That number is a clue, so it stays.');
   if(noting){if(r.val[i])return say('Erase the number first to write notes here.');if(!(r.notes[i]>>n-1&1)&&bits(r.notes[i])>=6)return say('A cell can hold up to 6 notes. Tap one again to remove it.');return change(()=>{r.notes[i]^=1<<n-1})}
   change(()=>{r.val[i]=r.val[i]==n?0:n;r.notes[i]=0;if(r.val[i])for(const j of PEER[i])r.notes[j]&=~(1<<n-1)})}
 function check(){const r=R();if(!live()||!r.val.every(x=>x))return;const wrong=r.val.map((x,i)=>i).filter(i=>r.val[i]!=r.sol[i]);sel=-1;log=[];

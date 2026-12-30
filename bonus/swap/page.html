@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Swap</title>
+<html lang="en"><head><meta charset="utf-8"><title>Swap | Dezoito</title>
 <meta name="description" content="Swap, a Dezoito puzzle where the board starts full but scrambled.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
@@ -58,11 +58,11 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div id="ghost" aria-hidden="true" hidden></div><canvas id="confetti" aria-hidden="true" hidden></canvas>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t" tabindex="-1" autofocus>How to play</h2>
 <p>The board is full, but some numbers are in the wrong place. Swap them until every square and every diamond works, in as few swaps as you can.</p>
-<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has eight triangles around a small box. With 1 to 8 once each, its box gets a green check.</p></div>
-<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has four triangles that add up to 18. It turns green when they do. A half on the edge pairs with the half straight across.</p></div>
-<p><b>To play:</b> tap two numbers to swap them, or drag one onto the other. Gray triangles are locked and always right.</p>
-<p>Green only means the numbers fit, and one may still have to move. Logic alone solves every board, starting from the gray numbers. Undo works, but the swap still counts.</p>
-<button id="how-x">Got it</button></dialog>
+<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has 8 cells around a small box. With 1 to 8 and no repeats, its box gets a green check.</p></div>
+<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has 4 cells that add up to 18. It turns green when they do. A half-diamond on the edge wraps around to join the one straight across.</p></div>
+<p><b>To play:</b> tap two numbers to swap them, or drag one onto the other. Gray cells are locked and always right.</p>
+<p>Green only means the numbers fit, and one may still have to move. Every puzzle can be solved by logic, with no guessing, starting from the gray numbers. Undo works, but the swap still counts.</p>
+<button id="how-x">Done</button></dialog>
 <script>{
 /*ENGINE*/
 /*GAME*/

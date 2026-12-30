@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Wild Sums</title>
-<meta name="description" content="Wild Sums, where every diamond has its own printed total.">
+<html lang="en"><head><meta charset="utf-8"><title>Wild Sums | Dezoito</title>
+<meta name="description" content="Wild Sums, a Dezoito puzzle where every diamond has its own total.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -72,9 +72,9 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 #mode button{min-height:44px}#mode+#levels{margin-top:0}#side{display:flex;flex-direction:column}#info{order:-1;min-height:0!important}#sum b{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 5px;margin-right:6px;border-radius:17px;background:var(--ink);color:#fff;font-size:18px;box-shadow:0 0 0 1px #ffffff60}
 @media(max-width:899px){header{padding:8px 12px!important}#mode button,#levels button{min-height:38px}#info p{margin:0}#info{min-height:62px!important}}.tot{font-size:26px!important}</style></head><body>
 <main>
-<header><div class="name"><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Wild Sums</h1><p>Each square holds 1 to 8.<br>Each diamond adds up to its number.</p></div><button id="new" aria-label="Generate a new puzzle">New</button></header>
+<header><div class="name"><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Wild Sums</h1><p>Squares hold 1 to 8.<br>Diamonds add up to the number inside.</p></div><button id="new" aria-label="New puzzle">New</button></header>
 <div id="mode" role="group" aria-label="Board"><button id="b-j">Junior</button><button id="b-c">Classic</button><button id="b-x">XL</button></div>
-<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
+<div id="levels" role="group" aria-label="Level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
 <div id="plate" style="--ar:1.000"><svg id="board" viewBox="-20 -20 840 840" role="group" aria-label="Wild Sums board"></svg></div>
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
 <div id="side">
@@ -87,14 +87,14 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 </div>
 </main>
 <section id="how"><div><h2>How to play</h2><div class="two">
-<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>The squares overlap. Each one surrounds a small dark block and has eight triangles.</p></div>
-<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond has its own total</b>The four triangles inside dashed lines add up to the number printed in the middle. Numbers may repeat if they are in different squares.</p></div>
+<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>The squares overlap. Each one has 8 cells around a small dark box.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond has its own total</b>The 4 cells inside dashed lines add up to the number in the middle. Numbers may repeat if they are in different squares.</p></div>
 <p><b>Where to start.</b> Look for very low and very high totals. A diamond of 6 can only hold small numbers, and a diamond of 28 only big ones. </p>
-<p><b>Edges and corners.</b> A half diamond on a flat edge has its own number for its two triangles. It doesn’t join the opposite edge, as it does in Dezoito. Triangles along the slanted edges may be in one square or in none.</p>
-<p><b>New puzzles.</b> Pick a board and a level from 1 to 4, then press New. Junior has 9 squares, Classic 16 and XL 21. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two cells you can work out straight away, and no level needs a guess.</p>
-<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. Tap a triangle to see its squares in yellow and its diamond outlined in red. Mistakes stay hidden until the board is full, unless you press Check. Each board and level keeps its own game in this browser.</p>
+<p><b>Edges and corners.</b> A half-diamond on a flat edge has its own number for its 2 cells. It doesn’t wrap around to the opposite edge, as it does in Dezoito. Cells along the slanted edges may be in one square or in none.</p>
+<p><b>New puzzles.</b> Pick a board and a level from 1 to 4, then press New. Junior has 9 squares, Classic 16 and XL 21. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least 2 cells you can work out straight away, and no level needs a guess.</p>
+<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. Tap a cell to see its squares in yellow and its diamond outlined in red. Mistakes stay hidden until the board is full, unless you press Check. Each board and level keeps its own game.</p>
 </div></div></section>
-<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Junior, level 1 is free, with as many new puzzles as you like. The other boards and levels are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
+<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Junior level 1 is free, with as many new puzzles as you like. The other boards and levels are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>{
 // Three boards, drawn as maps. floor: how many starting numbers each level aims for.
@@ -217,12 +217,12 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
     e.tabIndex=i==(sel<0?0:sel)?0:-1});
   $('totals').innerHTML=DI.map(badge).join('');
   const sq=ring;$('ring').setAttribute('d',sel<0?'':sq?`M${P(sq.x-1,sq.y-1)}h200v200h-200z`:outline(DI[T[sel].di]));
-  if(sel<0){$('sum').textContent='Pick a triangle';$('sum').removeAttribute('aria-label');$('need').textContent='You will see its diamond’s total and what its squares still need.'}
+  if(sel<0){$('sum').textContent='Pick a cell';$('sum').removeAttribute('aria-label');$('need').textContent='You will see its diamond’s total and what its squares still need.'}
   else{const d=DI[T[sel].di],tot=d.m.reduce((a,i)=>a+v[i],0),e=d.m.filter(i=>!v[i]).length;
     $('sum').innerHTML=`<b>${d.total}</b> ${d.m.map(i=>v[i]||'?').join(' + ')}${e?'':' = '+tot}`;$('sum').setAttribute('aria-label',`This diamond’s number is ${d.total}. It holds ${d.m.map(i=>v[i]||'empty').join(', ')}`);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This corner is in no square, so only its diamond counts.').replace(' and ',', and ')}
-  $('name').textContent=NAMES[bd(S.cur)]+', level '+lv(S.cur);for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));$('notes').setAttribute('aria-pressed',S.notes);
+  $('name').textContent=NAMES[bd(S.cur)]+' Level '+lv(S.cur);for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));$('notes').setAttribute('aria-pressed',S.notes);
   $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
@@ -248,7 +248,7 @@ function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
   say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
-function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a cell first.');if(G().given[i])return say('That number is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
@@ -261,11 +261,11 @@ function fresh(){if(!OWNED&&S.cur!='j1')return $('trial').showModal();const k=S.
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
 function nextStep(v){const C=basic(v),had=d=>d.m.reduce((a,i)=>a+v[i],0);
-  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half diamond adds up to ${d.total}, so this one is ${n}.`:`The other three cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${n}.`}}}
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half-diamond adds up to ${d.total}, so this one is ${n}.`:`The other 3 cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${n}.`}}}
   for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, this is the only cell that can hold ${n}.`}}
   const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
   let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already use every number except ${low(C[i])}.`};
-  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The open cells in this diamond must add up to ${d.total-had(d)}. With the numbers their squares allow, only ${low(D[j])} works here.`}}
+  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The empty cells in this diamond must add up to ${d.total-had(d)}. With the numbers their squares allow, only ${low(D[j])} works here.`}}
   for(let t=0;t<300;t++){let r=0,why='Combining nearby diamond totals with the squares leaves only';for(let k=1;k<=4&&!r;k++)r=sums(C,k);
     if(!r){r=subsets(C);why='Matching pairs or triples in a square, plus the diamond totals, leave only'}if(r<=0)break;
     i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
@@ -304,7 +304,7 @@ const valid=S=>S?.slots?.[S.cur]&&Object.entries(S.slots).every(([k,s])=>/^[jcx]
 function moved(o){if(!o?.slots||!/^[1-4]$/.test(o.cur))return o;const n={};for(const k in o.slots)n['c'+k]=o.slots[k];const a=n.c1;if(a&&(a.done||a.val?.some((x,i)=>x!=a.given[i])||a.notes?.some(x=>x)))a.kept=true;return{...o,cur:'c'+o.cur,slots:n}}
 function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=moved(JSON.parse(localStorage.getItem(KEY)))}catch{}
   if(valid(o))S=o;else S.slots.j1=makeSlot('j1');if(!may(S.cur)){S.cur='j1';if(!S.slots.j1)S.slots.j1=makeSlot('j1')}document.documentElement.classList.toggle('kept',!!S.slots.c1?.kept);use(bd(S.cur));setTotals(G().sol);build();
-  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','New puzzle',()=>$('new').click())}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script></body></html>

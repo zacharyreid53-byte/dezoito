@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Star Dezoito</title>
+<html lang="en"><head><meta charset="utf-8"><title>Star | Dezoito</title>
 <script>// These games are unlocked on the main page, which notes here whether they are open.
 {let open;try{open=localStorage.getItem('dezoito-shapes-open')}catch{}if(open!='1')location.replace('./#shaped-play')}</script>
 <meta name="description" content="Dezoito on a star-shaped board.">
@@ -70,9 +70,9 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 @media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
 </style></head><body>
 <main>
-<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Star Dezoito</h1><p>Squares hold 1 to 8. Diamonds add up to 18, or to 9 where marked.</p></div><button id="new" aria-label="Generate a new puzzle">New</button></header>
-<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
-<div id="plate" style="--ar:1.238"><svg id="board" viewBox="-20 -20 1040 840" role="group" aria-label="Star Dezoito board"></svg></div>
+<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Star</h1><p>Squares hold 1 to 8. Diamonds add up to 18, or to 9 where marked.</p></div><button id="new" aria-label="New puzzle">New</button></header>
+<div id="levels" role="group" aria-label="Level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
+<div id="plate" style="--ar:1.238"><svg id="board" viewBox="-20 -20 1040 840" role="group" aria-label="Star board"></svg></div>
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>
@@ -84,12 +84,12 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 </div>
 </main>
 <section id="how"><div><h2>How to play</h2><div class="two">
-<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>This board has 21 overlapping squares. Each one surrounds a small dark block and has eight triangles.</p></div>
-<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each diamond has four triangles inside dashed lines. Numbers may repeat, as in 3 + 7 + 4 + 4, if they are in different squares.</p></div>
-<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Half diamonds: 9</b>On a flat edge only half a diamond fits, so its two triangles add up to half of 18. Those are marked with a 9. Nothing wraps around.</p></div>
-<p><b>The edge.</b> Some triangles on the slanted edges are in no square, only in their diamond.</p>
-<p><b>New puzzles.</b> Pick a level from 1 to 4, then press New. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two cells you can work out straight away, and no level needs a guess.</p>
-<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. Tap a triangle to see its squares in yellow and its diamond outlined in red. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
+<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>This board has 21 overlapping squares. Each one has 8 cells around a small dark box.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each diamond has 4 cells inside dashed lines. Numbers may repeat, as in 3 + 7 + 4 + 4, if they are in different squares.</p></div>
+<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Half-diamonds: 9</b>On a flat edge only a half-diamond fits, so its 2 cells add up to half of 18. Those are marked with a 9. Nothing wraps around.</p></div>
+<p><b>The edge.</b> Some cells on the slanted edges are in no square, only in their diamond.</p>
+<p><b>New puzzles.</b> Pick a level from 1 to 4, then press New. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least 2 cells you can work out straight away, and no level needs a guess.</p>
+<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. Tap a cell to see its squares in yellow and its diamond outlined in red. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game.</p>
 </div></div></section>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>{
@@ -232,7 +232,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
     e.tabIndex=i==(sel<0?0:sel)?0:-1});
   $('totals').innerHTML=DI.map(badge).join('');
   const sq=ring;$('ring').setAttribute('d',sel<0?'':sq?`M${P(sq.x-1,sq.y-1)}h200v200h-200z`:outline(DI[T[sel].di]));
-  if(sel<0){$('sum').textContent='Pick a triangle';$('need').textContent='You will see its diamond’s total and what its squares still need.'}
+  if(sel<0){$('sum').textContent='Pick a cell';$('need').textContent='You will see its diamond’s total and what its squares still need.'}
   else{const d=DI[T[sel].di],tot=d.m.reduce((a,i)=>a+v[i],0),e=d.m.filter(i=>!v[i]).length;
     $('sum').textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`, needs ${d.total}`:` = ${tot}`);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
@@ -263,7 +263,7 @@ function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
   say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
-function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a cell first.');if(G().given[i])return say('That number is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
@@ -273,11 +273,11 @@ function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
 function nextStep(v){const C=basic(v),had=d=>d.m.reduce((a,i)=>a+v[i],0);
-  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half diamond adds up to ${d.total}, so this one is ${n}.`:`The other three cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${n}.`}}}
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half-diamond adds up to ${d.total}, so this one is ${n}.`:`The other 3 cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${n}.`}}}
   for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, this is the only cell that can hold ${n}.`}}
   const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
   let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already use every number except ${low(C[i])}.`};
-  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The open cells in this diamond must add up to ${d.total-had(d)}. With the numbers their squares allow, only ${low(D[j])} works here.`}}
+  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The empty cells in this diamond must add up to ${d.total-had(d)}. With the numbers their squares allow, only ${low(D[j])} works here.`}}
   for(let t=0;t<300;t++){let r=0,why='Combining nearby diamond totals with the squares leaves only';for(let k=1;k<=4&&!r;k++)r=sums(C,k);
     if(!r){r=subsets(C);why='Matching pairs or triples in a square, plus the diamond totals, leave only'}if(r<=0)break;
     i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
@@ -314,7 +314,7 @@ function pictures(){const tri=(i,n)=>{const t=T[i];return `<path d="M${P(t.x,t.y
 const valid=S=>S?.slots?.[S.cur]&&Object.entries(S.slots).every(([k,s])=>/^[1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==T.length));
 function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(valid(o))S=o;else S.slots[1]=makeSlot('1');setTotals(G().sol);build();
-  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','New puzzle',()=>$('new').click())}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script></body></html>
