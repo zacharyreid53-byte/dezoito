@@ -7,12 +7,13 @@ initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=30;
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
-const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Minesweeper, Shaped Play and Mystery, each bought once, in cents. Must match EXTRA in leaderboard.js
+const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Minesweeper, Shaped Play, Mystery and Color, each bought once, in cents. Must match EXTRA in leaderboard.js
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
   mines:{price:EXTRA,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
   shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Rokko, Octagon, Heart, Fish and Cat',keep:'The games stay'},
-  mystery:{price:EXTRA,name:'Dezoito Mystery',description:'Every level of Mystery',keep:'The game stays'}};
+  mystery:{price:EXTRA,name:'Dezoito Mystery',description:'Every level of Mystery',keep:'The game stays'},
+  color:{price:EXTRA,name:'Dezoito Color',description:'Every level of Color Dezoito',keep:'The game stays'}};
 const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!d[k]])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
