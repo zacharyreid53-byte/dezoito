@@ -24,9 +24,9 @@ let n=0;const ok=(t,c,x='')=>{if(!c)n++;console.log(c?'ok  ':'FAIL',t,c?'':JSON.
  await E('event',{what:'pause',date,sec:100,casual:true});await E('event',{what:'start',date,sec:0});r=await E('event',{what:'done',date,sec:100,casual:false,val});ok('and stays so after starting over',r.why=='casual',r);
  r=await A('me',{date});ok('counts finishers',r.finished==2&&!r.active&&r.trial,r);
  const pay=async u=>{const s=await u('subscribe');const q=new URL(s.url).searchParams;return S(`pay?c=${q.get('c')}&trial=${q.get('trial')}`)};
- const pa=await pay(A);ok('Stripe message accepted',pa.hook==200,pa);r=await A('me',{date});ok('A is on the free month',r.active&&r.status=='trialing'&&!r.trial,r);
+ const pa=await pay(A);ok('Stripe message accepted',pa.hook==200,pa);r=await A('me',{date});ok('A is on the free trial',r.active&&r.status=='trialing'&&!r.trial,r);
  const we=(await S('seen')).filter(x=>x[1]=='/v1/webhook_endpoints');ok('server registers itself with Stripe, once',we.length==1&&we[0][2].url.endsWith('/api/stripe'),we);
- const co=(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2];ok('checkout: $1.99 monthly, 30 days free',co['line_items[0][price_data][unit_amount]']=='199'&&co['line_items[0][price_data][recurring][interval]']=='month'&&co['subscription_data[trial_period_days]']=='30'&&co.success_url.startsWith('http://127.0.0.1:8123/s/'),co);
+ const co=(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2];ok('checkout: $1.99 monthly, 7 days free',co['line_items[0][price_data][unit_amount]']=='199'&&co['line_items[0][price_data][recurring][interval]']=='month'&&co['subscription_data[trial_period_days]']=='7'&&co.success_url.startsWith('http://127.0.0.1:8123/s/'),co);
  r=await A('board',{date});ok('A sees 2 ranked, is 1st with the server\'s time',r.total==2&&r.you.rank==1&&r.you.sec>=200&&r.you.sec<205,r);ok('leaving doesn\'t stop the clock',r.rows[1].sec>=300&&r.rows[1].sec<306,r.rows);ok('nobody\'s id is sent',!JSON.stringify(r).includes(B.uid)&&!JSON.stringify(r).includes('@'));
  r=await A('name',{name:'Ann '+X.slice(-4)});ok('name saved',r.name,r);r=await A('board',{date});ok('name on the board',r.rows[0].name=='Ann '+X.slice(-4),r.rows);
  await pay(B);r=await B('name',{name:'ANN_'+X.slice(-4)});ok('look-alike name refused',r.error=='taken',r);
@@ -34,7 +34,7 @@ let n=0;const ok=(t,c,x='')=>{if(!c)n++;console.log(c?'ok  ':'FAIL',t,c?'':JSON.
  await pay(D);r=await D('board',{date});ok('own unranked time shown, not in the list',r.mine==100&&r.why=='casual'&&!r.you&&r.total==2,r);
  const c=(await S('subs'))[pa.id].customer;const p2=await S(`pay?c=${c}&trial=0`);r=(await S('subs'))[p2.id];ok('second subscription cancelled',r.status=='canceled'&&(await A('me',{date})).active,r);
  await S(`set?id=${pa.id}&v=${encodeURIComponent('{"cancel_at_period_end":true}')}`);r=await A('me',{date});ok('cancelled but still open',r.active&&r.ends,r);
- await S(`set?id=${pa.id}&v=${encodeURIComponent('{"status":"canceled"}')}`);r=await A('me',{date});ok('ended: locked, no second free month',!r.active&&!r.trial&&(await A('board',{date})).s==402,r);
+ await S(`set?id=${pa.id}&v=${encodeURIComponent('{"status":"canceled"}')}`);r=await A('me',{date});ok('ended: locked, no second free trial',!r.active&&!r.trial&&(await A('board',{date})).s==402,r);
  await A('subscribe');ok('second checkout has no trial',!(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2]['subscription_data[trial_period_days]']);
  // One-time purchase
  r=await E('buy');ok('buy goes to checkout',r.url?.includes('/buy?'),r);const bo=(await S('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2];ok('one payment, no subscription',bo.mode=='payment'&&bo['line_items[0][price_data][unit_amount]']=='499'&&!bo['line_items[0][price_data][recurring][interval]'],bo);ok('nothing opens before paying',!(await E('me',{date})).trad);
