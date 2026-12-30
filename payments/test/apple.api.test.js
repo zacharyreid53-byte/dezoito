@@ -24,7 +24,7 @@ const tell=(type,t,renewal)=>fetch(API+'apple',{method:'POST',headers:{'content-
  await tell('DID_CHANGE_RENEWAL_STATUS',m,{autoRenewStatus:0});r=await me(B);ok('cancelled: says when it ends',r.active&&r.apple.ends,r);
  const m2={...m,transactionId:String(++n),expiresDate:m.expiresDate+30*D,signedDate:Date.now()};await tell('DID_RENEW',m2,{autoRenewStatus:1});r=await me(B);ok('renewed: a month longer',r.apple?.until==m2.expiresDate&&!r.apple.ends,r);
  await tell('EXPIRED',{...m2,expiresDate:Date.now()-1,signedDate:Date.now()},{autoRenewStatus:0});r=await me(B);ok('expired: closed',!r.active&&(await B('board',{date})).s==402,r);
- await B('subscribe');ok('Stripe gives no second free month',!(await T('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2]['subscription_data[trial_period_days]']);
+ await B('subscribe');ok('Stripe gives no second free trial',!(await T('seen')).filter(x=>x[1]=='/v1/checkout/sessions').at(-1)[2]['subscription_data[trial_period_days]']);
  // A Stripe subscriber is not sold another one by Apple
  r=await C('subscribe');{const q=new URL(r.url).searchParams;await T(`pay?c=${q.get('c')}&trial=1`)}ok('subscribed at Stripe: none from Apple',(await C('applestart')).error=='owned');
  // Forged and foreign messages

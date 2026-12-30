@@ -2,6 +2,17 @@
 # tools/collect.sh runs this on dist/, so the pages in the repo stay without it. Usage: hook.py folder
 import sys,os,re,glob
 d=sys.argv[1];names=set(re.findall(r"\['(\w+)',\['dezoito-",open(d+'/arcade.js').read()))|set(re.findall(r'(\w+):\d+',re.search(r'Object\.entries\(\{(.*?)\}\)',open(d+'/arcade.js').read())[1]))
+# Every game page, and the lesson, slides in from the right when it opens, like the screens in ui.js.
+# Its windows open behind a round mask that widens from the button that was pressed, like the ones in ui.js.
+REVEAL='''<script>{let hit;addEventListener('click',e=>{hit=e.target.closest?.('button,a')},true);
+new MutationObserver(l=>{for(const e of new Set(l.map(m=>m.target))){if(e.localName!='dialog'||!e.open||!e.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)continue;
+const q=e.getBoundingClientRect(),p=hit?.isConnected&&hit.offsetWidth&&hit.getBoundingClientRect(),x=p?p.left+p.width/2-q.left:q.width/2,y=p?p.top+p.height/2-q.top:q.height/2,
+near=Math.hypot(x-Math.min(Math.max(x,0),q.width),y-Math.min(Math.max(y,0),q.height)),far=Math.hypot(Math.max(x,q.width-x),Math.max(y,q.height-y))+60;
+e.animate([{clipPath:`circle(${near}px at ${x}px ${y}px)`},{clipPath:`circle(${far}px at ${x}px ${y}px)`}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)'})}}).observe(document,{subtree:true,attributeFilter:['open']})}</script>'''
+SLIDE='<style>html{overflow-x:clip}@media(prefers-reduced-motion:no-preference){@keyframes dz-in{from{transform:translateX(min(100vw,600px))}}main{animation:dz-in .38s cubic-bezier(.16,.9,.3,1)}}</style>'+REVEAL
+for f in glob.glob(d+'/bonus-*.html')+glob.glob(d+'/lesson.html'):
+    s=open(f).read()
+    if 'dz-in' not in s:assert s.count('</head>')==1,f;open(f,'w').write(s.replace('</head>',SLIDE+'</head>'))
 A="localStorage.setItem(KEY,JSON.stringify(S))}catch{}}";B="write(KEY,g);"
 for f in sorted(glob.glob(d+'/bonus-*.html')):
     n=os.path.basename(f)[6:-5];s=open(f).read()

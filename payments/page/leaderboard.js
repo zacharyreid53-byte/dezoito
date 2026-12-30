@@ -18,7 +18,7 @@ let user=null,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=f
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,move=(d,n)=>{const[y,m,q]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,q+n));return t.toISOString().slice(0,10)};
 const pretty=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('en-US',{month:'long',day:'numeric'})};
-const TERMS=first=>IOS?(first?'Free for 7 days, then ':'')+costs('monthly')+' a month until you cancel. Cancel any time in your iPhone’s Settings, under your name, Subscriptions.':(first?'Free for 30 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time under your profile icon.';
+const TERMS=first=>IOS?(first?'Free for 7 days, then ':'')+costs('monthly')+' a month until you cancel. Cancel any time in your iPhone’s Settings, under your name, Subscriptions.':(first?'Free for 7 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time under your profile icon.';
 const fine=t=>el('p',{className:'lb-fine'},t+' ',el('a',{href:'terms.html',textContent:'Terms'}),...IOS?[' ',el('a',{href:'privacy.html',textContent:'Privacy'})]:[]);
 async function api(what,body={},keep){const t=await(await acc).token();if(!t)throw Error('login');
   const r=await fetch(API+'/'+what,{method:'POST',keepalive:!!keep,headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'server'),{status:r.status});return j}
@@ -30,7 +30,8 @@ function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{use
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
 // The Arcade games' names, as players see them. The server has its own in ITEMS, and terms.html names them too.
 const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||ONCE.some(k=>mine[k]));
-function member(m){put(MEM,m);window.DZPAID?.({free:m?.until>Date.now(),...Object.fromEntries(ONCE.map(k=>[k,!!m?.[k]]))})}
+// The subscription opens the Arcade games too, while it runs; puzzles 3 to 50 are always a purchase of their own.
+function member(m){put(MEM,m);const on=m?.until>Date.now();window.DZPAID?.({free:on,...Object.fromEntries(ONCE.map(k=>[k,!!m?.[k]||on&&k in GAMES]))})}
 member(get(MEM));
 
 // Timing the daily
@@ -67,7 +68,7 @@ const NOAPPLE=e=>({cancelled:'',pending:'Your purchase is waiting for approval. 
 const viaApple=(what,item)=>act(async()=>{if(what=='manage'){await IOS({what:'manage'});await later(1500);mine=null;return look()}
   const{owner}=await api('applestart',item?{item}:{}),p=await IOS({what:'buy',id:PRE+(what=='subscribe'?'monthly':item||'trad'),owner});
   await claim(p);mine=null;await look();
-  if(what=='subscribe'&&$('lb').open)note='You’re in. Welcome to the leaderboard!';else if(what=='subscribe')say('pro','You’re in! Freeplay, Climb and the daily leaderboards are open.');
+  if(what=='subscribe'&&$('lb').open)note='You’re in. Welcome to the leaderboard!';else if(what=='subscribe')say('pro','You’re in! The daily leaderboards and every Arcade game are open.');
   else say(item||'trad',item?`Thank you! ${GAMES[item]} is unlocked, for good.`:'Thank you! All 576 puzzles are unlocked, on every board and level, for good.')},NOAPPLE);
 const restore=()=>act(async()=>{const all=await IOS({what:'restore'});if(!all.length)throw Error('nothing');let wrong=null,n=0;for(const p of all)try{await claim(p);n++}catch(e){wrong=e}mine=null;await look();if(!n)throw wrong;note='Your purchases are restored.'},NOAPPLE);
 let sending=false;
@@ -80,15 +81,15 @@ const need=(what,item)=>async()=>{if(!user&&signed()){busy=true;draw();try{await
 $('me')?.addEventListener('click',()=>join().catch(()=>{}));
 const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c,disabled:busy});
 const instead=()=>[el('p',{textContent:!IOS?ELSEWHERE:asking?'Asking the App Store for the price…':'The App Store isn’t answering right now, so this can’t be bought. If you already have it, sign in and it opens.'}),user||signed()?null:btn('Sign in',()=>$('me').click(),'lb-go')].filter(Boolean);
-// Whether a free month is on offer. In the iPhone app Apple decides that.
+// Whether a free trial is on offer. In the iPhone app Apple decides that.
 const trial=()=>IOS?!!goods.get(PRE+'monthly')?.free:mine?mine.trial:true,signfirst=()=>IOS?' You’ll sign in first.':' You’ll sign in with Google first.';
 const again=()=>IOS?btn('Restore purchases',user||signed()?restore():()=>$('me').click(),'lb-again'):null;
 function offer(){const w=wins.last,first=trial(),won=!!w&&w.date==day&&!w.casual,n=mine?.finished||0;
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it without help, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
-    el('p',{textContent:'You’ll also unlock Freeplay, with endless new puzzles on every board and level, and Climb, where the boards get harder and you have three lives.'}),
-    ...shut('monthly')?instead():[btn(first?'Start my free month':`Subscribe for ${costs('monthly','$1.99')} a month`,need('subscribe'),'lb-go'),
+    el('p',{textContent:'You’ll also unlock Freeplay, Climb, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
+    ...shut('monthly')?instead():[btn(first?'Start my free week':`Subscribe for ${costs('monthly','$1.99')} a month`,need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':signfirst())),again()]]}
 const WHY={casual:'You used Hint, Check or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
 function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];const d=data,y=d.you,today=d.date==day;
@@ -115,7 +116,7 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
 const TRAD='$4.99',EXTRA='$1.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
-says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, and the daily leaderboards.');
+says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, the daily leaderboards, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
 says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const LOSE='It also ends your subscription at once, and anything you bought is gone for good.',LOSEAPPLE='It doesn’t end the subscription you have through Apple. Cancel that first, in your iPhone’s Settings, under your name, Subscriptions. Everything else you bought locks.';
@@ -127,7 +128,7 @@ const ONWEB='To change or cancel your subscription, open the Dezoito website and
 function plans(){plan.hidden=!any();if(plan.hidden)return plan.replaceChildren();const own=[mine.trad&&'Traditional puzzles 3 to 50',...Object.keys(GAMES).map(k=>mine[k]&&GAMES[k])].filter(Boolean);
   // Someone with a redeem code owns everything. A subscription that they had before keeps running until they cancel it.
   const paid=mine.paid??mine.active,A=mine.apple,appleP=A&&el('p',{textContent:(A.ends?`Your subscription through Apple ends on ${on(A.until)}.`:`Your subscription through Apple renews on ${on(A.until)}.`)+(IOS?'':' To change or cancel it, open Settings on your iPhone, tap your name, then Subscriptions.')}),appleB=A&&IOS?btn('Manage subscription',viaApple('manage')):null,web=HIDE||IOS;if(mine.gift)return plan.replaceChildren(...[el('p',{textContent:'Everything in Dezoito is unlocked in your account, for good.'}),paid&&!mine.ends?el('p',{textContent:'You’re still paying for a subscription that you no longer need. You can cancel it here.'}):null,paid?web?el('p',{textContent:ONWEB}):btn('Manage subscription',leave('manage')):null,appleP,appleB,el('p',{className:'lb-m',textContent:note})].filter(Boolean));
-  plan.replaceChildren(...[appleP,appleB,paid?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card '+(web?'on the Dezoito website.':'under Manage subscription.'):mine.status=='trialing'?`Your free month runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
+  plan.replaceChildren(...[appleP,appleB,paid?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card '+(web?'on the Dezoito website.':'under Manage subscription.'):mine.status=='trialing'?`Your free trial runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
     own.length?el('p',{textContent:`You own ${own.length>1?own.slice(0,-1).join(', ')+' and ':''}${own.at(-1)}.`}):null,paid?web?el('p',{textContent:ONWEB}):btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
 // Redeem codes: one form under the profile icon, and the Unlock code boxes take them too. A code belongs to a login, so a player who isn't
 // signed in gets the login window first, and the code is used right after.
@@ -147,9 +148,9 @@ makeB.onclick=async()=>{makeB.disabled=true;madeM.textContent='';try{const{code}
 function codes(){if(IOS)return;codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!mine?.maker)madeM.replaceChildren();
   let c=null;try{c=sessionStorage.getItem(CODE)}catch{}if(c&&user){try{sessionStorage.removeItem(CODE)}catch{}redeem(c,codeM)}}
 function shops(){plans();codes();lose.hidden=!any();lose.textContent=mine?.apple?(mine.paid?'It also ends the subscription you pay for on the website, at once. ':'')+LOSEAPPLE:LOSE;const first=trial(),extra=user?'':signfirst(),set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...shut(id=='pro-buy'?'monthly':id.slice(0,-4))?instead():k,...IOS?[again()]:[],el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
-  set('pro-buy',btn(first?'Start my free month':`Subscribe for ${costs('monthly','$1.99')} a month`,need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
+  set('pro-buy',btn(first?'Start my free week':`Subscribe for ${costs('monthly','$1.99')} a month`,need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
   set('trad-buy',btn(`Unlock them all for ${costs('trad',TRAD)}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
-  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${costs(k,EXTRA)}`,need('buy',k),'lb-go'),fine('One payment, not a subscription.'+extra))}
+  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${costs(k,EXTRA)}`,need('buy',k),'lb-go'),fine('One payment, and it’s yours for good. The subscription opens it too, while you subscribe.'+extra))}
 
 // The Arcade's buttons say their prices; in the app they only say that a game is locked.
 if(HIDE){for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
@@ -170,7 +171,7 @@ const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),go
 const wait=async f=>{await join();for(let n=0;n<8&&!f();n++){await later(1500);mine=null;await look()}return f()};
 const thanks=(id,k,yes,soon)=>wait(()=>mine?.[k]).then(on=>say(id,on?yes:soon)).catch(e=>console.warn('leaderboard',e.message));
 const land=tab=>{if(location.search)history.replaceState(null,'',location.pathname);const b=$(tab);if(b&&!b.hasAttribute('aria-current'))b.click();if(from?.at&&from.tab==tab&&location.hash!=from.at)location.hash=from.at};
-if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! Freeplay, Climb and the daily leaderboards are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
+if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! The daily leaderboards and every Arcade game are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
   else{open();if(back=='1')wait(()=>mine?.active).then(on=>{note=on?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}}
 else if(got!=null){const game=Object.hasOwn(GAMES,got)?GAMES[got]:null;land(from?.tab||(game?'b-extras':'b-trad'));if(game)thanks(got,got,`Thank you! ${game} is unlocked, for good.`,`Thank you! ${game} is on its way. Reload in a minute if it hasn’t opened.`);
   else if(got=='1')thanks('trad','trad','Thank you! All 576 puzzles are unlocked, on every board and level, for good.','Thank you! Your puzzles are on their way. Reload in a minute if they haven’t opened.')}

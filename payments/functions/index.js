@@ -5,7 +5,7 @@ const{initializeApp}=require('firebase-admin/app'),{getAuth}=require('firebase-a
 const{createHash,randomInt}=require('crypto'),Stripe=require('stripe'),{daily,cells}=require('./puzzle.js'),{active,clean,okDate,settle}=require('./rules.js');
 initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
-const PRICE=199,TRIAL=30;
+const PRICE=199,TRIAL=7;
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
 const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Minesweeper, Shaped Play, Wild Sums (mystery) and Color, each bought once, in cents. Must match EXTRA in leaderboard.js
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
@@ -100,7 +100,7 @@ async function subscribe(uid,b,u,home){if(apple.active(await sub(uid),Date.now()
   if(d.gift)throw new Oops('owned',409);
   const free=!d.trialUsed&&!d.apple?.trial,app=await inApp(b);
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay and Climb'}}}],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay, Climb, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
     metadata:app,subscription_data:{metadata:{uid,...app},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}

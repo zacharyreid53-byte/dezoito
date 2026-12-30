@@ -6,7 +6,7 @@ const ACC='export const onUser=f=>setTimeout(()=>f({uid:"u",email:"a@example.com
 const s=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;let b='';q.on('data',c=>b+=c).on('end',()=>{const send=(t,x,c=200)=>{r.writeHead(c,{'content-type':t});r.end(x)};
   if(u=='/account.js')return send(T.js,ACC);if(u=='/sw.js')return send(T.html,'',404);
   if(u.startsWith('/api/')){const w=u.slice(5),o=JSON.parse(b||'{}');calls.push([w,o]);const J=(x,c)=>send('application/json',JSON.stringify(x),c);
-    if(w=='applebuy'){if(refuse)return J({error:refuse},409);const k=o.jws.split(':')[1];if(k=='monthly'){has.active=true;has.apple={until:Date.now()+30*864e5,ends:false}}else has[k]=true;return J({item:k})}
+    if(w=='applebuy'){if(refuse)return J({error:refuse},409);const k=o.jws.split(':')[1];if(k=='monthly'){has.active=true;has.until=Date.now()+7*864e5;has.apple={until:has.until,ends:false}}else has[k]=true;return J({item:k})}
     return J(w=='me'?{active:false,paid:false,apple:null,trial:true,finished:0,...has}:w=='applestart'?{owner:'b35f5578-6f2f-5df5-87fb-49a597de4053'}:w=='board'?{date:o.date,total:0,rows:[],you:null}:{ok:true})}
   const f=D+(u=='/'?'/index.html':u);if(!fs.existsSync(f))return send(T.html,'',404);send(T[f.split('.').pop()]||'application/octet-stream',fs.readFileSync(f))})}).listen(8147);
 // What the app answers. mode: how the App Store behaves
@@ -26,6 +26,7 @@ await show(p,'mines');await p.screenshot({path:'/tmp/ios-mines.png'});await p.cl
 ok('paid through Apple: the player’s number, the proof to the server, then finished',(await asked(p,'buy'))[0]?.owner?.startsWith('b35f')&&sent('applebuy')[0]?.[1].jws=='proof:mines'&&(await asked(p,'finish')).length==1&&!sent('buy').length);
 ok('and it opens, with a thank-you',/Minesweeper is unlocked/.test(await text(p,'#lb-thanks'))&&await p.evaluate(()=>!document.getElementById('x-mines').classList.contains('locked')));
 await show(p,'pro');await p.click('#pro-buy .lb-go');await p.waitForFunction(()=>/You’re in/.test(document.getElementById('lb-thanks')?.textContent));ok('subscribing too',sent('applebuy').at(-1)[1].jws=='proof:monthly');
+ok('and that opens every Arcade game, not puzzles 3 to 50',/every Arcade game/.test(await text(p,'#lb-thanks'))&&await p.evaluate(()=>['mines','mystery','shapes','color'].every(k=>!document.getElementById('x-'+k)?.classList.contains('locked'))&&!document.querySelector('#x-mystery.locked'))&&!has.trad);
 await show(p,'me-d');ok('account window: Apple’s subscription, managed at Apple, no codes',/through Apple renews/.test(await text(p,'#lb-plan'))&&!(await p.isVisible('#lb-codes')),await text(p,'#lb-plan'));await p.screenshot({path:'/tmp/ios-me.png'});await p.click('#lb-plan button');await p.waitForTimeout(100);ok('Manage opens Apple’s own window',(await asked(p,'manage')).length==1&&!sent('manage').length);
 p=await go({mode:'cancel'});await show(p,'trad');await p.click('#trad-buy .lb-go');await p.waitForTimeout(400);ok('changed their mind: nothing said, nothing sent',!sent('applebuy').length&&(await text(p,'#trad-buy .lb-m'))=='');
 p=await go({mode:'wait'});await show(p,'trad');await p.click('#trad-buy .lb-go');await p.waitForTimeout(400);ok('waiting for a parent: says so',/waiting for approval/.test(await text(p,'#trad-buy .lb-m')));
