@@ -26,7 +26,7 @@ jobs:
       - run: npx --yes firebase-tools@14.27.0 deploy --only hosting --project dezoito --non-interactive
       - name: Check that the live site is this version
         run: |
-          for f in index.html account.js privacy.html; do
+          for f in index.html account.js privacy.html terms.html; do
             curl -fsS --retry 5 --retry-all-errors "https://dezoito.web.app/$f" -o /tmp/f -L
-            cmp /tmp/f "$f" && echo "$f matches"
+            cmp /tmp/f "dist/$f" && echo "$f matches"
           done
