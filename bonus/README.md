@@ -1,12 +1,15 @@
-# Extras: Freestyle and the bonus games
+# Extras: Freeplay, Minesweeper and Shaped Play
 
-Seven games in a section of their own, sold as one $2.99 one-time bundle: Rokko, Octagon, Heart, Fish, Cat, Mystery and Mines.
+One tab with three things, each with its own lock:
 
-`python3 bonus/add.py index.html` adds the page to a built page that already has Friends, and copies `pages/` next to it. Run it **before** `payments/page/add.py`. Nothing here is on the real site until the built files are committed at the top of the repo; keep it that way until buying works there.
+- **Freeplay** (called Freestyle before; code names keep the old word) comes with the $1.99 monthly subscription.
+- **Minesweeper** is one payment of $1.99. Junior, level 1 is free to try.
+- **Shaped Play** is one payment of $1.99 for Rokko, Octagon, Heart, Fish, Cat and Mystery.
 
-- **One tab:** the Extras button takes the place of Freestyle in the menu. Freestyle's button (`b-free`) moves into the Extras page and keeps its own lock: it belongs to the subscription, the seven games to the bundle.
-- **Lock:** `window.DZPAID({bonus:true})` opens the games and `{bonus:false}` locks them again. The unlock code opens them too. The games are pages of their own, so index.html notes the state in localStorage `dezoito-bonus`, and a locked page goes back to `./#bonus`. Like the other locks this is in the browser only, so it stops ordinary players, not someone who edits their browser's storage.
-- **Buying:** `payments/` fills and shows `#bonus-buy` in the dialog `#bonus`. The "aren't on sale yet" line hides itself then.
-- **Section:** id `extras`, address `#bonus`, menu button `b-extras`.
+`python3 bonus/add.py index.html` adds the pages to a built page that already has Friends, and copies `pages/` next to it. Run it **before** `payments/page/add.py`. Nothing here is on the real site until the built files are committed at the top of the repo; keep it that way until buying works there.
+
+- **Menu:** Extras takes the place of Freestyle. Its button (`b-free`) moves into the Extras page. Addresses: `#extras`, `#shaped-play`, and `#minesweeper`, which opens Extras with the Minesweeper window.
+- **Locks:** `window.DZPAID({free,mines,shapes})`, true or false for each. The unlock code opens all. The games are pages of their own, so index.html notes the state in localStorage `dezoito-mines-open` and `dezoito-shapes-open`. Like the other locks this is in the browser only, so it stops ordinary players, not someone who edits their browser's storage.
+- **Buying:** `payments/` fills and shows `#mines-buy` and `#shapes-buy` in the windows `#mines` and `#shapes`. The "isn't on sale yet" line hides itself then. The prices on the buttons are `PRICE` in add.py.
 - **Saved games:** stay on the device. They aren't synced and don't count in the stats.
 - **Test:** serve the built folder, then `node bonus/ui.test.js http://127.0.0.1:8123/`.

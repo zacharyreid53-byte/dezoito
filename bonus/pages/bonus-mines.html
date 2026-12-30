@@ -1,7 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Dezoito Mines</title>
-<script>// Bonus games are paid for on the main page, which notes here whether they are open.
-{let open;try{open=localStorage.getItem('dezoito-bonus')}catch{}if(open!='1')location.replace('./#bonus')}</script>
+<html lang="en"><head><meta charset="utf-8"><title>Minesweeper</title>
 <meta name="description" content="Dezoito Mines, a Minesweeper style logic puzzle game on the triangle board of the Dezoito number puzzle.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
@@ -12,6 +10,7 @@
 @font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
 .back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
 .name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+.trial :is(#b-c,#l2,#l3,#l4)::after{content:"";display:inline-block;width:12px;height:12px;margin-left:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 7h10v7H3z' fill='%23ffd93b'/%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23ffd93b' stroke-width='2'/%3E%3C/svg%3E")}#trial .quiet{background:none;box-shadow:inset 0 0 0 2px #13213f40;margin-top:10px}
 :root{color-scheme:light;--ink:#13213f;--lemon:#ffd83d;--red:#c9201c;--well:#041737b3;--hand:Mali,"Comic Sans MS",cursive}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;color:#fff;font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d;-webkit-text-size-adjust:100%}
@@ -46,7 +45,7 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 @media(min-width:900px){main{max-width:1060px;grid-template-columns:minmax(0,660px) minmax(0,340px);gap:12px 28px;padding:24px 16px;grid-template-rows:repeat(5,auto) 1fr;justify-content:center}#plate{grid-column:1;grid-row:1/7;max-width:calc(100vh - 48px);width:100%;align-self:start;justify-self:end}h1{font-size:40px}#msg{align-self:start}}
 </style></head><body>
 <main>
-<header><a class="back" href="./#bonus" aria-label="Back to the bonus games"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Dezoito Mines</h1><button id="b-how" aria-label="How to play">?</button></header>
+<header><a class="back" href="./#extras" aria-label="Back to Extras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Minesweeper</h1><button id="b-how" aria-label="How to play">?</button></header>
 <div id="pick"><div id="size" class="seg" role="group" aria-label="Board"><button id="b-j">Junior</button><button id="b-c">Classic</button></div>
 <div id="lv" class="seg" role="group" aria-label="Level"><button id="l1" aria-label="Level 1">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4">4</button></div></div>
 <div id="plate"><svg id="board" role="group" aria-label="Board"></svg></div>
@@ -54,6 +53,7 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div id="mode" class="seg" role="group" aria-label="What a tap does"><button id="m-open">Open</button><button id="m-flag"><svg viewBox="-20 -26 44 50" width="22" height="24" aria-hidden="true"><path d="M-10 22V-22" stroke="currentColor" stroke-width="5" fill="none"/><path d="M-10-22L18-10L-10 3Z" fill="#e0245e"/></svg>Flag</button></div>
 <div id="msg" role="status"></div>
 </main>
+<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">Unlock Minesweeper</h2><p>Junior, level 1 is free, with as many new boards as you like. The Classic board and levels 2 to 4 need the unlock.</p><button id="trial-go">See the unlock</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t">How to play</h2>
 <p>Open every triangle that is safe. The rest hide mines.</p>
 <div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A dark box</b> says how many of the 8 triangles in its square are mines. Squares overlap. A small box with no number gives no clue.</p></div>
@@ -138,7 +138,9 @@ function deal(){const p=mineBoard(S.cur[0],lv());S.games[S.cur]={mine:p.mine.map
 function fresh(){const g=G();Object.assign(g,{K:g.mine.map(()=>0),sec:0,hits:0,hints:0,moved:false,done:false});g.start.forEach(spread)}
 // Opening a triangle with no mines across its sides opens those too.
 function spread(i){const g=G();if(g.K[i]==1||g.mine[i])return;g.K[i]=1;if(!count(B.Q[i],g.mine))B.Q[i].forEach(spread)}
-function go(k){S.cur=k;use(k[0]=='j'?JUNIOR:CLASSIC);if(!G())deal();look=tip=null;build();draw();intro();save()}
+let OPEN;try{OPEN=localStorage.getItem('dezoito-mines-open')=='1'}catch{}document.documentElement.classList.toggle('trial',!OPEN);
+$('trial-x').onclick=()=>$('trial').close();$('trial-go').onclick=()=>{location.href='./#minesweeper'};
+function go(k){if(!OPEN&&k!='j1')return $('trial').showModal();S.cur=k;use(k[0]=='j'?JUNIOR:CLASSIC);if(!G())deal();look=tip=null;build();draw();intro();save()}
 const P=(x,y)=>x*100+' '+y*100,tri=t=>`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z`,mid=t=>[(t.x+t.dx*.31)*100,(t.y+t.dy*.31)*100];
 const FLAG='<path d="M-10 21V-21" stroke="#fff" stroke-width="6" fill="none"/><path d="M-12-22L18-10L-12 4Z" fill="#ff3b5f" stroke="#fff" stroke-width="3"/>';
 const MINE='<path d="M0-22V22M-22 0H22M-15-15L15 15M15-15L-15 15" stroke="#13213f" stroke-width="5"/><circle r="14" fill="#13213f"/><circle cx="-5" cy="-5" r="4" fill="#fff"/>';
@@ -208,5 +210,5 @@ use(JUNIOR);{const s=SQ[4],o=(t,f,m)=>`<path d="${tri({...t,x:t.x-s.x+1,y:t.y-s.
   $('ex1').innerHTML=s.m.map((i,k)=>o(T[i],T[i].x%2?'#4f92f0':'#2f74dd',k==1||k==6?FLAG:'')).join('')+bx(2);
   $('ex2').innerHTML=s.m.map(i=>o(T[i],i==w?'#fffffff5':q.includes(i)?'#7fb6ff':'#2f74dd',i==q[0]?FLAG:i==w?'<text class="n1" y="2" text-anchor="middle" dominant-baseline="central" style="font:700 42px var(--hand)">1</text>':'')).join('')+bx('')}
 $('b-how').onclick=()=>$('how').showModal();$('how-x').onclick=()=>$('how').close();$('how').onclick=e=>{if(e.target==$('how'))$('how').close()};
-go(S.cur);if(!S.seen){S.seen=true;save();$('how').showModal()}
+go(OPEN?S.cur:'j1');if(!S.seen){S.seen=true;save();$('how').showModal()}
 }</script></body></html>
