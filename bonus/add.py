@@ -45,12 +45,12 @@ sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
 # One lock window each, built like the ones for Freeplay and Traditional. payments/ fills and shows the -buy part.
 window=lambda k,name,text:f'''<dialog id="{k}" class="unl" aria-labelledby="{k}-t"><div class="top"><h2 id="{k}-t">{name}</h2><button id="{k}-x" class="x">Done</button></div>
 <p>{text} Your games count in your stats, and in your account if you’re signed in.</p><div id="{k}-buy" hidden></div><p class="soon">Coming soon. It isn’t on sale yet.</p>
-<form id="{k}-f"><label for="{k}-c">Unlock code</label><div><input id="{k}-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="{k}-m" role="status"></p></form></dialog>
+<form id="{k}-f"><label for="{k}-c">Redeem a code</label><div><input id="{k}-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Redeem</button></div><p id="{k}-m" role="status"></p></form></dialog>
 '''
-sub('<dialog id="fair"',window('mines','Minesweeper','Both boards and all four levels, with as many new boards as you like. Junior, level 1 is always free.')
- +window('mystery',WILD,'Junior, Classic and XL boards and all four levels, with as many new puzzles as you like. Junior, level 1 is always free.')
+sub('<dialog id="fair"',window('mines','Minesweeper','Junior and Classic boards and all four levels, with as many new puzzles as you like. Junior level 1 is always free.')
+ +window('mystery',WILD,'Junior, Classic and XL boards and all four levels, with as many new puzzles as you like. Junior level 1 is always free.')
  +window('color','Color Dezoito','All four levels, with as many new puzzles as you like. Level 1 is always free.')
- +window('shapes','Shaped Play','Rokko, Octagon, Heart, Fish, Cat, Star, Butterfly, Dog, Duck and Rocket, each with four levels and endless new puzzles.')+'<dialog id="fair"')
+ +window('shapes','Shaped Play','Rokko, Octagon, Heart, Fish, Cat, Star, Butterfly, Dog, Duck and Rocket, each with four levels and as many new puzzles as you like.')+'<dialog id="fair"')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');s=s[:i]+open(d+'/bonus.css').read()+s[i:]
 sub("pals:'#friends'}","pals:'#friends',extras:'#extras',shaped:'#shaped-play'}")
 sub("$('b-pals').onclick=()=>page('pals');","$('b-pals').onclick=()=>page('pals');$('b-extras').onclick=$('sh-x').onclick=()=>page('extras');$('go-shapes').onclick=()=>page('shaped');")

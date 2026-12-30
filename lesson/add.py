@@ -9,7 +9,7 @@ def sub(a,b):
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
 if 'id="learn"' in s: sys.exit(print('already has it'))
 sub('<button id="again" hidden>Restart</button>','<button id="again" hidden>Restart</button><a id="learn" href="lesson.html" hidden>New? 1-minute lesson</a>')
-sub('<button id="how-x" class="x">Done</button></div>','<button id="how-x" class="x">Done</button></div><a id="how-learn" href="lesson.html">Learn by playing: a one-minute lesson</a>')
+sub('<button id="how-x" class="x">Done</button></div>','<button id="how-x" class="x">Done</button></div><a id="how-learn" href="lesson.html">Learn by playing: a 1-minute lesson</a>')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>')
 s=s[:i]+'''/* The one-minute lesson: under Start for new players, and at the top of How to play */
 :is(#learn,#how-learn){display:grid;place-items:center;min-height:44px;padding:8px 12px;border-radius:14px;font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;text-align:center;text-decoration:none;touch-action:manipulation}

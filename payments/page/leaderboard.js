@@ -47,14 +47,14 @@ async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=
   catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
 // A daily finished without internet waits in DONE, and goes out as soon as there is a connection.
 addEventListener('online',()=>{if(signed())join().then(()=>user&&(flush(),look())).catch(()=>{})});
-const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;if(!navigator.onLine){note='You’re offline. Connect to the internet and try again.';return draw()}busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
+const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;if(!navigator.onLine){note='You’re offline. Connect to the internet, then try again.';return draw()}busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
 const checkout=async(what,item,play)=>{const{url}=await api(what,{...item?{item}:{},...play?{play}:{}});try{sessionStorage.setItem('dezoito-from',JSON.stringify({what,tab:document.querySelector('#tabs [aria-current]')?.id,at:location.hash}))}catch{}location.href=url;await later(8e3)};
 // In the app Google shows its own notice first. The app does that (BuyActivity), then opens the game again with a token for the
 // sale, or with the reason why not. Only an answer to a purchase begun here in the last 10 minutes counts.
 const ASK='dezoito-app-buy',leave=(what,item)=>act(async()=>{if(!APP||what=='manage')return checkout(what,item);
   const state=crypto.randomUUID();put(ASK,{state,what,item,at:Date.now(),tab:document.querySelector('#tabs [aria-current]')?.id,hash:location.hash});
   location.href='intent://buy?state='+state+'#Intent;scheme=dezoito;package=app.web.dezoito;end';await later(3e3)});
-const NOPLAY=c=>({1:'',2:'Google Play couldn’t be reached. Check your connection and try again.',12:'Google Play couldn’t be reached. Check your connection and try again.',3:'Buying in the app works only in the United States for now.','-2':'Update the Google Play Store on this phone, then try again.'})[c]??'Google Play couldn’t start the purchase. Please try again.';
+const NOPLAY=c=>({1:'',2:'Google Play couldn’t be reached. Check your connection, then try again.',12:'Google Play couldn’t be reached. Check your connection, then try again.',3:'Buying in the app works only in the United States for now.','-2':'Update the Google Play Store on this phone, then try again.'})[c]??'Google Play couldn’t start the purchase. Please try again.';
 // To pay, a player must be signed in. Someone who already is may tap before their login has loaded, so wait for it; anyone else gets the login window.
 const need=(what,item)=>async()=>{if(!user&&signed()){busy=true;draw();try{await join();for(let n=0;n<60&&!user&&signed();n++)await later(100)}catch{}busy=false;draw()}
   if(user)return leave(what,item)();$('me').click()};
@@ -66,7 +66,7 @@ function offer(){const w=wins.last,first=mine?mine.trial:true,won=!!w&&w.date==d
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
     el('p',{textContent:'You’ll also unlock Freeplay, Climb, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
-    ...HIDE?instead():[btn(first?'Start my free week':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
+    ...HIDE?instead():[btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':' You’ll sign in first.'))]]}
 const WHY={casual:'You used help or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
 function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];const d=data,y=d.you,today=d.date==day;
@@ -79,7 +79,7 @@ function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];c
     el('p',{className:'lb-fine',textContent:'Only competitive times are ranked: up to 3 undos.'}),name(),
     mine.status=='past_due'?el('p',{className:'lb-fine',textContent:'Your last payment didn’t go through. Tap the profile icon to update your card.'}):null]}
 function name(){if(mine.name&&!naming)return el('p',{className:'lb-who'},`You play as ${mine.name}. `,btn('Change',()=>{naming=true;draw();$('lb-name').focus()}));
-  const i=el('input',{id:'lb-name',maxLength:16,autocomplete:'off',spellcheck:false,value:mine.name||''}),f=el('form',{},el('label',{htmlFor:'lb-name',textContent:'Pick the name other players see'}),el('div',{},i,btn('Save',null)));
+  const i=el('input',{id:'lb-name',maxLength:16,autocomplete:'off',spellcheck:false,value:mine.name||''}),f=el('form',{},el('label',{htmlFor:'lb-name',textContent:'Pick your leaderboard name'}),el('div',{},i,btn('Save',null)));
   f.onsubmit=e=>{e.preventDefault();const n=i.value;act(async()=>{mine.name=(await api('name',{name:n})).name;naming=false;data=await api('board',{date:data.date})},e=>({taken:'Someone already has that name. Try another.',name:'Use 3 to 16 letters or numbers, and keep it friendly.'})[e.message]||'That didn’t save. Please try again.')()};return f}
 // The home screen must fit without scrolling, so it only gets one button; the rest opens in a window.
 const open=()=>{if(!$('lb').open)$('lb').showModal()};
@@ -105,7 +105,7 @@ function plans(){plan.hidden=!any();if(plan.hidden)return plan.replaceChildren()
   const paid=mine.paid??mine.active;if(mine.gift)return plan.replaceChildren(...[el('p',{textContent:'Everything in Dezoito is unlocked in your account, for good.'}),paid&&!mine.ends?el('p',{textContent:'You’re still paying for a subscription that you no longer need. You can cancel it here.'}):null,paid?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean));
   plan.replaceChildren(...[mine.active?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card '+(HIDE?'on the Dezoito website.':'under Manage subscription.'):mine.status=='trialing'?`Your free trial runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
     own.length?el('p',{textContent:`You own ${own.length>1?own.slice(0,-1).join(', ')+' and ':''}${own.at(-1)}.`}):null,mine.active?HIDE?el('p',{textContent:'To change or cancel your subscription, open the Dezoito website and tap the profile icon there.'}):btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
-// Redeem codes: one form under the profile icon, and the Unlock code boxes take them too. A code belongs to a login, so a player who isn't
+// Redeem codes: one form under the profile icon, and the Redeem a code boxes take them too. A code belongs to a login, so a player who isn't
 // signed in gets the login window first, and the code is used right after.
 const CODE='dezoito-code',isCode=t=>/^DZ[A-Z0-9]{12}$/.test(t.toUpperCase().replace(/[^A-Z0-9]/g,'')),codeM=el('p',{className:'lb-m'}),codeI=el('input',{id:'lb-code',autocomplete:'off',spellcheck:false,maxLength:24});
 codeI.autocapitalize='characters';codeM.setAttribute('role','status');
@@ -114,7 +114,7 @@ const madeM=el('p',{className:'lb-made'}),makeB=el('button',{id:'lb-make',type:'
 async function redeem(code,m){m.textContent='Checking your code…';try{await join();for(let n=0;n<60&&!user&&signed();n++)await later(100);
     if(!user){try{sessionStorage.setItem(CODE,code)}catch{}m.textContent='Sign in, and your code will be used right after.';for(const d of document.querySelectorAll('dialog[open]'))if(d.id!='me-d')d.close();if(!$('me-d').open)$('me').click();return}
     try{sessionStorage.removeItem(CODE)}catch{}await sure(()=>api('redeem',{code}));mine=null;await look();m.textContent='';codeI.value='';for(const d of document.querySelectorAll('dialog[open]'))if(d.id!='me-d')d.close();if(!$('me-d').open)$('me').click();codeM.textContent='Your code worked. Everything is unlocked.'}
-  catch(e){console.warn('code',e.message);m.textContent=({badcode:'That code didn’t match. Check it and try again.',usedcode:'Someone has already used that code.'})[e.message]||'That didn’t work. Check your connection and try again.'}}
+  catch(e){console.warn('code',e.message);m.textContent=({badcode:'That code didn’t match. Check it and try again.',usedcode:'Someone has already used that code.'})[e.message]||'That didn’t work. Check your connection, then try again.'}}
 codeF.onsubmit=e=>{e.preventDefault();const t=codeI.value.trim();if(!t)codeM.textContent='Type your code first.';else if(!isCode(t))codeM.textContent='That code didn’t match. Check it and try again.';else redeem(t,codeM)};
 addEventListener('submit',e=>{const w=/^(\w+)-f$/.exec(e.target.id||'')?.[1],i=w&&$(w+'-c');if(!i||!isCode(i.value))return;e.preventDefault();e.stopImmediatePropagation();redeem(i.value,$(w+'-m')).then(()=>{if(mine?.gift)i.value=''})},true);
 makeB.onclick=async()=>{makeB.disabled=true;madeM.textContent='';try{const{code}=await api('makecode'),b=el('button',{type:'button',textContent:navigator.share?'Share':'Copy'}),text=`Here’s a code that unlocks everything in Dezoito: ${code}\nOpen ${location.origin}, sign in, tap the profile icon and enter it under Redeem a code.`;
@@ -123,9 +123,9 @@ makeB.onclick=async()=>{makeB.disabled=true;madeM.textContent='';try{const{code}
 function codes(){codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!mine?.maker)madeM.replaceChildren();
   let c=null;try{c=sessionStorage.getItem(CODE)}catch{}if(c&&user){try{sessionStorage.removeItem(CODE)}catch{}redeem(c,codeM)}}
 function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...HIDE?instead():k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
-  set('pro-buy',btn(first?'Start my free week':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
-  set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
-  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One payment, and it’s yours for good. The subscription opens it too, while you subscribe.'+extra))}
+  set('pro-buy',btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
+  set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One-time purchase, not a subscription.'+extra));
+  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One-time purchase, yours for good. The subscription opens it too, while you subscribe.'+extra))}
 
 // The Arcade's buttons say their prices; in the app they only say that a game is locked.
 if(HIDE){for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
