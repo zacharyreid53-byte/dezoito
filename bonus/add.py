@@ -1,9 +1,9 @@
 # Adds the Arcade page to a built page that already has Friends, and puts its games next to it.
-# The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds four things, each with its own unlock:
-# Freeplay (Freestyle's new name; it comes with the monthly subscription), Minesweeper and Mystery (level 1 is
+# The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds five things, each with its own unlock:
+# Freeplay (Freestyle's new name; it comes with the monthly subscription), Minesweeper, Mystery and Color Dezoito (level 1 is
 # free to try) and Shaped Play (five games on a page of their own).
 # Usage: add.py index.html   (run it before payments/page/add.py)
-# window.DZPAID({free,mines,mystery,shapes}) or the unlock code opens them. Locked parts say "Coming soon", with no price, until
+# window.DZPAID({free,mines,mystery,color,shapes}) or the unlock code opens them. Locked parts say "Coming soon", with no price, until
 # payments/ shows that item's -buy part (removes its hidden attribute); then they turn into the offer by themselves.
 import sys,os,glob,shutil
 p=sys.argv[1];d=os.path.dirname(os.path.abspath(__file__));s=open(p).read()
@@ -29,6 +29,7 @@ extras='<section id="extras"><div><h2>'+NAME+'</h2><ul id="ex-list">'+''.join([
  card('free',SHUFFLE,'Freeplay','Endless new puzzles on every board and level.',f'<button id="b-free">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}<span class="pl">Play</span></button>'),
  card('mines',img('mines'),'Minesweeper','Find the mines by logic, never by luck.',f'<a id="go-mines" class="go" href="bonus-mines.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mines','Minesweeper')),
  card('mystery',img('mystery'),'Mystery','Dezoito, but every diamond has its own total.',f'<a id="go-mystery" class="go" href="bonus-mystery.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mystery','Mystery')),
+ card('color',img('color'),'Color Dezoito','Eight colors in place of the numbers. Gentle, and good for kids.',f'<a id="go-color" class="go" href="bonus-color.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-color','Color Dezoito')),
  card('shapes',img('heart'),'Shaped Play','Five games on boards of other shapes.','<button id="go-shapes"><span class="un">See the games</span><span class="pl">Play</span></button>'+unlock('un-shapes','Shaped Play'))])+'</ul></div></section>'
 games=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in SHAPES)
 shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Five puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
@@ -40,28 +41,29 @@ window=lambda k,name,text:f'''<dialog id="{k}" class="unl" aria-labelledby="{k}-
 '''
 sub('<dialog id="fair"',window('mines','Minesweeper','Both boards and all four levels, with as many new boards as you like. Junior, level 1 is always free.')
  +window('mystery','Mystery','All four levels, with as many new puzzles as you like. Level 1 is always free.')
+ +window('color','Color Dezoito','All four levels, with as many new puzzles as you like. Level 1 is always free.')
  +window('shapes','Shaped Play','Rokko, Octagon, Heart, Fish and Cat, each with four levels and endless new puzzles.')+'<dialog id="fair"')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');s=s[:i]+open(d+'/bonus.css').read()+s[i:]
 sub("pals:'#friends'}","pals:'#friends',extras:'#extras',shaped:'#shaped-play'}")
 sub("$('b-pals').onclick=()=>page('pals');","$('b-pals').onclick=()=>page('pals');$('b-extras').onclick=$('sh-x').onclick=()=>page('extras');$('go-shapes').onclick=()=>page('shaped');")
 # What is open: noted for the game pages, which are pages of their own.
-sub("let paid={free:false,trad:false};","""let paid={free:false,trad:false,mines:false,mystery:false,shapes:false};const owns=k=>!!(O.pro||paid[k]),noted={};
+sub("let paid={free:false,trad:false};","""let paid={free:false,trad:false,mines:false,mystery:false,color:false,shapes:false};const owns=k=>!!(O.pro||paid[k]),noted={};
 function showExtras(){$('b-extras').toggleAttribute('aria-current',view()=='extras'||view()=='shaped'||!view()&&menu()=='free');$('x-free').classList.toggle('locked',!canFree());
-  for(const k of ['mines','mystery','shapes']){const on=owns(k);if(on===noted[k])continue;noted[k]=on;$('x-'+k).classList.toggle('locked',!on);try{on?localStorage.setItem(`dezoito-${k}-open`,'1'):localStorage.removeItem(`dezoito-${k}-open`)}catch{}
+  for(const k of ['mines','mystery','color','shapes']){const on=owns(k);if(on===noted[k])continue;noted[k]=on;$('x-'+k).classList.toggle('locked',!on);try{on?localStorage.setItem(`dezoito-${k}-open`,'1'):localStorage.removeItem(`dezoito-${k}-open`)}catch{}
     if(k=='shapes'){$('shaped').classList.toggle('locked',!on);for(const a of $('sh-list').querySelectorAll('a'))a.setAttribute('aria-label',a.querySelector('b').textContent+(on?'':', locked'))}}}
 """)
 sub("$('b-pals').toggleAttribute('aria-current',view()=='pals');","$('b-pals').toggleAttribute('aria-current',view()=='pals');showExtras();")
 sub("for(const w of ['pro','trad'])$(w+'-f')","""// A locked Freeplay opens its window right here; an open one goes home to its puzzle.
 $('extras').addEventListener('click',e=>{if(e.target.closest('#b-free')&&!canFree()&&!begun()){e.stopPropagation();freestyle(lastLevel())}},true);
 // On sale once payments/ shows an item's offer: the buttons turn from Coming soon into the price.
-for(const[k,b]of[['free','pro-buy'],['mines','mines-buy'],['mystery','mystery-buy'],['shapes','shapes-buy']]){const e=$(b),f=()=>{const on=!e.hidden;for(const x of [$('x-'+k),k=='shapes'&&$('shaped')])if(x)x.classList.toggle('sale',on);
+for(const[k,b]of[['free','pro-buy'],['mines','mines-buy'],['mystery','mystery-buy'],['color','color-buy'],['shapes','shapes-buy']]){const e=$(b),f=()=>{const on=!e.hidden;for(const x of [$('x-'+k),k=='shapes'&&$('shaped')])if(x)x.classList.toggle('sale',on);
   for(const x of document.querySelectorAll(k=='shapes'?'#un-shapes,#un-all':'#un-'+k))x.setAttribute('aria-label',on?`Unlock ${x.dataset.name} for PRICE`:x.dataset.name+', coming soon')};new MutationObserver(f).observe(e,{attributes:true});f()}
-const lockExtra=k=>{$(k+'-m').textContent='';$(k).showModal()};$('un-mines').onclick=()=>lockExtra('mines');$('un-mystery').onclick=()=>lockExtra('mystery');$('un-shapes').onclick=$('un-all').onclick=()=>lockExtra('shapes');
+const lockExtra=k=>{$(k+'-m').textContent='';$(k).showModal()};$('un-mines').onclick=()=>lockExtra('mines');$('un-mystery').onclick=()=>lockExtra('mystery');$('un-color').onclick=()=>lockExtra('color');$('un-shapes').onclick=$('un-all').onclick=()=>lockExtra('shapes');
 $('sh-list').onclick=e=>{if(e.target.closest('a')&&!owns('shapes')){e.preventDefault();lockExtra('shapes')}};
 // The free levels send players here for the rest.
-{const k={'#minesweeper':'mines','#mystery':'mystery'}[location.hash];if(k)setTimeout(()=>{history.replaceState(null,'','#extras');page('extras',true);if(!owns(k))lockExtra(k)})}
-for(const w of ['pro','trad','mines','mystery','shapes'])$(w+'-f')""")
-sub("if(w=='trad')go(wanted);else if(menu()","if(['mines','mystery','shapes'].includes(w))return draw();if(w=='pro'&&view()=='extras')page('');if(w=='trad')go(wanted);else if(menu()")
+{const k={'#minesweeper':'mines','#mystery':'mystery','#color':'color'}[location.hash];if(k)setTimeout(()=>{history.replaceState(null,'','#extras');page('extras',true);if(!owns(k))lockExtra(k)})}
+for(const w of ['pro','trad','mines','mystery','color','shapes'])$(w+'-f')""")
+sub("if(w=='trad')go(wanted);else if(menu()","if(['mines','mystery','color','shapes'].includes(w))return draw();if(w=='pro'&&view()=='extras')page('');if(w=='trad')go(wanted);else if(menu()")
 sub('for PRICE`',f'for {PRICE}`')
 open(p,'w').write(s)
 o=os.path.dirname(os.path.abspath(p))
