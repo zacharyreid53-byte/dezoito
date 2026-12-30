@@ -12,7 +12,7 @@ def sub(a,b):
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
 if 'id="extras"' in s: sys.exit(print('already has it'))
 NAME='Arcade';WILD='Wild Sums';PRICE='$1.99'   # WILD was called Mystery first, and its code name still is
-MEMBERS=['climb']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
+MEMBERS=['climb','boss']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
 
 s=s.replace('Freestyle','Freeplay')   # the word players see; code names are in small letters
 SHAPES=[('rokko','Rokko','Hexagons, with 1 to 6 around every dot'),('octagon','Octagon','Totals of 18 and 9 between octagons'),
@@ -31,6 +31,7 @@ img=lambda k:f'<img src="bonus-{k}.svg" alt="">'
 extras='<section id="extras"><div><h2>'+NAME+'</h2><ul id="ex-list">'+''.join([
  card('free',SHUFFLE,'Freeplay','Endless new puzzles on every board and level.',f'<button id="b-free">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}<span class="pl">Play</span></button>'),
  card('climb',img('climb'),'Climb','Harder and harder boards, and only three lives.',f'<a id="go-climb" class="go pl" href="bonus-climb.html">Play</a>'+f'<button id="un-climb" class="un" data-name="Climb" aria-haspopup="dialog">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}</button>'),
+ card('boss',img('boss'),'Boss Board','One giant puzzle a week. Beat the boss, keep its badge.',f'<a id="go-boss" class="go pl" href="bonus-boss.html">Play</a>'+f'<button id="un-boss" class="un" data-name="Boss Board" aria-haspopup="dialog">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}</button>'),
  card('mines',img('mines'),'Minesweeper','Find the mines by logic, never by luck.',f'<a id="go-mines" class="go" href="bonus-mines.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mines','Minesweeper')),
  card('mystery',img('mystery'),WILD,'Dezoito, but every diamond has its own total.',f'<a id="go-mystery" class="go" href="bonus-mystery.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mystery',WILD)),
  card('color',img('color'),'Color Dezoito','Eight colors in place of the numbers. Gentle, and good for kids.',f'<a id="go-color" class="go" href="bonus-color.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-color','Color Dezoito')),
@@ -74,6 +75,12 @@ for(const w of ['pro','trad','mines','mystery','color','shapes'])$(w+'-f')""")
 sub("if(w=='trad')go(wanted);else if(menu()","if(['mines','mystery','color','shapes'].includes(w))return draw();if(w=='pro'&&view()=='extras'){if(forGame)return draw();page('')}if(w=='trad')go(wanted);else if(menu()")
 sub('for PRICE$',f'for {PRICE}$')
 sub('MEMBERS=[]','MEMBERS='+repr(MEMBERS))
+# Boss Board's badges travel with the player's account: they sit in S.at as boss<week>, which every sync joins and keeps.
+# Its page only knows this device's list, so the two are brought together here. Signing out clears the device.
+sub("if(hot?.ready)hot.ready(start);else start(hot?.data);","""if(hot?.ready)hot.ready(start);else start(hot?.data);
+if(window.DZ){const W='dezoito-boss-badges',join=()=>{try{const had=localStorage.getItem(W),w=JSON.parse(had)||{},at=S.at=S.at||{};let more=false;for(const k in w)if(!at['boss'+k]){at['boss'+k]=w[k];more=true}
+  for(const k in at)if(k.startsWith('boss'))w[k.slice(4)]=at[k];const now=JSON.stringify(w);if(now!=(had||'{}'))localStorage.setItem(W,now);if(more)save()}catch{}},{put,clear}=window.DZ;
+  window.DZ.put=(...a)=>{put(...a);join()};window.DZ.clear=()=>{try{localStorage.removeItem(W);localStorage.removeItem('dezoito-boss-v1')}catch{}clear()};addEventListener('pageshow',join);join()}""")
 open(p,'w').write(s)
 o=os.path.dirname(os.path.abspath(p))
 for f in glob.glob(d+'/pages/*'):shutil.copy(f,o)
