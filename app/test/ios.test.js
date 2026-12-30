@@ -1,0 +1,42 @@
+// The site as the iPhone app shows it, with a stand-in for the app: Apple's prices, paying, restoring, no codes.
+// bash tools/collect.sh && node app/test/ios.test.js
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright'),D=path.join(__dirname,'../../dist');let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,v?'':x)};
+const T={html:'text/html',js:'text/javascript',svg:'image/svg+xml'};let calls=[],has={},refuse=null;
+const ACC='export const onUser=f=>setTimeout(()=>f({uid:"u",email:"a@example.com"}),50),token=async()=>"t",beforeDelete=[];';
+const s=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;let b='';q.on('data',c=>b+=c).on('end',()=>{const send=(t,x,c=200)=>{r.writeHead(c,{'content-type':t});r.end(x)};
+  if(u=='/account.js')return send(T.js,ACC);if(u=='/sw.js')return send(T.html,'',404);
+  if(u.startsWith('/api/')){const w=u.slice(5),o=JSON.parse(b||'{}');calls.push([w,o]);const J=(x,c)=>send('application/json',JSON.stringify(x),c);
+    if(w=='applebuy'){if(refuse)return J({error:refuse},409);const k=o.jws.split(':')[1];if(k=='monthly'){has.active=true;has.apple={until:Date.now()+30*864e5,ends:false}}else has[k]=true;return J({item:k})}
+    return J(w=='me'?{active:false,paid:false,apple:null,trial:true,finished:0,...has}:w=='applestart'?{owner:'b35f5578-6f2f-5df5-87fb-49a597de4053'}:w=='board'?{date:o.date,total:0,rows:[],you:null}:{ok:true})}
+  const f=D+(u=='/'?'/index.html':u);if(!fs.existsSync(f))return send(T.html,'',404);send(T[f.split('.').pop()]||'application/octet-stream',fs.readFileSync(f))})}).listen(8147);
+// What the app answers. mode: how the App Store behaves
+const app=({mode,euro})=>{window.ASKED=[];const P=(id,price,free)=>({id:'app.web.dezoito.'+id,price,...free!=null?{free}:{}}),e=euro?'1,99 €':'$1.99';
+  window.DZAPP={app:'ios',google:false};window.webkit={messageHandlers:{dezoito:{postMessage:async m=>{ASKED.push(m);const k=(m.id||'').split('.').pop(),proof=k=>({id:'1',product:k,jws:'proof:'+k});
+    if(m.what=='products'){if(mode=='shut')throw Error('failed');return[P('monthly',e,true),P('trad',euro?'5,99 €':'$4.99'),...['mines','shapes','mystery','color'].map(k=>P(k,e))]}
+    if(m.what=='buy'){if(mode=='cancel')throw Error('cancelled');if(mode=='wait')throw Error('pending');return proof(k)}
+    if(m.what=='unfinished')return mode=='left'?[proof('color')]:[];if(m.what=='restore')return mode=='left'?[proof('mines'),proof('trad')]:[];return true}}}}};
+(async()=>{const b=await chromium.launch(),U='http://127.0.0.1:8147/',err=[];
+const go=async(o={},signed=true)=>{calls=[];has=o.has||{};refuse=null;const c=await b.newContext({viewport:{width:393,height:759}}),p=await c.newPage();p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(6000);await p.addInitScript(app,o);if(signed)await p.addInitScript(()=>localStorage.setItem('dezoito-account','1'));await p.goto(U);await p.waitForTimeout(500);return p};
+const show=(p,d)=>p.evaluate(d=>{if(d=='me-d'){document.getElementById('me-in').hidden=false;document.getElementById('me-out').hidden=true}document.querySelectorAll('dialog[open]').forEach(x=>x.close());document.getElementById(d).showModal()},d),asked=(p,w)=>p.evaluate(w=>ASKED.filter(m=>m.what==w),w),sent=w=>calls.filter(c=>c[0]==w),text=(p,s)=>p.textContent(s);
+let p=await go();await p.click('#b-extras');
+ok('Apple’s prices in the Arcade',await p.evaluate(()=>[...document.querySelectorAll('.offer')].every(e=>/\$1\.99/.test(e.textContent))));
+for(const d of['pro','trad','mines','mystery','color','shapes']){await show(p,d);ok(d+': price, Restore, no code box, nothing about Google or Stripe',/\$\d/.test(await text(p,`#${d}-buy .lb-go`))||d=='pro',await text(p,`#${d}-buy`));if(!(await p.isVisible(`#${d}-buy .lb-again`))||await p.isVisible(`#${d}-f`)||/Google|Stripe/.test(await text(p,`#${d}-buy`)))ok(d+' details',false,await text(p,'#'+d))}
+await show(p,'pro');ok('free month, then the price, and how to cancel',/Free for the first month, then \$1\.99 a month until you cancel.*Settings/.test(await text(p,'#pro-buy')),await text(p,'#pro-buy'));await p.screenshot({path:'/tmp/ios-pro.png'});
+await show(p,'mines');await p.screenshot({path:'/tmp/ios-mines.png'});await p.click('#mines-buy .lb-go');await p.waitForSelector('#lb-thanks');
+ok('paid through Apple: the player’s number, the proof to the server, then finished',(await asked(p,'buy'))[0]?.owner?.startsWith('b35f')&&sent('applebuy')[0]?.[1].jws=='proof:mines'&&(await asked(p,'finish')).length==1&&!sent('buy').length);
+ok('and it opens, with a thank-you',/Minesweeper is unlocked/.test(await text(p,'#lb-thanks'))&&await p.evaluate(()=>!document.getElementById('x-mines').classList.contains('locked')));
+await show(p,'pro');await p.click('#pro-buy .lb-go');await p.waitForFunction(()=>/You’re in/.test(document.getElementById('lb-thanks')?.textContent));ok('subscribing too',sent('applebuy').at(-1)[1].jws=='proof:monthly');
+await show(p,'me-d');ok('account window: Apple’s subscription, managed at Apple, no codes',/through Apple renews/.test(await text(p,'#lb-plan'))&&!(await p.isVisible('#lb-codes')),await text(p,'#lb-plan'));await p.screenshot({path:'/tmp/ios-me.png'});await p.click('#lb-plan button');await p.waitForTimeout(100);ok('Manage opens Apple’s own window',(await asked(p,'manage')).length==1&&!sent('manage').length);
+p=await go({mode:'cancel'});await show(p,'trad');await p.click('#trad-buy .lb-go');await p.waitForTimeout(400);ok('changed their mind: nothing said, nothing sent',!sent('applebuy').length&&(await text(p,'#trad-buy .lb-m'))=='');
+p=await go({mode:'wait'});await show(p,'trad');await p.click('#trad-buy .lb-go');await p.waitForTimeout(400);ok('waiting for a parent: says so',/waiting for approval/.test(await text(p,'#trad-buy .lb-m')));
+p=await go();refuse='otherlogin';await show(p,'trad');await p.click('#trad-buy .lb-go');await p.waitForTimeout(400);ok('bought with another login: says so, and isn’t finished',/another Dezoito login/.test(await text(p,'#trad-buy .lb-m'))&&!(await asked(p,'finish')).length);
+p=await go({mode:'left'});ok('a purchase cut off earlier is sent by itself',sent('applebuy')[0]?.[1].jws=='proof:color'&&has.color&&(await asked(p,'finish')).length==1);
+await show(p,'trad');await p.click('#trad-buy .lb-again');await p.waitForTimeout(600);ok('Restore brings everything back',has.mines&&has.trad&&/restored/.test(await text(p,'#trad-buy .lb-m')));
+p=await go();await show(p,'mines');await p.click('#mines-buy .lb-again');await p.waitForTimeout(400);ok('nothing to restore: says so',/nothing to restore/.test(await text(p,'#mines-buy .lb-m')));
+p=await go({mode:'shut'});await p.click('#b-extras');await show(p,'mines');ok('no App Store: no price, no buy button',!/\$/.test(await p.evaluate(()=>document.body.innerText))&&/isn’t answering/.test(await text(p,'#mines-buy'))&&!(await p.locator('#mines-buy .lb-go').count()),await text(p,'#mines-buy'));
+p=await go({euro:true});await p.click('#b-extras');ok('other countries see their own price',!/\$/.test(await p.evaluate(()=>document.body.innerText))&&await p.evaluate(()=>[...document.querySelectorAll('button.un')].every(b=>!/\$/.test(b.getAttribute('aria-label')))),await p.evaluate(()=>document.body.innerText.match(/.*\$.*/g)));
+p=await go({},false);await show(p,'color');await p.click('#color-buy .lb-go');ok('signed out: the login window first',await p.isVisible('#me-d')&&!(await asked(p,'buy')).length);
+p=await go({has:{active:true,paid:true,until:Date.now()+864e5,status:'active'}});await show(p,'me-d');ok('subscribed on the website: no Stripe button in the app',/Dezoito website/.test(await text(p,'#lb-plan'))&&!(await p.locator('#lb-plan button').count()));
+// The website, for someone who subscribed in the app
+{calls=[];has={active:true,apple:{until:Date.now()+864e5*9,ends:false}};const c=await b.newContext(),w=await c.newPage();await w.addInitScript(()=>localStorage.setItem('dezoito-account','1'));await w.goto(U);await w.waitForTimeout(500);await show(w,'me-d');ok('website: says where to cancel an Apple subscription',/through Apple renews.*tap your name, then Subscriptions/.test(await text(w,'#lb-plan'))&&!(await w.locator('#lb-plan button').count()),await text(w,'#lb-plan'))}
+ok('no page errors',!err.length,err.join('; '));console.log(bad?bad+' PROBLEMS':'all ok');await b.close();s.closeAllConnections();s.close();process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});

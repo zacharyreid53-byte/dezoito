@@ -1,0 +1,86 @@
+import StoreKitTest
+import XCTest
+
+/// Opens the app on a simulated iPhone against ios/test/server.js: the finished website from dist/, always signed in, with a stand-in
+/// for the payment server. StoreKitTest plays the App Store, with the products in Products.storekit.
+final class PlayTests: XCTestCase {
+    let site = "http://localhost:8150/"
+
+    override func setUp() { continueAfterFailure = false }
+
+    func open(_ address: String? = nil) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment["DZ_SITE"] = address ?? site
+        app.launch()
+        return app
+    }
+
+    func shot(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    func ask(_ path: String) throws -> String {
+        var answer = "", wait = expectation(description: path)
+        URLSession.shared.dataTask(with: URL(string: site + path)!) { data, _, _ in
+            answer = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            wait.fulfill()
+        }.resume()
+        self.wait(for: [wait], timeout: 10)
+        wait = expectation(description: "done"); wait.fulfill()
+        return answer
+    }
+
+    func test1NoInternetTheFirstTime() {
+        let app = open("http://localhost:9/")
+        XCTAssertTrue(app.staticTexts["You’re offline"].waitForExistence(timeout: 30))
+        shot("0-offline-first-time")
+    }
+
+    func test2PlayAndBuy() throws {
+        let store = try SKTestSession(configurationFileNamed: "Products")
+        store.resetToDefaultState()
+        store.clearTransactions()
+        store.disableDialogs = true
+        let app = open()
+        XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
+        sleep(2)
+        shot("1-home")
+        app.webViews.buttons["Arcade"].tap()
+        let unlock = app.webViews.buttons["Unlock Minesweeper for $1.99"]
+        XCTAssertTrue(unlock.waitForExistence(timeout: 20), "Apple's price is missing")
+        shot("2-arcade")
+        unlock.tap()
+        let pay = app.webViews.buttons.matching(NSPredicate(format: "label == 'Unlock Minesweeper for $1.99'")).allElementsBoundByIndex.last!
+        shot("3-buy")
+        pay.tap()
+        XCTAssertTrue(app.webViews.staticTexts["Thank you! Minesweeper is unlocked, for good."].waitForExistence(timeout: 30))
+        shot("4-bought")
+        // The proof carries the player's number and the right product, and nothing is left waiting at Apple.
+        let sent = try ask("test/proof")
+        XCTAssertTrue(sent.contains("app.web.dezoito.mines") && sent.lowercased().contains("b35f5578-6f2f-5df5-87fb-49a597de4053"), sent)
+    }
+
+    func test3WithoutInternetAfterwards() throws {
+        let app = open()
+        XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
+        sleep(5)
+        app.terminate()
+        _ = try ask("test/off")
+        defer { _ = try? ask("test/on") }
+        app.launch()
+        XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60), "the offline copy didn't open")
+        shot("5-offline")
+    }
+
+    func test4Sideways() {
+        let app = open()
+        XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("6-sideways")
+        XCUIDevice.shared.orientation = .portrait
+    }
+}

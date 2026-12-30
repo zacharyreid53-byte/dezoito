@@ -1,0 +1,124 @@
+{
+ "identifier": "D2000001",
+ "nonRenewingSubscriptions": [],
+ "products": [
+  {
+   "displayPrice": "4.99",
+   "familyShareable": false,
+   "internalID": "D2000100",
+   "localizations": [
+    {
+     "description": "Every board and level: 576 more puzzles",
+     "displayName": "Puzzles 3 to 50",
+     "locale": "en_US"
+    }
+   ],
+   "productID": "app.web.dezoito.trad",
+   "referenceName": "Puzzles 3 to 50",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.99",
+   "familyShareable": false,
+   "internalID": "D2000101",
+   "localizations": [
+    {
+     "description": "Every board and level of Minesweeper",
+     "displayName": "Minesweeper",
+     "locale": "en_US"
+    }
+   ],
+   "productID": "app.web.dezoito.mines",
+   "referenceName": "Minesweeper",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.99",
+   "familyShareable": false,
+   "internalID": "D2000102",
+   "localizations": [
+    {
+     "description": "Ten games on boards of other shapes",
+     "displayName": "Shaped Play",
+     "locale": "en_US"
+    }
+   ],
+   "productID": "app.web.dezoito.shapes",
+   "referenceName": "Shaped Play",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.99",
+   "familyShareable": false,
+   "internalID": "D2000103",
+   "localizations": [
+    {
+     "description": "Every board and level of Wild Sums",
+     "displayName": "Wild Sums",
+     "locale": "en_US"
+    }
+   ],
+   "productID": "app.web.dezoito.mystery",
+   "referenceName": "Wild Sums",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.99",
+   "familyShareable": false,
+   "internalID": "D2000104",
+   "localizations": [
+    {
+     "description": "Every level of Color Dezoito",
+     "displayName": "Color Dezoito",
+     "locale": "en_US"
+    }
+   ],
+   "productID": "app.web.dezoito.color",
+   "referenceName": "Color Dezoito",
+   "type": "NonConsumable"
+  }
+ ],
+ "settings": {
+  "_locale": "en_US",
+  "_storefront": "USA"
+ },
+ "subscriptionGroups": [
+  {
+   "id": "D2000200",
+   "localizations": [],
+   "name": "Dezoito",
+   "subscriptions": [
+    {
+     "adHocOffers": [],
+     "codeOffers": [],
+     "displayPrice": "1.99",
+     "familyShareable": false,
+     "groupNumber": 1,
+     "internalID": "D2000201",
+     "introductoryOffer": {
+      "internalID": "D2000202",
+      "numberOfPeriods": 1,
+      "paymentMode": "free",
+      "subscriptionPeriod": "P1M"
+     },
+     "localizations": [
+      {
+       "description": "Daily leaderboards, Freeplay and Climb",
+       "displayName": "Dezoito monthly",
+       "locale": "en_US"
+      }
+     ],
+     "productID": "app.web.dezoito.monthly",
+     "recurringSubscriptionPeriod": "P1M",
+     "referenceName": "Monthly",
+     "subscriptionGroupID": "D2000200",
+     "type": "RecurringSubscription"
+    }
+   ]
+  }
+ ],
+ "version": {
+  "major": 3,
+  "minor": 0
+ }
+}

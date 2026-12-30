@@ -1,0 +1,24 @@
+# The iPhone app
+
+A small app that shows https://dezoito.web.app full screen. The game itself isn't in here, so publishing the website updates the app too. A new upload is only needed when something in this folder changes.
+
+- `Dezoito/GameViewController.swift`: the page, the offline message, links that leave the game. The site's own offline copy (`app/sw.js`) works in here because the address is listed under `WKAppBoundDomains` in `Info.plist`.
+- `Dezoito/Bridge.swift`: what the page may ask the app for. The page knows it is in the app by `window.DZAPP`.
+- `Dezoito/Shop.swift`: purchases through Apple (StoreKit 2). Zach chose Apple's payments for this app on December 30, 2026; Stripe stays on the website and in Android. The page's part is in `payments/page/leaderboard.js` (`IOS`), the server's in `payments/functions/apple.js`.
+- `Dezoito/GoogleLogin.swift`: Google sign-in, which Google doesn't allow inside a web view. It needs `GOOGLE_CLIENT` in the project's build settings: the `CLIENT_ID` from the iOS app's `GoogleService-Info.plist` in Firebase. It isn't a secret.
+- Icons: `node app/icons.js` in the top folder.
+
+## Rules from Apple that shaped it (checked December 30, 2026)
+
+- Things that unlock parts of the game are sold through Apple, and redeem codes may not unlock anything (3.1.1), so codes are hidden here. A Restore purchases button is required.
+- What was bought on the website may open here because the same things are for sale here (3.1.3(b)).
+- Next to Google there must be a login that collects at most a name and email and lets people keep the email private (4.8). The username login asks for no email.
+- An app has to be more than a repackaged website (4.2). That is judged for the App Store and for testers outside the team, not for internal TestFlight testers.
+
+## Products
+
+`app.web.dezoito.` plus `monthly` (subscription, $1.99, first month free), `trad` ($4.99), `mines`, `shapes`, `mystery`, `color` ($1.99 each, bought once). They must exist in App Store Connect under these exact names. TestFlight purchases are pretend and never charge anyone, but they do open things in the account that makes them; the server marks them `test`. Someone who already had the website's free month can still get Apple's, because Apple decides who is offered it.
+
+## Tests
+
+`.github/workflows/ios.yml` plays the app on a simulated iPhone, including a purchase and offline play, and keeps pictures in a draft release. Without a Mac: `node app/test/ios.test.js` (page), `node payments/test/apple.test.js` (proofs), `payments/test/apple.api.test.js` (server, in the emulators).
