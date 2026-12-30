@@ -7,11 +7,12 @@ initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=30;
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
-const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Minesweeper and Shaped Play, each bought once, in cents. Must match EXTRA in leaderboard.js
+const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Minesweeper, Shaped Play and Mystery, each bought once, in cents. Must match EXTRA in leaderboard.js
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
   mines:{price:EXTRA,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
-  shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Rokko, Octagon, Heart, Fish, Cat and Mystery',keep:'The games stay'}};
+  shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Rokko, Octagon, Heart, Fish and Cat',keep:'The games stay'},
+  mystery:{price:EXTRA,name:'Dezoito Mystery',description:'Every level of Mystery',keep:'The game stays'}};
 const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!d[k]])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
@@ -61,7 +62,7 @@ async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw ne
   return{date,total,rows,you,why:m?.why||null,mine:m?.done?m.sec:null,open:!!m&&!m.done}}
 
 async function rename(uid,{name}){const n=clean(name);if(!n)throw new Oops('name');const s=subs(uid),want=db.doc('names/'+key(n));
-  if(!active((await s.get()).data(),Date.now()))throw new Oops('subscribe',402);
+  if(!active(await sub(uid),Date.now()))throw new Oops('subscribe',402);
   await db.runTransaction(async t=>{const[w,d]=await Promise.all([t.get(want),t.get(s)]);if(w.exists&&w.data().uid!=uid)throw new Oops('taken',409);
     const old=d.data()?.name;if(old&&key(old)!=key(n))t.delete(db.doc('names/'+key(old)));t.set(want,{uid});t.set(s,{name:n},{merge:true})});
   await eachPlay(uid,(b,r)=>b.update(r,{name:n}));return{name:n}}
