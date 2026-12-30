@@ -44,7 +44,7 @@ shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh
 sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
 # One lock window each, built like the ones for Freeplay and Traditional. payments/ fills and shows the -buy part.
 window=lambda k,name,text:f'''<dialog id="{k}" class="unl" aria-labelledby="{k}-t"><div class="top"><h2 id="{k}-t">{name}</h2><button id="{k}-x" class="x">Done</button></div>
-<p>{text} Games here are saved only on this device and don’t count in your stats.</p><div id="{k}-buy" hidden></div><p class="soon">Coming soon. It isn’t on sale yet.</p>
+<p>{text} Your games count in your stats, and in your account if you’re signed in.</p><div id="{k}-buy" hidden></div><p class="soon">Coming soon. It isn’t on sale yet.</p>
 <form id="{k}-f"><label for="{k}-c">Unlock code</label><div><input id="{k}-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="{k}-m" role="status"></p></form></dialog>
 '''
 sub('<dialog id="fair"',window('mines','Minesweeper','Both boards and all four levels, with as many new boards as you like. Junior, level 1 is always free.')
@@ -81,7 +81,20 @@ sub('MEMBERS=[]','MEMBERS='+repr(MEMBERS))
 sub("if(hot?.ready)hot.ready(start);else start(hot?.data);","""if(hot?.ready)hot.ready(start);else start(hot?.data);
 if(window.DZ){const W='dezoito-boss-badges',join=()=>{try{const had=localStorage.getItem(W),w=JSON.parse(had)||{},at=S.at=S.at||{};let more=false;for(const k in w)if(!at['boss'+k]){at['boss'+k]=w[k];more=true}
   for(const k in at)if(k.startsWith('boss'))w[k.slice(4)]=at[k];const now=JSON.stringify(w);if(now!=(had||'{}'))localStorage.setItem(W,now);if(more)save()}catch{}},{put,clear}=window.DZ;
-  window.DZ.put=(...a)=>{put(...a);join()};window.DZ.clear=()=>{try{localStorage.removeItem(W);localStorage.removeItem('dezoito-boss-v1')}catch{}clear()};addEventListener('pageshow',join);join()}""")
+  window.DZ.put=(...a)=>{put(...a);join()};window.DZ.clear=()=>{window.ARC?.clear();clear()};addEventListener('pageshow',join);join()}""")
+# The Arcade in Your stats. arcade.js, in the top folder, keeps the games' record; hook.py lets the game pages use it.
+sub("""const games=()=>{const L=Object.values(S.log||{}).sort(""","""const arcRow=r=>r[0].includes('/'),games=()=>{const L=[...Object.values(S.log||{}),...Object.values(window.ARC?.log()||{})].sort(""")
+sub("""['Longest streak',many(top,'day')]""","""['Arcade games won',won.filter(arcRow).length],['Longest streak',many(top,'day')]""")
+sub("""const k=r[0],d=k[0]=='d',help=[[3,'hint'],[4,'check'],[5,'undo']]""","""const k=r[0],arc=arcRow(r),d=!arc&&k[0]=='d',mines=k.startsWith('mines/'),climb=k.startsWith('climb/'),help=(mines?[[6,'mine'],[3,'hint']]:climb?[[5,'undo']]:[[3,'hint'],[4,'check'],[5,'undo']])""")
+sub("""const name=d?'Daily, '""","""const name=arc?arcName(k):d?'Daily, '""")
+sub("""${r[8]?mmss(r[2]):'Not finished'}</b>""","""${r[8]?climb?'Cleared':mmss(r[2]):'Not finished'}</b>""")
+sub(""":', won':`, ${mmss(r[2])} played`}""",""":', won':climb?'':`, ${mmss(r[2])} played`}""")
+sub("""function more(L=games()){""","""// An Arcade game's row starts with its name and level, like 'heart/2' or 'mystery/c3' (arcade.js writes them).
+const ARCADE={mines:'Minesweeper',mystery:'WILD',color:'Color Dezoito',swap:'Swap',boss:'Boss Board',climb:'Climb'};
+function arcName(k){const[g,l]=k.split('/'),n=ARCADE[g]||g[0].toUpperCase()+g.slice(1);if(g=='climb')return`${n}, board ${l}`;if(g=='boss')return`${n}, week of ${day(l).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+  const b={s:'Small',l:'Large',j:'Junior',c:'Classic',x:'XL'}[l[0]];return`${n}, ${b?b+' Level':'Level'} ${l.at(-1)}`}
+function more(L=games()){""".replace('WILD',WILD))
+i=s.index('<dialog id="shapes"');i=s.index('<script>',i);s=s[:i]+'<script src="arcade.js"></script>'+s[i:]
 open(p,'w').write(s)
 o=os.path.dirname(os.path.abspath(p))
 for f in glob.glob(d+'/pages/*'):shutil.copy(f,o)
