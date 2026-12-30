@@ -24,8 +24,8 @@ function mark(t,mask){const L=[];for(let n=1;n<9;n++)if(mask>>n-1&1)L.push(n);
   const k=L.length,f=k<4?28:k<7?23:19,rows=k<4?[k]:k<7?[3,k-3]:[4,3,k-7],w=f*.72;let o='',p=0;if(t.dy<0)rows.reverse();
   rows.forEach((c,r)=>{for(let q=0;q<c;q++){const a=8+w/2+q*w,b=(k<4?26:15)+(t.dy<0?rows.length-1-r:r)*f*.86,x=t.dx>0?a:100-(8+w/2+(c-1-q)*w),y=t.dy>0?b:100-b;
     o+=`<text class="n" style="font-size:${f}px" x="${(t.dx>0?t.x:t.x-1)*100+x}" y="${(t.dy>0?t.y:t.y-1)*100+y}">${L[p++]}</text>`}});return o}
-function draw(){const v=g.val,near=new Set(sel<0?[]:PEER[sel]),okD=DI.map(d=>d.m.every(i=>v[i]));
-  cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;cl.toggle('given',giv);cl.toggle('ok',okD[t.di]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
+function draw(){const v=g.val,near=new Set(sel<0?[]:PEER[sel]);
+  cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;cl.toggle('given',giv);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
     e.lastChild.innerHTML=v[i]?`<text x="${(t.x+t.dx*.31)*100}" y="${(t.y+t.dy*.32)*100}">${v[i]}</text>`:g.notes[i]?mark(t,g.notes[i]):'';
     e.setAttribute('aria-label',`Row ${t.r+1}, column ${t.c+1}, ${t.dy>0?'upper':'lower'} ${t.dx>0?'left':'right'}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);e.tabIndex=i==(sel<0?0:sel)?0:-1});
   $('ring').setAttribute('d',sel<0?'':ring?`M${P(ring.x-1,ring.y-1)}h200v200h-200z`:DI[T[sel].di].m.map(i=>{const t=T[i];return `M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`}).join(''));

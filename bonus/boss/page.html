@@ -33,8 +33,8 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 #hp{height:14px;border-radius:7px;background:#0006;box-shadow:inset 0 0 0 1px #ffffff59;overflow:hidden}#hp i{display:block;height:100%;border-radius:7px;background:#ff6b5e;transition:width .3s}#hp.out i{background:#5bd08d}
 #plate{position:relative;background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),#08244ea6;border:1px solid #ffffff59;border-radius:22px;padding:3px;width:min(100%,100dvh - 307px);min-width:min(100%,246px);justify-self:center;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #view{aspect-ratio:1;overflow:hidden;border-radius:18px;overscroll-behavior:contain}#board{display:block;width:100%;height:auto;-webkit-tap-highlight-color:transparent}.zoom #view{overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.zoom #view::-webkit-scrollbar{display:none}.zoom #board{width:200%;touch-action:pan-x pan-y}
-.cell{cursor:pointer;outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e3eefb}.cell.ok path{fill:#c9e9f0}.cell.alt.ok path{fill:#b4dde8}
-.cell.near path{fill:#fff3b8}.cell.near.ok path{fill:#f3e6a0}.cell.sel path{fill:var(--lemon)!important}.cell.bad:not(.sel) path{fill:#ffd2ca!important}
+.cell{cursor:pointer;outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e3eefb}
+.cell.near path{fill:#fff3b8}.cell.sel path{fill:var(--lemon)!important}.cell.bad:not(.sel) path{fill:#ffd2ca!important}
 .cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);pointer-events:none;fill:#1a56c4}.cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell .n{font-family:"Nunito Sans",sans-serif;fill:#3d5588}
 @keyframes pop{40%{fill:var(--lemon)}}.won .cell path{animation:pop .7s calc(var(--d)*90ms) both}
 .lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}#ring{stroke:#e0245e;stroke-width:11;stroke-linecap:round}
