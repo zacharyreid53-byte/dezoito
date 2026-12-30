@@ -1,10 +1,10 @@
-# Arcade: Freeplay, Minesweeper, Mystery, Color Dezoito and Shaped Play
+# Arcade: Freeplay, Minesweeper, Wild Sums, Color Dezoito and Shaped Play
 
 One tab (named in `NAME` in add.py; the code calls it `extras`) with five things, each with its own lock:
 
 - **Freeplay** (called Freestyle before; code names keep the old word) comes with the $1.99 monthly subscription.
 - **Minesweeper** is one payment of $1.99. Junior, level 1 is free to try.
-- **Mystery** is one payment of $1.99. Level 1 is free to try.
+- **Wild Sums** (called Mystery at first, and still `mystery` in the code; its name is `WILD` in add.py) is one payment of $1.99. Junior, level 1 is free to try. A Classic level 1 game begun while that was the free one can still be finished.
 - **Color Dezoito** is one payment of $1.99. Level 1 is free to try. pages/bonus-color.html is its source: edit it directly.
 - **Shaped Play** is one payment of $1.99 for Rokko, Octagon, Heart, Fish and Cat.
 
