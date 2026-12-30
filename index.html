@@ -111,7 +111,7 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pause,.play #full{display:block}.play #name .c{display:none}.play #name .n{display:block;font-size:15px}.play #name{line-height:1.2}
 #again{width:100%;margin-top:10px}
 /* The page shows either the home screen, which fits the window without scrolling, or How to play. */
-.home :is(#how,#tips),.help :is(main,#tips),.tips :is(main,#how){display:none}.tips #tips{padding-top:20px}.help #how{padding-top:20px}#how .two{margin-top:16px}
+.home #how,.help main,.tips :is(main,#how),html:not(.tips) #tips{display:none}.tips #tips{padding-top:20px}.help #how{padding-top:20px}#how .two{margin-top:16px}
 .home:not(.play) body{padding:0}
 .home:not(.play) main{box-sizing:border-box;height:calc(100vh - 68px - max(8px,env(safe-area-inset-bottom)));height:calc(100dvh - 68px - max(8px,env(safe-area-inset-bottom)));padding-block:12px 8px;display:flex;flex-direction:column;gap:10px}
 .home:not(.play) main>*{flex:none}
