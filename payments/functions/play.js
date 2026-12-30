@@ -16,7 +16,7 @@ module.exports=({db,stripe,call})=>{
   return{
     // Before Stripe's page opens. Returns the number that goes into Stripe's metadata.
     async begin(token){const id=randomBytes(12).toString('hex');await doc(id).set({token,at:Date.now()});return id},
-    // The page was paid, or a free month was started.
+    // The page was paid, or a free trial was started.
     async sold(s,at){const id=s.metadata?.play;if(!id)return;const token=(await doc(id).get()).data()?.token;if(!token)throw Error('no token for '+id);
       const tax=s.total_details?.amount_tax||0,cur=s.currency||'usd';
       await create(id,{originalPreTaxAmount:price((s.amount_total||0)-tax,cur),originalTaxAmount:price(tax,cur),transactionTime:when(at),
