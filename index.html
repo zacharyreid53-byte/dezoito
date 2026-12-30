@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Dezoito</title>
 <meta name="description" content="A number puzzle: every square holds 1 to 8 once, every diamond adds up to 18. 600 numbered puzzles and a free daily one, on Junior, Classic and XL boards, none needing a guess.">
-<meta property="og:title" content="Dezoito">
-<meta property="og:description" content="A number puzzle: every square holds 1 to 8 once, every diamond adds up to 18. 600 numbered puzzles and a free daily one, on Junior, Classic and XL boards, none needing a guess.">
+<meta property="og:title" content="Dezoito: make every diamond add up to 18">
+<meta property="og:description" content="Fill every square with 1 to 8 and make every diamond add up to 18. There's a free puzzle every day, and none of them needs a guess.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Dezoito">
+<meta property="og:url" content="https://dezoito.web.app/">
+<meta property="og:image" content="https://dezoito.web.app/share.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Dezoito board, partly filled in, with one diamond that adds up to 18">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -98,6 +105,8 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 #info p{margin:0}#sum{font:700 23px/1.3 var(--hand)}#need{margin-top:4px!important}
 #msg{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 #msg button{background:var(--lemon);color:var(--ink)}
+/* Share stands beside Next puzzle on the home screen. In full screen it takes the place of the tools, which a solved daily no longer needs. */
+#share{background:#ffffffe6;color:var(--ink)}#share:hover{background:#fff}.home:not(.play) #share{flex:1 1 40%}.play #side:has(#share:not([hidden])) #tools{display:none}
 @media(min-width:900px){main{grid-template-columns:minmax(0,680px) minmax(0,360px);justify-content:center;grid-template-rows:auto auto auto auto 1fr}
  #plate{grid-column:1;grid-row:1/6;max-width:min(680px,calc(100vh - 112px));margin-top:0}#pad{grid-template-columns:repeat(4,minmax(0,1fr))}#pad button{min-height:62px}}
 #how,#tips{padding:0 16px 40px}:is(#how,#tips)>div{max-width:1088px;margin:auto;padding:clamp(18px,3vw,32px)}
@@ -215,6 +224,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
 <div id="info"><p id="sum"></p><p id="need"></p></div>
 <div id="msg" role="status"></div>
+<button id="share" hidden>Share</button>
 </div>
 <div id="board-slot" hidden></div>
 </main>
@@ -651,7 +661,7 @@ function draw(){for(const[c,on]of[['race',isRace(S.cur)],['no-hint',isRace(S.cur
   const over=(isDaily()||isRace(S.cur))&&G().done,shut=gated();$('undo').disabled=over||!H().u.length||isRace(S.cur)&&(G().undos||0)>=undoMax();const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);$('redo').disabled=over||!H().r.length;clock();
   $('restart').hidden=isDaily()||isRace(S.cur);$('gate').hidden=!shut;$('plate').classList.toggle('gated',shut);const held=paused();$('gate').classList.toggle('plain',!isDaily()&&!(held&&isFull()));
   document.documentElement.classList.toggle('live',live&&!G().done);$('start').textContent=held?'Resume':'Start';$('again').hidden=!held||isDaily()||isRace(S.cur);
-  $('pause').hidden=isDaily();
+  $('pause').hidden=isDaily();$('share').hidden=!over;
   if(held&&isDaily()){$('gate-t').textContent='Clock is running';$('gate-p').textContent='The daily can’t be paused, so its clock runs until you solve it.';$('sum').textContent='Clock is running';$('need').textContent='Press Resume to carry on.'}
   else if(held){$('gate-t').textContent='Paused';$('gate-p').textContent=isRace(S.cur)?'The clock is still running.':'The timer has stopped.';$('sum').textContent='Paused';$('need').textContent='Press Resume to carry on.'}
   else if(shut&&!isDaily()){$('sum').textContent='Ready when you are';$('need').textContent='Press Start to begin.'}$('side').inert=shut;
@@ -693,6 +703,16 @@ function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 const took=g=>O.time?` in ${mmss(g.sec)}`:'';
 const NOT=' Your score isn’t counted as competitive.';
 function dayDone(){const n=streak();return `You solved today’s puzzle${took(G())}.${n>1?` That’s ${n} days in a row.`:''}${G().casual?NOT:''} The next one comes at midnight.`}
+// A solved daily can be shared as a few lines of text: the day, the time and the streak, never any numbers from the board. The link
+// opens the daily (#daily). Phones get their own share sheet; elsewhere, or if that fails, the text is copied.
+function shareText(){const g=G(),n=g.late?0:streak(),help=g.casual?', with some help':'';
+  return `Dezoito Daily, ${shortDay()} (Level ${g.level})\n🔷 Solved${took(g)}${help}\n${n>1?`🔥 ${n} days in a row\n`:''}https://dezoito.web.app/#daily`}
+let shared=0;function shareSays(t){$('share').textContent=t;clearTimeout(shared);shared=setTimeout(()=>{$('share').textContent='Share'},2500)}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
+$('share').onclick=async()=>{const text=shareText();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text})}catch(e){if(e.name=='AbortError')return}
+  shareSays(await copy(text)?'Copied':'Couldn’t copy')};
 // The button after a win: the next numbered puzzle, or another random one for players who have those.
 const nextName=()=>isRace(S.cur)?'Back to Community':num(S.cur)&&!todo(lkey(S.cur)).length?'All puzzles':num(S.cur)||isDaily()||!canFree()?'Next puzzle':'New puzzle';
 function onward(){if(isRace(S.cur))return fill(false);if(!num(S.cur)&&!isDaily()&&canFree())return fresh();if(num(S.cur)&&!todo(lkey(S.cur)).length)return $('choose').click();go(num(S.cur)?nextOpen(lkey(S.cur),num(S.cur)):resume(lkey(S.cur)))}
@@ -904,6 +924,8 @@ if(hot?.ready)hot.ready(start);else start(hot?.data);
 if(window.DZ){const W='dezoito-boss-badges',join=()=>{try{const had=localStorage.getItem(W),w=JSON.parse(had)||{},at=S.at=S.at||{};let more=false;for(const k in w)if(!at['boss'+k]){at['boss'+k]=w[k];more=true}
   for(const k in at)if(k.startsWith('boss'))w[k.slice(4)]=at[k];const now=JSON.stringify(w);if(now!=(had||'{}'))localStorage.setItem(W,now);if(more)save()}catch{}},{put,clear}=window.DZ;
   window.DZ.put=(...a)=>{put(...a);join()};window.DZ.clear=()=>{try{localStorage.removeItem(W);localStorage.removeItem('dezoito-boss-v1')}catch{}clear()};addEventListener('pageshow',join);join()}
+// A shared daily's link opens the daily.
+if(location.hash=='#daily'){try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(!isDaily()||stale())go('d')}
 }</script><script>// Fetches account.js only when it is needed.
 {const b=document.getElementById('me'),n=document.getElementById('me-m');let got;
 const load=()=>got=got||fetch('./account.js',{cache:'no-cache'}).catch(()=>{}).then(()=>import('./account.js')).catch(()=>{got=null;n.textContent='Logins couldn’t load. Check your connection, then open this again.'});
