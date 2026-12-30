@@ -11,11 +11,11 @@ cd "$(dirname "$0")"; P=dezoito; N=1001595038371; MODE=${1:-test}; FB="npx --yes
 $FB projects:list 2>/dev/null | grep -q "$N" || $FB login --no-localhost
 echo "1 of 4: your Stripe $MODE key"
 while :; do
-  read -rsp "Paste the secret key that starts with sk_${MODE}_ once, then press Enter (it stays invisible): " K; echo
+  read -rsp "Paste the secret key that starts with sk_${MODE}_ or rk_${MODE}_ once, then press Enter (it stays invisible): " K; echo
   K=$(printf %s "$K" | tr -d '[:space:]')
-  case "$K" in sk_${MODE}_*) ;; *) echo "That isn't a Stripe $MODE secret key. Try again."; continue;; esac
+  case "$K" in [sr]k_${MODE}_*) ;; *) echo "That isn't a Stripe $MODE secret key. Try again."; continue;; esac
   # Nothing shows while pasting, so it is easy to paste twice. Stripe itself says whether the key is good.
-  [ "$(printf %s "$K" | grep -o "sk_${MODE}_" | wc -l)" = 1 ] || { echo "The key was pasted more than once. Paste it just once."; continue; }
+  [ "$(printf %s "$K" | grep -o "[sr]k_${MODE}_" | wc -l)" = 1 ] || { echo "The key was pasted more than once. Paste it just once."; continue; }
   C=$(printf 'user = "%s:"' "$K" | curl -s -o /dev/null -w '%{http_code}' -K - https://api.stripe.com/v1/balance || true)
   [ "$C" = 200 ] && { echo "Stripe accepts this key."; break; }
   echo "Stripe didn't accept that key (answer $C). Copy it again and paste it once."
