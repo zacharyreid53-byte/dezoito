@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Rokko</title>
+<html lang="en"><head><meta charset="utf-8"><title>Rokko | Dezoito</title>
 <script>// These games are unlocked on the main page, which notes here whether they are open.
 {let open;try{open=localStorage.getItem('dezoito-shapes-open')}catch{}if(open!='1')location.replace('./#shaped-play')}</script>
-<meta name="description" content="Rokko, a number logic puzzle game like sudoku.">
+<meta name="description" content="Rokko, a Dezoito puzzle on hexagons, with 1 to 6 around every dot.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -67,10 +67,10 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main>
-<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Rokko</h1><p>Around each dot: 1 to 6, once each.<br>Each hexagon adds up to 18.</p></div>
-<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div></header>
-<div id="mode" role="group" aria-label="Edition"><button id="b-s">Small</button><button id="b-l">Large</button></div>
-<button id="new">Generate a new puzzle</button>
+<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Rokko</h1><p>Around each dot: 1 to 6, no repeats.<br>Hexagons add up to 18.</p></div>
+<div id="levels" role="group" aria-label="Level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div></header>
+<div id="mode" role="group" aria-label="Board"><button id="b-s">Small</button><button id="b-l">Large</button></div>
+<button id="new">New puzzle</button>
 <div id="plate"><svg id="board" viewBox="-250 -260 500 520" role="group" aria-label="Rokko board"></svg></div>
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
 <div id="side">
@@ -82,13 +82,13 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 </div>
 </main>
 <section id="how"><div><h2>How to play</h2><div class="two">
-<div class="rule"><svg id="ex1" viewBox="0 0 212 188" aria-hidden="true"></svg><p><b>Every dot: 1 to 6, no repeats</b>A dot sits where three hexagons meet. The six triangles touching it hold each number once. A triangle between two dots has to fit both.</p></div>
-<div class="rule"><svg id="ex2" viewBox="0 0 212 188" aria-hidden="true"></svg><p><b>Every hexagon: adds up to 18</b>Each bold outline holds six triangles. Numbers may repeat, as in 4 + 1 + 5 + 2 + 4 + 2, unless they touch the same dot.</p></div>
-<p><b>Two boards.</b> Small has 7 hexagons and large has 19.</p>
-<p><b>The rim.</b> Corners at the edge of the board have no dot, so only the hexagon totals and the inner dots count there. Nothing wraps around.</p>
-<p><b>New puzzles.</b> Pick a level from 1 to 4, then press Generate. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two triangles you can work out straight from the clues, and no level needs a guess.</p>
-<p><b>Levels.</b> Level 1 needs only the last open triangle of a hexagon and the only place left around a dot. Higher levels add hexagons with more open triangles, and pairs and triples around a dot.</p>
-<p><b>Keys.</b> 1 to 6 fills a triangle, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. A hexagon turns teal once all six triangles are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
+<div class="rule"><svg id="ex1" viewBox="0 0 212 188" aria-hidden="true"></svg><p><b>Every dot: 1 to 6, no repeats</b>A dot sits where three hexagons meet. The 6 cells touching it hold each number once. A cell between two dots has to fit both.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 188" aria-hidden="true"></svg><p><b>Every hexagon: adds up to 18</b>Each bold outline holds 6 cells. Numbers may repeat, as in 4 + 1 + 5 + 2 + 4 + 2, unless they touch the same dot.</p></div>
+<p><b>Two boards.</b> Small has 7 hexagons and Large has 19.</p>
+<p><b>The edge.</b> Corners at the edge of the board have no dot, so only the hexagon totals and the inner dots count there. Nothing wraps around.</p>
+<p><b>New puzzles.</b> Pick a level from 1 to 4, then press New puzzle. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least 2 cells you can work out straight away, and no level needs a guess.</p>
+<p><b>Levels.</b> Level 1 needs only the last empty cell of a hexagon and the only place left around a dot. Higher levels add hexagons with more empty cells, and pairs and triples around a dot.</p>
+<p><b>Keys.</b> 1 to 6 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. A hexagon turns teal once all 6 cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game.</p>
 </div></div></section>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>{
@@ -199,17 +199,17 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]),o
   cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;
     cl.toggle('given',giv);cl.toggle('ok',okH[t.hex]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
     e.lastChild.innerHTML=v[i]?`<text x="${t.x*100}" y="${t.y*100-(t.down?6:2)}">${v[i]}</text>`:g.notes[i]?mark(t,g.notes[i]):'';
-    e.setAttribute('aria-label',`Hexagon ${t.hex+1}, triangle ${HEX[t.hex].m.indexOf(i)+1}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);
+    e.setAttribute('aria-label',`Hexagon ${t.hex+1}, cell ${HEX[t.hex].m.indexOf(i)+1}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);
     e.tabIndex=i==(sel<0?0:sel)?0:-1});
   $('ring').setAttribute('d',sel<0?'':path(corners(ring||HEX[T[sel].hex])));
-  if(sel<0){$('sum').textContent='Pick a triangle';$('need').textContent='You will see its hexagon’s total and the numbers its dots still need.'}
+  if(sel<0){$('sum').textContent='Pick a cell';$('need').textContent='You will see its hexagon’s total and the numbers its dots still need.'}
   else{const m=HEX[T[sel].hex].m,tot=m.reduce((a,i)=>a+v[i],0),e=m.filter(i=>!v[i]).length;
     $('sum').textContent=m.map(i=>v[i]||'?').join(' + ')+(e?`: ${tot} so far`:'');
     const q=T[sel].dots.map(d=>[1,2,3,4,5,6].filter(n=>!DOT[d].m.some(i=>v[i]==n)).join(' ')||'nothing');
-    $('need').textContent=q.length==2?`Its dots still need ${q[0]}, and ${q[1]}.`:q.length?`Its dot still needs ${q[0]}.`:'This triangle touches no dot, only its hexagon.'}
-  $('name').textContent=(bd(S.cur)=='l'?'Large':'Small')+', level '+lv(S.cur);
+    $('need').textContent=q.length==2?`Its dots still need ${q[0]}, and ${q[1]}.`:q.length?`Its dot still needs ${q[0]}.`:'This cell touches no dot, only its hexagon.'}
+  $('name').textContent=(bd(S.cur)=='l'?'Large':'Small')+' Level '+lv(S.cur);
   for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'sl')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));
-  $('new').textContent=`Generate a new ${label(S.cur)} puzzle`;$('notes').setAttribute('aria-pressed',S.notes);
+  $('new').textContent='New puzzle';$('notes').setAttribute('aria-pressed',S.notes);
   $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
@@ -235,7 +235,7 @@ function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
   say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
-function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a cell first.');if(G().given[i])return say('That number is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
@@ -245,12 +245,12 @@ function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
 function nextStep(v){const C=basic(v);
-  for(const h of HEX){const e=h.m.filter(i=>!v[i]);if(e.length==1){const s=h.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:TOTAL-s,why:`The other five triangles in this hexagon add up to ${s}, so this one is ${TOTAL-s}.`}}}
-  for(const d of DOT)for(let n=1;n<=N;n++){if(d.m.some(i=>v[i]==n))continue;const w=d.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,dot:d,why:`Around the outlined dot, this is the only triangle that can hold ${n}.`}}
+  for(const h of HEX){const e=h.m.filter(i=>!v[i]);if(e.length==1){const s=h.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:TOTAL-s,why:`The other 5 cells in this hexagon add up to ${s}, so this one is ${TOTAL-s}.`}}}
+  for(const d of DOT)for(let n=1;n<=N;n++){if(d.m.some(i=>v[i]==n))continue;const w=d.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,dot:d,why:`Around the outlined dot, this is the only cell that can hold ${n}.`}}
   const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
   let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its dots already use every number except ${low(C[i])}.`};
   for(let k=2;k<=6;k++)for(const h of HEX){if(h.m.filter(i=>!v[i]).length>k)continue;const D=C.slice();if(total(D,h)<0)continue;
-    const j=h.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The open triangles in this hexagon must add up to ${TOTAL-h.m.reduce((a,i)=>a+v[i],0)}. With the numbers its dots allow, only ${low(D[j])} works here.`}}
+    const j=h.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The empty cells in this hexagon must add up to ${TOTAL-h.m.reduce((a,i)=>a+v[i],0)}. With the numbers its dots allow, only ${low(D[j])} works here.`}}
   for(let t=0;t<200;t++){let r=0,why='Combining nearby hexagon totals with the dots leaves only';for(let k=1;k<=6&&!r;k++)r=sums(C,k);
     if(!r){r=subsets(C);why='Matching pairs or triples around a dot, plus the hexagon totals, leave only'}if(r<=0)break;
     i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
@@ -286,7 +286,7 @@ function pictures(){use(SMALL);const show=(id,o,nums,f,extra)=>{const e=$(id);e.
 const valid=d=>d?.slots?.[d.cur]&&Object.entries(d.slots).every(([k,s])=>/^[sl][1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==geo(k).T.length));
 function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(valid(o)){S=o;S.last=S.last||{}}else S.slots.s1=makeSlot('s1');use(geo(S.cur));build();
-  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','New puzzle',()=>$('new').click())}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script></body></html>

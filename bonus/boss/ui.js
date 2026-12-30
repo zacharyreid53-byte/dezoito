@@ -41,10 +41,10 @@ let said=false;
 function say(t,label,fn){said=!!t;const m=$('msg');m.textContent='';if(!t)return;const p=document.createElement('p');p.textContent=t;m.append(p);if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
 function tell(){const p=document.createElement('p'),b=document.createElement('b'),v=g.val;let t;
   if(g.done){b.textContent=`Beaten in ${mmss(g.sec)}`;t=g.week==today()?`The next boss arrives in ${ends()}.`:''}
-  else if(sel<0){b.textContent='Pick a triangle';t=`${v.filter(x=>!x).length} to go. Time so far: ${mmss(g.sec)}.`}
+  else if(sel<0){b.textContent='Pick a cell';t=`${v.filter(x=>!x).length} to go. Time so far: ${mmss(g.sec)}.`}
   else{const d=DI[T[sel].di],e=d.m.filter(i=>!v[i]).length;b.textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`, needs 18`:` = ${d.m.reduce((a,i)=>a+v[i],0)}`);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
-    t=(q.length==2?`Squares still need ${q[0]}, and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'In no square, only the diamond.')+(d.wrap?' Pairs across the board.':'')}
+    t=(q.length==2?`Its squares still need ${q[0]}, and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'In no square, only the diamond.')+(d.wrap?' Wraps across the board.':'')}
   p.append(b,t);$('msg').replaceChildren(p)}
 // On a small screen the triangles are too small to tap well, so the first tap moves in on that spot.
 const small=()=>$('view').clientWidth/N<44;
@@ -62,14 +62,14 @@ function finish(){if(g.val.some(x=>!x))return;const w=findWrong();
   g.done=true;sel=-1;undo=[];zoom(false);document.body.classList.add('over');$('board').classList.add('won');wins={...wins,...read(WINS)};const star=!g.hints&&!g.checks;wins[g.week]=wins[g.week]||g.sec+':'+(star?1:0);write(WINS,wins);save();confetti();
   $('medal').innerHTML=badge(g.week,star);$('won-t').textContent=`You beat ${boss(g.week)[0]}!`;
   $('won-p').textContent=`It took you ${mmss(g.sec)}${star?', without Hint or Check, so your badge has the gold star':''}. The badge is yours to keep. The next boss arrives in ${ends()}.`;$('won').showModal()}
-function put(n,force){const i=sel;if(g.done)return;if(i<0)return say('Pick a triangle first.');if(g.given[i])return say('That number is a clue, so it stays.');
+function put(n,force){const i=sel;if(g.done)return;if(i<0)return say('Pick a cell first.');if(g.given[i])return say('That number is a clue, so it stays.');
   change(()=>{if(noting&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 const erase=()=>{if(sel>=0&&!g.given[sel])change(()=>{g.val[sel]=0;g.notes[sel]=0})};
 function back(){if(!undo.length||g.done)return;[g.val,g.notes]=JSON.parse(undo.pop());wrong.clear();ring=null;say('');finish();draw();save()}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
 function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,255));
-  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const s=d.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:18-s,why:`The rest of this diamond adds up to ${s}, so this one is ${18-s}.`}}}
-  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, only this one can hold ${n}.`}}
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const s=d.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:18-s,why:`The other 3 cells in this diamond add up to ${s}, so this one is ${18-s}.`}}}
+  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, this is the only cell that can hold ${n}.`}}
   const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already use every number except ${low(C[i])}.`};
   for(let t=0;t<90;t++){let why='The diamond totals and the squares together leave only',r=sums(C);if(!r){r=subsets(C);why='Pairs or triples in its squares, plus the totals, leave only'}if(r<=0)break;
     i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}

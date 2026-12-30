@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Color Dezoito</title>
-<meta name="description" content="Color Dezoito, a gentle Dezoito with eight colors in place of the numbers.">
+<meta name="description" content="Color Dezoito, a gentle Dezoito with 8 colors in place of the numbers.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -71,8 +71,8 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 @media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
 </style></head><body>
 <main>
-<header><div class="name"><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Color Dezoito</h1><p>Squares hold all 8 colors. Diamonds add up to 18.</p></div><button id="new" aria-label="Generate a new puzzle">New</button></header>
-<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
+<header><div class="name"><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Color Dezoito</h1><p>Squares hold all 8 colors. Diamonds add up to 18.</p></div><button id="new" aria-label="New puzzle">New</button></header>
+<div id="levels" role="group" aria-label="Level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
 <div id="plate" style="--ar:1.000"><svg id="board" viewBox="-20 -20 640 640" role="group" aria-label="Color Dezoito board"></svg></div>
 <div class="bar"><b id="name"></b><button id="nums" aria-pressed="false">Show numbers</button><span id="time" aria-label="Time"></span></div>
 <div id="side">
@@ -85,12 +85,12 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 </div>
 </main>
 <section id="how"><div><h2>How to play</h2><div class="two">
-<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: all 8 colors, no repeats</b>This board has nine overlapping squares. Each one surrounds a small dark block and has eight triangles.</p></div>
-<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each color has a number. The four triangles inside dashed lines add up to 18. A color may repeat if the triangles are in different squares.</p></div>
-<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>On the edge: partners make 9</b>Half a diamond has two triangles that add up to 9. So yellow always goes with purple, orange with blue, red with green, and pink with teal.</p></div>
+<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: all 8 colors, no repeats</b>This board has 9 overlapping squares. Each one has 8 cells around a small dark box.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each color has a number. The 4 cells inside dashed lines add up to 18. A color may repeat if the cells are in different squares.</p></div>
+<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>On the edge: partners make 9</b>A half-diamond has 2 cells that add up to 9. So yellow always goes with purple, orange with blue, red with green, and pink with teal.</p></div>
 <div><b>The colors</b><div id="key"></div></div>
 <p><b>Good to know.</b> A dark dot marks a clue, which can’t be changed. Show numbers puts each color’s number on the board. Mistakes stay hidden until the board is full, unless you press Check.</p>
-<p><b>New puzzles.</b> Pick a level from 1 to 4, then press New for a puzzle made on the spot. Levels 1 and 2 need only the simplest steps, and no level ever needs a guess. Each level keeps its own game in this browser.</p>
+<p><b>New puzzles.</b> Pick a level from 1 to 4, then press New for a puzzle made on the spot. Levels 1 and 2 need only the simplest steps, and no level ever needs a guess. Each level keeps its own game.</p>
 <p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes.</p>
 </div></div></section>
 <dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Level 1 is free, with as many new puzzles as you like. Levels 2 to 4 are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
@@ -227,7 +227,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
   
   const sq=ring,o=sel<0?'':sq?`M${P(sq.x-1,sq.y-1)}h200v200h-200z`:outline(DI[T[sel].di]),t=T[sel],p=t?`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z`:'';
   for(const[i,d]of[['ring0',o],['ring',o],['pick0',p],['pick',p]])$(i).setAttribute('d',d);
-  if(sel<0){$('sum').textContent='Pick a triangle';$('need').textContent='You will see its diamond’s total and what its squares still need.'}
+  if(sel<0){$('sum').textContent='Pick a cell';$('need').textContent='You will see its diamond’s total and what its squares still need.'}
   else{const d=DI[T[sel].di],tot=d.m.reduce((a,i)=>a+v[i],0),e=d.m.filter(i=>!v[i]).length;
     $('sum').innerHTML=d.m.map(i=>v[i]?chip(v[i]):'<i class="sw q">?</i>').join(' + ')+(e&&tot<d.total?` <span>${d.total-tot} more to make ${d.total}</span>`:` = ${tot}${e?` <span>needs ${d.total}</span>`:''}`);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).map(chip).join('')||'nothing');
@@ -258,7 +258,7 @@ function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
   say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'colors are':'color is'} wrong, marked with a cross.`)}}
-function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That color is a clue, so it stays.');
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a cell first.');if(G().given[i])return say('That color is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
@@ -270,11 +270,11 @@ function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
 function nextStep(v){const C=basic(v),had=d=>d.m.reduce((a,i)=>a+v[i],0);
-  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half diamond adds up to ${d.total}, so this one is ${cn(n)}.`:`The other three cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${cn(n)}.`}}}
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half-diamond adds up to ${d.total}, so this one is ${cn(n)}.`:`The other 3 cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${cn(n)}.`}}}
   for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, this is the only cell that can be ${cn(n)}.`}}
   const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
   let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already have every color except ${cn(low(C[i]))}.`};
-  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The open cells in this diamond must add up to ${d.total-had(d)}. With the colors their squares allow, only ${cn(low(D[j]))} works here.`}}
+  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The empty cells in this diamond must add up to ${d.total-had(d)}. With the colors their squares allow, only ${cn(low(D[j]))} works here.`}}
   for(let t=0;t<300;t++){let r=0,why='Combining nearby diamond totals with the squares leaves only';for(let k=1;k<=4&&!r;k++)r=sums(C,k);
     if(!r){r=subsets(C);why='Matching pairs or triples in a square, plus the diamond totals, leave only'}if(r<=0)break;
     i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${cn(low(C[i]))} here.`}}
@@ -311,7 +311,7 @@ function pictures(){const tri=(i,n)=>{const t=T[i];return `<path d="M${P(t.x,t.y
 const valid=S=>S?.slots?.[S.cur]&&Object.entries(S.slots).every(([k,s])=>/^[1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==T.length));
 function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(valid(o))S=o;else S.slots[1]=makeSlot('1');if(!OWNED){S.cur='1';if(!S.slots[1])S.slots[1]=makeSlot('1')}setTotals(G().sol);build();
-  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','New puzzle',()=>$('new').click())}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script></body></html>

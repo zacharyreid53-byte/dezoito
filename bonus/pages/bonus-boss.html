@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Boss Board</title>
-<meta name="description" content="One giant Dezoito puzzle a week, the same for every player.">
+<html lang="en"><head><meta charset="utf-8"><title>Boss Board | Dezoito</title>
+<meta name="description" content="Boss Board, one giant Dezoito puzzle a week, the same for everyone.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -61,12 +61,12 @@ dialog p{margin:12px 0}dialog svg{flex:none}.ex{display:flex;gap:14px;align-item
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t" tabindex="-1" autofocus>One boss a week</h2>
 <p>Every Monday a new boss moves in, on the biggest Dezoito board there is. Everyone gets the same one. Fill the whole board correctly before the week ends to beat the boss and keep its badge.</p>
-<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has eight triangles around a small box. They hold 1 to 8, once each.</p></div>
-<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has four triangles that add up to 18. A half on the edge pairs with the half straight across.</p></div>
-<p>The boss loses health with every triangle you fill, right or wrong, so its health never gives a mistake away. Logic alone gets you to the end.</p>
+<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has 8 cells around a small dark box. They hold 1 to 8, with no repeats.</p></div>
+<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has 4 cells that add up to 18. A half-diamond on the edge wraps around to join the one straight across.</p></div>
+<p>The boss loses health with every cell you fill, right or wrong, so its health never gives a mistake away. Every boss can be beaten by logic, with no guessing.</p>
 <p><b>Take your time.</b> Your board is saved on this device, so you can come back to it all week. On a phone, tapping the board moves in closer, and Zoom shows all of it again.</p>
 <p><b>The star.</b> Beat the boss without Hint or Check and its badge gets a gold star.</p>
-<button id="how-x">Got it</button><button id="restart" class="plain">Clear my board and start over</button></dialog>
+<button id="how-x">Done</button><button id="restart" class="plain">Restart</button></dialog>
 <dialog id="badges" aria-labelledby="badges-t"><h2 id="badges-t" tabindex="-1" autofocus>Your badges</h2><p id="tally"></p><ul id="shelf"></ul><button id="badges-x">Done</button></dialog>
 <dialog id="won" aria-labelledby="won-t"><svg id="medal" viewBox="0 0 140 140" aria-hidden="true"></svg><h2 id="won-t" tabindex="-1" autofocus></h2><p id="won-p"></p><button id="won-x">Done</button></dialog>
 <script>{
@@ -234,10 +234,10 @@ let said=false;
 function say(t,label,fn){said=!!t;const m=$('msg');m.textContent='';if(!t)return;const p=document.createElement('p');p.textContent=t;m.append(p);if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
 function tell(){const p=document.createElement('p'),b=document.createElement('b'),v=g.val;let t;
   if(g.done){b.textContent=`Beaten in ${mmss(g.sec)}`;t=g.week==today()?`The next boss arrives in ${ends()}.`:''}
-  else if(sel<0){b.textContent='Pick a triangle';t=`${v.filter(x=>!x).length} to go. Time so far: ${mmss(g.sec)}.`}
+  else if(sel<0){b.textContent='Pick a cell';t=`${v.filter(x=>!x).length} to go. Time so far: ${mmss(g.sec)}.`}
   else{const d=DI[T[sel].di],e=d.m.filter(i=>!v[i]).length;b.textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`, needs 18`:` = ${d.m.reduce((a,i)=>a+v[i],0)}`);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
-    t=(q.length==2?`Squares still need ${q[0]}, and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'In no square, only the diamond.')+(d.wrap?' Pairs across the board.':'')}
+    t=(q.length==2?`Its squares still need ${q[0]}, and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'In no square, only the diamond.')+(d.wrap?' Wraps across the board.':'')}
   p.append(b,t);$('msg').replaceChildren(p)}
 // On a small screen the triangles are too small to tap well, so the first tap moves in on that spot.
 const small=()=>$('view').clientWidth/N<44;
@@ -255,14 +255,14 @@ function finish(){if(g.val.some(x=>!x))return;const w=findWrong();
   g.done=true;sel=-1;undo=[];zoom(false);document.body.classList.add('over');$('board').classList.add('won');wins={...wins,...read(WINS)};const star=!g.hints&&!g.checks;wins[g.week]=wins[g.week]||g.sec+':'+(star?1:0);write(WINS,wins);save();confetti();
   $('medal').innerHTML=badge(g.week,star);$('won-t').textContent=`You beat ${boss(g.week)[0]}!`;
   $('won-p').textContent=`It took you ${mmss(g.sec)}${star?', without Hint or Check, so your badge has the gold star':''}. The badge is yours to keep. The next boss arrives in ${ends()}.`;$('won').showModal()}
-function put(n,force){const i=sel;if(g.done)return;if(i<0)return say('Pick a triangle first.');if(g.given[i])return say('That number is a clue, so it stays.');
+function put(n,force){const i=sel;if(g.done)return;if(i<0)return say('Pick a cell first.');if(g.given[i])return say('That number is a clue, so it stays.');
   change(()=>{if(noting&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 const erase=()=>{if(sel>=0&&!g.given[sel])change(()=>{g.val[sel]=0;g.notes[sel]=0})};
 function back(){if(!undo.length||g.done)return;[g.val,g.notes]=JSON.parse(undo.pop());wrong.clear();ring=null;say('');finish();draw();save()}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
 function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,255));
-  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const s=d.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:18-s,why:`The rest of this diamond adds up to ${s}, so this one is ${18-s}.`}}}
-  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, only this one can hold ${n}.`}}
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const s=d.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:18-s,why:`The other 3 cells in this diamond add up to ${s}, so this one is ${18-s}.`}}}
+  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, this is the only cell that can hold ${n}.`}}
   const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already use every number except ${low(C[i])}.`};
   for(let t=0;t<90;t++){let why='The diamond totals and the squares together leave only',r=sums(C);if(!r){r=subsets(C);why='Pairs or triples in its squares, plus the totals, leave only'}if(r<=0)break;
     i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}

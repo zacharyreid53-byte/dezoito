@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Octagon Dezoito</title>
+<html lang="en"><head><meta charset="utf-8"><title>Octagon | Dezoito</title>
 <script>// These games are unlocked on the main page, which notes here whether they are open.
 {let open;try{open=localStorage.getItem('dezoito-shapes-open')}catch{}if(open!='1')location.replace('./#shaped-play')}</script>
-<meta name="description" content="Octagon Dezoito, a number logic puzzle game like sudoku.">
+<meta name="description" content="Dezoito on a board of octagons.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -67,11 +67,11 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main>
-<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Octagon Dezoito</h1><p>Each octagon: 1 to 8, once each. Dark spots show what the triangles touching them add up to.</p></div>
-<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div></header>
-<div id="mode" role="group" aria-label="Edition"><button id="b-s">Small</button><button id="b-l">Large</button></div>
-<button id="new">Generate a new puzzle</button>
-<div id="plate"><svg id="board" viewBox="-306 -306 612 612" role="group" aria-label="Octagon Dezoito board"></svg></div>
+<header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Octagon</h1><p>Octagons hold 1 to 8. Dark spots show what the cells touching them add up to.</p></div>
+<div id="levels" role="group" aria-label="Level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div></header>
+<div id="mode" role="group" aria-label="Board"><button id="b-s">Small</button><button id="b-l">Large</button></div>
+<button id="new">New puzzle</button>
+<div id="plate"><svg id="board" viewBox="-306 -306 612 612" role="group" aria-label="Octagon board"></svg></div>
 <div class="bar"><b id="name"></b><button id="zoom" aria-pressed="false">Zoom</button><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>
@@ -82,13 +82,13 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 </div>
 </main>
 <section id="how"><div><h2>How to play</h2><div class="two">
-<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every octagon: 1 to 8, no repeats</b>Each bold outline holds eight triangles, one for each number.</p></div>
-<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every dark square: 18</b>The four triangles touching it add up to 18. They sit in different octagons, so numbers may repeat, as in 3 + 8 + 3 + 4.</p></div>
-<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every shared side: 9</b>Where two octagons meet, the triangles on each side of the line add up to 9.</p></div>
-<p><b>The rim.</b> A half square on the edge touches only two triangles, so it needs half of 18, which is 9. Triangles on the outside edge with no dark spot have no total. Nothing wraps around.</p>
-<p><b>Two boards.</b> Small has 9 octagons and large has 16. On a phone, large has a Zoom button, and you drag the board to move around.</p>
-<p><b>New puzzles.</b> Pick a level from 1 to 4, then press Generate. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two triangles you can work out straight from the clues, and no level needs a guess.</p>
-<p><b>Keys.</b> 1 to 8 fills a triangle, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. An octagon turns teal once all eight triangles are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
+<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every octagon: 1 to 8, no repeats</b>Each bold outline holds 8 cells, one for each number.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every dark square: 18</b>The 4 cells touching it add up to 18. They sit in different octagons, so numbers may repeat, as in 3 + 8 + 3 + 4.</p></div>
+<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every shared side: 9</b>Where two octagons meet, the 2 cells on either side of the line add up to 9.</p></div>
+<p><b>The edge.</b> A half square on the edge touches only 2 cells, so it needs half of 18, which is 9. Cells on the outside edge with no dark spot have no total. Nothing wraps around.</p>
+<p><b>Two boards.</b> Small has 9 octagons and Large has 16. On a phone, Large has a Zoom button, and you drag the board to move around.</p>
+<p><b>New puzzles.</b> Pick a level from 1 to 4, then press New puzzle. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least 2 cells you can work out straight away, and no level needs a guess.</p>
+<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. An octagon turns teal once all 8 cells are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game.</p>
 </div></div></section>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>{
@@ -204,13 +204,13 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]),o
     e.setAttribute('aria-label',`Octagon row ${OCT[t.oct].r+1}, column ${OCT[t.oct].c+1}, ${['right','lower right','bottom','lower left','left','upper left','top','upper right'][t.j]}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);
     e.tabIndex=i==(sel<0?0:sel)?0:-1});
   $('ring').setAttribute('d',sel<0?'':outline(ring||SUM[T[sel].sum]||OCT[T[sel].oct]));
-  if(sel<0){$('sum').textContent='Pick a triangle';$('need').textContent='You will see its total and the numbers its octagon still needs.'}
+  if(sel<0){$('sum').textContent='Pick a cell';$('need').textContent='You will see its total and the numbers its octagon still needs.'}
   else{const s=SUM[T[sel].sum],o=OCT[T[sel].oct].m,q=[1,2,3,4,5,6,7,8].filter(n=>!o.some(i=>v[i]==n)).join(' ');
     $('sum').textContent=s?s.m.map(i=>v[i]||'?').join(' + ')+(s.m.some(i=>!v[i])?`, needs ${s.total}`:` = ${total_(s)}`):'No total here';
-    $('need').textContent=(q?`Its octagon still needs ${q}.`:'Its octagon is full.')+(s?'':' This triangle is on the outside edge, so only its octagon counts.')}
-  $('name').textContent=(bd(S.cur)=='l'?'Large':'Small')+', level '+lv(S.cur);
+    $('need').textContent=(q?`Its octagon still needs ${q}.`:'Its octagon is full.')+(s?'':' This cell is on the outside edge, so only its octagon counts.')}
+  $('name').textContent=(bd(S.cur)=='l'?'Large':'Small')+' Level '+lv(S.cur);
   for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'sl')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));
-  $('new').textContent=`Generate a new ${label(S.cur)} puzzle`;$('notes').setAttribute('aria-pressed',S.notes);
+  $('new').textContent='New puzzle';$('notes').setAttribute('aria-pressed',S.notes);
   $('zoom').hidden=bd(S.cur)!='l';$('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
@@ -240,7 +240,7 @@ function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
   say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
   else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
-function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a cell first.');if(G().given[i])return say('That number is a clue, so it stays.');
   change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
@@ -250,11 +250,11 @@ function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
 function nextStep(v){const C=basic(v),had=s=>s.m.reduce((a,i)=>a+v[i],0);
-  for(const s of SUM){const e=s.m.filter(i=>!v[i]);if(e.length==1){const n=s.total-had(s);return{i:e[0],n,sum:s,why:s.m.length==2?`These two triangles add up to 9, so this one is ${n}.`:`The other three triangles touching this dark square add up to ${had(s)}, so this one is ${n}.`}}}
-  for(const o of OCT)for(let n=1;n<=N;n++){if(o.m.some(i=>v[i]==n))continue;const w=o.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sum:o,why:`In the outlined octagon, this is the only triangle that can hold ${n}.`}}
+  for(const s of SUM){const e=s.m.filter(i=>!v[i]);if(e.length==1){const n=s.total-had(s);return{i:e[0],n,sum:s,why:s.m.length==2?`These 2 cells add up to 9, so this one is ${n}.`:`The other 3 cells touching this dark square add up to ${had(s)}, so this one is ${n}.`}}}
+  for(const o of OCT)for(let n=1;n<=N;n++){if(o.m.some(i=>v[i]==n))continue;const w=o.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sum:o,why:`In the outlined octagon, this is the only cell that can hold ${n}.`}}
   const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
   let i=one();if(i>=0)return{i,n:low(C[i]),sum:OCT[T[i].oct],why:`Its octagon already uses every number except ${low(C[i])}.`};
-  for(const s of SUM){const D=C.slice();if(total(D,s)<0)continue;const j=s.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),sum:s,why:`The open triangles in this group must add up to ${s.total-had(s)}. With the numbers their octagons allow, only ${low(D[j])} works here.`}}
+  for(const s of SUM){const D=C.slice();if(total(D,s)<0)continue;const j=s.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),sum:s,why:`The empty cells in this group must add up to ${s.total-had(s)}. With the numbers their octagons allow, only ${low(D[j])} works here.`}}
   for(let t=0;t<300;t++){let r=0,why='Combining nearby totals with the octagons leaves only';for(let k=1;k<=4&&!r;k++)r=sums(C,k);
     if(!r){r=subsets(C);why='Matching pairs or triples in an octagon, plus the totals, leave only'}if(r<=0)break;
     i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
@@ -292,7 +292,7 @@ function pictures(){use(SMALL);const tri=(i,n,f)=>`<path d="${path(T[i].p)}" fil
 const valid=d=>d?.slots?.[d.cur]&&Object.entries(d.slots).every(([k,s])=>/^[sl][1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==geo(k).T.length));
 function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(valid(o)){S=o;S.last=S.last||{}}else S.slots.s1=makeSlot('s1');use(geo(S.cur));build();
-  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','New puzzle',()=>$('new').click())}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }</script></body></html>
