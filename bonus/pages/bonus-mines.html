@@ -45,7 +45,7 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 @media(min-width:900px){main{max-width:1060px;grid-template-columns:minmax(0,660px) minmax(0,340px);gap:12px 28px;padding:24px 16px;grid-template-rows:repeat(5,auto) 1fr;justify-content:center}#plate{grid-column:1;grid-row:1/7;max-width:calc(100vh - 48px);width:100%;align-self:start;justify-self:end}h1{font-size:40px}#msg{align-self:start}}
 </style></head><body>
 <main>
-<header><a class="back" href="./#extras" aria-label="Back to Extras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Minesweeper</h1><button id="b-how" aria-label="How to play">?</button></header>
+<header><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Minesweeper</h1><button id="b-how" aria-label="How to play">?</button></header>
 <div id="pick"><div id="size" class="seg" role="group" aria-label="Board"><button id="b-j">Junior</button><button id="b-c">Classic</button></div>
 <div id="lv" class="seg" role="group" aria-label="Level"><button id="l1" aria-label="Level 1">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4">4</button></div></div>
 <div id="plate"><svg id="board" role="group" aria-label="Board"></svg></div>
@@ -53,7 +53,7 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div id="mode" class="seg" role="group" aria-label="What a tap does"><button id="m-open">Open</button><button id="m-flag"><svg viewBox="-20 -26 44 50" width="22" height="24" aria-hidden="true"><path d="M-10 22V-22" stroke="currentColor" stroke-width="5" fill="none"/><path d="M-10-22L18-10L-10 3Z" fill="#e0245e"/></svg>Flag</button></div>
 <div id="msg" role="status"></div>
 </main>
-<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">Unlock Minesweeper</h2><p>Junior, level 1 is free, with as many new boards as you like. The Classic board and levels 2 to 4 need the unlock.</p><button id="trial-go">See the unlock</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
+<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Junior, level 1 is free, with as many new boards as you like. The Classic board and levels 2 to 4 are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t">How to play</h2>
 <p>Open every triangle that is safe. The rest hide mines.</p>
 <div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A dark box</b> says how many of the 8 triangles in its square are mines. Squares overlap. A small box with no number gives no clue.</p></div>

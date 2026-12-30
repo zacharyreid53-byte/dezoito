@@ -1,14 +1,16 @@
-# Adds the Extras page to a built page that already has Friends, and puts its games next to it.
-# Extras takes the place of Freestyle in the menu and holds three things, each with its own unlock:
+# Adds the Arcade page to a built page that already has Friends, and puts its games next to it.
+# The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds three things, each with its own unlock:
 # Freeplay (Freestyle's new name; it comes with the monthly subscription), Minesweeper (free to try) and Shaped Play (six games on a page of their own).
 # Usage: add.py index.html   (run it before payments/page/add.py)
-# window.DZPAID({free,mines,shapes}) or the unlock code opens them. Until buying works, keep this off the real site.
+# window.DZPAID({free,mines,shapes}) or the unlock code opens them. Locked parts say "Coming soon", with no price, until
+# payments/ shows that item's -buy part (removes its hidden attribute); then they turn into the offer by themselves.
 import sys,os,glob,shutil
 p=sys.argv[1];d=os.path.dirname(os.path.abspath(__file__));s=open(p).read()
 def sub(a,b):
     global s
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
-PRICE='$1.99'
+if 'id="extras"' in s: sys.exit(print('already has it'))
+NAME='Arcade';PRICE='$1.99'
 s=s.replace('Freestyle','Freeplay')   # the word players see; code names are in small letters
 SHAPES=[('rokko','Rokko','Hexagons, with 1 to 6 around every dot'),('octagon','Octagon','Totals of 18 and 9 between octagons'),
  ('heart','Heart','Dezoito on a heart-shaped board'),('fish','Fish','A small board for a quick game'),('cat','Cat','The biggest shape, with ears'),
@@ -18,20 +20,21 @@ ICON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="curren
 # Freeplay's button keeps its id and its lock, but moves from the menu into the page.
 i=s.index('<button id="b-free">');FREE=s[i:s.index('</button>',i)+9];assert FREE.endswith('Freeplay</button>')
 SHUFFLE=FREE[len('<button id="b-free">'):FREE.index('</svg>')+6]
-sub(FREE,f'<button id="b-extras">{ICON}<path d="M3.500 3.500h7v7h-7zM13.500 13.500h7v7h-7zM3.500 13.500h7v7h-7zM17 3v8M13 7h8"/></svg>Extras</button>')
-unlock=lambda id,what,f='':f'<button id="{id}" class="un" aria-haspopup="dialog" aria-label="Unlock {what} for {PRICE}">{KEY}Unlock {f}{PRICE}</button>'
+sub(FREE,f'<button id="b-extras">{ICON}<path d="M3.500 3.500h7v7h-7zM13.500 13.500h7v7h-7zM3.500 13.500h7v7h-7zM17 3v8M13 7h8"/></svg>{NAME}</button>')
+LOCKED=lambda f:f'<span class="un"><span class="wait">Coming soon</span><span class="offer">{f}</span></span>'
+unlock=lambda id,what,f='':f'<button id="{id}" class="un" data-name="{what}" aria-haspopup="dialog">{KEY}{LOCKED(f"Unlock {f}{PRICE}")}</button>'
 card=lambda k,pic,name,text,acts:f'<li id="x-{k}" class="locked"><div class="pic">{pic}</div><h3>{name}</h3><p>{text}</p><div class="acts">{acts}</div></li>'
 img=lambda k:f'<img src="bonus-{k}.svg" alt="">'
-extras='<section id="extras"><div><h2>Extras</h2><ul id="ex-list">'+''.join([
- card('free',SHUFFLE,'Freeplay','Endless new puzzles on every board and level.',f'<button id="b-free">{KEY}<span class="un">Unlock for {PRICE} a month</span><span class="pl">Play</span></button>'),
+extras='<section id="extras"><div><h2>'+NAME+'</h2><ul id="ex-list">'+''.join([
+ card('free',SHUFFLE,'Freeplay','Endless new puzzles on every board and level.',f'<button id="b-free">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}<span class="pl">Play</span></button>'),
  card('mines',img('mines'),'Minesweeper','Find the mines by logic, never by luck.',f'<a id="go-mines" class="go" href="bonus-mines.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mines','Minesweeper')),
  card('shapes',img('heart'),'Shaped Play','Six games on boards of other shapes.','<button id="go-shapes"><span class="un">See the games</span><span class="pl">Play</span></button>'+unlock('un-shapes','Shaped Play'))])+'</ul></div></section>'
 games=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in SHAPES)
-shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to Extras">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Six puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
+shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Six puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
 sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
 # One lock window each, built like the ones for Freeplay and Traditional. payments/ fills and shows the -buy part.
 window=lambda k,name,text:f'''<dialog id="{k}" class="unl" aria-labelledby="{k}-t"><div class="top"><h2 id="{k}-t">{name}</h2><button id="{k}-x" class="x">Done</button></div>
-<p>{text} Games here are saved only on this device and don’t count in your stats.</p><div id="{k}-buy" hidden></div><p class="soon">It will be one payment of {PRICE}. It isn’t on sale yet.</p>
+<p>{text} Games here are saved only on this device and don’t count in your stats.</p><div id="{k}-buy" hidden></div><p class="soon">Coming soon. It isn’t on sale yet.</p>
 <form id="{k}-f"><label for="{k}-c">Unlock code</label><div><input id="{k}-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="{k}-m" role="status"></p></form></dialog>
 '''
 sub('<dialog id="fair"',window('mines','Minesweeper','Both boards and all four levels, with as many new boards as you like. Junior, level 1 is always free.')
@@ -48,12 +51,16 @@ function showExtras(){$('b-extras').toggleAttribute('aria-current',view()=='extr
 sub("$('b-pals').toggleAttribute('aria-current',view()=='pals');","$('b-pals').toggleAttribute('aria-current',view()=='pals');showExtras();")
 sub("for(const w of ['pro','trad'])$(w+'-f')","""// A locked Freeplay opens its window right here; an open one goes home to its puzzle.
 $('extras').addEventListener('click',e=>{if(e.target.closest('#b-free')&&!canFree()&&!begun()){e.stopPropagation();freestyle(lastLevel())}},true);
+// On sale once payments/ shows an item's offer: the buttons turn from Coming soon into the price.
+for(const[k,b]of[['free','pro-buy'],['mines','mines-buy'],['shapes','shapes-buy']]){const e=$(b),f=()=>{const on=!e.hidden;for(const x of [$('x-'+k),k=='shapes'&&$('shaped')])if(x)x.classList.toggle('sale',on);
+  for(const x of document.querySelectorAll(k=='mines'?'#un-mines':k=='shapes'?'#un-shapes,#un-all':'none'))x.setAttribute('aria-label',on?`Unlock ${x.dataset.name} for PRICE`:x.dataset.name+', coming soon')};new MutationObserver(f).observe(e,{attributes:true});f()}
 const lockExtra=k=>{$(k+'-m').textContent='';$(k).showModal()};$('un-mines').onclick=()=>lockExtra('mines');$('un-shapes').onclick=$('un-all').onclick=()=>lockExtra('shapes');
 $('sh-list').onclick=e=>{if(e.target.closest('a')&&!owns('shapes')){e.preventDefault();lockExtra('shapes')}};
 // The free Minesweeper board sends players here for the rest.
 if(location.hash=='#minesweeper')setTimeout(()=>{history.replaceState(null,'','#extras');page('extras',true);if(!owns('mines'))lockExtra('mines')});
 for(const w of ['pro','trad','mines','shapes'])$(w+'-f')""")
 sub("if(w=='trad')go(wanted);else if(menu()","if(w=='mines'||w=='shapes')return draw();if(w=='pro'&&view()=='extras')page('');if(w=='trad')go(wanted);else if(menu()")
+sub('for PRICE`',f'for {PRICE}`')
 open(p,'w').write(s)
 o=os.path.dirname(os.path.abspath(p))
 for f in glob.glob(d+'/pages/*'):shutil.copy(f,o)

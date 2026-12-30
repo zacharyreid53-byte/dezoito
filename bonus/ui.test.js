@@ -6,6 +6,11 @@ p.on('pageerror',e=>{bad++;console.log('ERR',p.url(),e.message)});const asked=[]
 const shot=n=>out&&p.screenshot({path:`${out}/${n}.png`}),see=q=>p.isVisible(q),pay=o=>p.evaluate(o=>DZPAID({free:false,mines:false,shapes:false,...o}),o),cur=()=>p.evaluate(()=>[...document.querySelectorAll('#tabs [aria-current]')].map(e=>e.id).join()),hash=()=>new URL(p.url()).hash,wide=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
 await p.goto(U);await p.waitForTimeout(400);await shot('home');ok('four menu buttons',await p.locator('#tabs button').count()==4);ok('no "Freestyle" left',!(await p.content()).includes('Freestyle<'));
 await p.tap('#b-extras');await p.waitForTimeout(200);ok('Extras opens',hash()=='#extras'&&await see('#ex-list')&&!(await see('#start')));ok('three options',await p.locator('#ex-list>li').count()==3);ok('no sideways scroll',!(await wide()));ok('button words fit',await p.evaluate(()=>[...document.querySelectorAll('.acts>*')].every(e=>e.scrollWidth<=e.clientWidth)));ok('menu marks Extras only',await cur()=='b-extras');await shot('locked');
+// Not on sale: no prices anywhere. On sale: each item's own buttons change.
+const offers=()=>p.evaluate(()=>['x-free','x-mines','x-shapes'].map(i=>+document.getElementById(i).innerText.includes('$')).join(''));
+const sale=on=>p.evaluate(on=>{for(const k of ['pro','mines','shapes'])document.getElementById(k+'-buy').hidden=!on},on);
+if(!U.includes('8124')){ok('no price while not on sale',await offers()=='000'&&(await p.innerText('#extras')).match(/Coming soon/g).length==3)}
+await sale(false);await p.waitForTimeout(50);ok('coming soon',await offers()=='000');await p.evaluate(()=>{document.getElementById('mines-buy').hidden=false});await p.waitForTimeout(50);ok('one on sale changes only itself',await offers()=='010');await sale(true);await p.waitForTimeout(50);ok('all on sale',await offers()=='111');ok('offer words fit',await p.evaluate(()=>[...document.querySelectorAll('.acts>*')].every(e=>e.scrollWidth<=e.clientWidth)));await shot('selling');await sale(false);
 // Three windows, three locks
 await p.tap('#b-free');ok('Freeplay window',await see('#pro')&&await see('#extras'));await p.tap('#pro .x');
 for(const [k,btn] of [['mines','#un-mines'],['shapes','#un-shapes']]){await p.tap(btn);ok(k+' window',await see('#'+k));if(k=='mines')await shot('window');
