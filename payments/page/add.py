@@ -8,6 +8,11 @@ def sub(a,b):
 r=lambda n:open(d+'/'+n).read()
 # The game itself asks window.DZPAID what is paid for. It only lacks a way to repeat the daily's news for a late listener.
 sub('const hot=window.claude?.hot;',"window.DZ.daily=()=>tell('show');\nconst hot=window.claude?.hot;")
+# Once puzzles 3 to 50 are on sale, 2 of each level are free. A page that already says so is left alone.
+if 'const FREE=2,' not in s:sub('const FREE=5,','const FREE=2,')
+# The lock windows said that nothing was on sale.
+sub('This is a premium feature, and it isn’t on sale yet.','It comes with the monthly subscription, together with the daily leaderboards.')
+sub('to 50 will be a one-time purchase, and they aren’t on sale yet.','to 50 are a one-time purchase.')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');s=s[:i]+r('leaderboard.css')+s[i:]
 sub('<dialog id="settings"','<dialog id="lb" aria-labelledby="lb-t"><div class="top"><h2 id="lb-t">Leaderboard</h2><button id="lb-x" class="x" aria-label="Close leaderboard">Done</button></div><div id="lb-in"></div></dialog><dialog id="settings"')
 sub('</body></html>','<script>'+r('leaderboard.js').replace('__API__',api)+'</script></body></html>')

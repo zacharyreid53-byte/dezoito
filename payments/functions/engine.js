@@ -83,6 +83,7 @@ function generate(level){const[lo,hi,cap]=LV[level];for(let tries=0;;tries++){
   if(most(g)>cap)continue;
   for(const i of cells){if(n<=goal&&(n<=lo||!easy()))break;take(i)}
   if(n>=lo&&n<=hi&&(tries>3||!easy()))return{level,given:g,sol}}}
-// Puzzle of the day: classic board, level 2. Changing anything above changes the puzzle for a given date.
-const DAILY=2;
-function daily(date){use(CLASSIC);rnd=seeded('dezoito '+date);try{return generate(DAILY)}finally{rnd=Math.random}}
+// Puzzle of the day: classic board, level 2 or 3, picked from the date alone (always 2 before 2026-12-31).
+// Changing anything above changes the puzzle for a given date.
+const dailyLevel=date=>date<'2026-12-31'||seeded('dezoito level '+date)()<.5?2:3;
+function daily(date){const l=dailyLevel(date);use(CLASSIC);rnd=seeded('dezoito '+date);try{return generate(l)}finally{rnd=Math.random}}
