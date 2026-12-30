@@ -8,5 +8,6 @@ ok('the site knows it is in the app',await ev(`sessionStorage.getItem('dezoito-a
 await ev(id('b-extras')+'.click()');await sleep(1500);shot('2-arcade');ok('no prices in the Arcade',!/\$\d/.test(await ev('document.body.innerText')));
 await ev(id('trad')+'.showModal()');await sleep(1000);shot('3-locked');ok('no price or buy button',!/\$\d/.test(await ev(id('trad')+'.innerText')),await ev(id('trad')+'.innerText'));await shut();
 await ev(id('b-d')+'.click()');await sleep(800);await ev(id('start')+'.click()');await sleep(2500);shot('4-daily');ok('the daily plays',await ev(`document.documentElement.classList.contains('play')`));
+const buy=execSync(`adb shell "am start -W -a android.intent.action.VIEW -d 'dezoito://buy?state=abc'"`).toString();await sleep(9000);shot('6-buy');{const u=(await pages()).map(p=>p.url);ok('buying hands back an answer',u.some(x=>/[?&](no)?play=[^&]+&state=abc/.test(x)),u.join(' ')+' '+buy)}
 await ev(id('me')+'.click()');await sleep(2500);await ev(`${id('me-age')}.click()`);await ev(id('me-go')+'.click()');await sleep(12000);shot('5-sign-in');const u=(await pages()).map(p=>p.url);ok('Google sign-in opens',u.some(x=>x.startsWith('https://accounts.google.com')),u.map(x=>x.slice(0,80)).join(' '));
 console.log(bad?bad+' PROBLEMS':'all ok');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
