@@ -87,7 +87,7 @@ async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await
   if(active(d,Date.now()))return manage(uid,b,u,home);
   const free=!d.trialUsed;
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay, Climb and Boss Board'}}}],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay and Climb'}}}],
     subscription_data:{metadata:{uid},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
