@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Dezoito",
+  "short_name": "Dezoito",
+  "description": "A number puzzle: every square holds 1 to 8 once, every diamond adds up to 18.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d4f9e",
+  "theme_color": "#0d4f9e",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

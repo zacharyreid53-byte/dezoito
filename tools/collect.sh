@@ -6,4 +6,6 @@ cd "$(dirname "$0")/.."; rm -rf dist; mkdir dist; shopt -s nullglob
 cp *.html *.js *.css *.mp3 *.png *.svg *.ico *.woff2 *.webmanifest dist/
 # The offers go in last, over whatever version of the game is in index.html, so index.html itself stays without them.
 python3 payments/page/add.py dist/index.html payments/page /api
+# Icons, Home Screen app and offline copy. Always last: the offline copy lists the finished files.
+python3 app/add.py dist
 ls dist
