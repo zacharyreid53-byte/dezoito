@@ -12,7 +12,7 @@ let user=null,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=f
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,move=(d,n)=>{const[y,m,q]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,q+n));return t.toISOString().slice(0,10)};
 const pretty=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('en-US',{month:'long',day:'numeric'})};
-const TERMS=first=>(first?'Free for 30 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time under your profile icon.';
+const TERMS=first=>(first?'Free for 7 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time under your profile icon.';
 const fine=t=>el('p',{className:'lb-fine'},t+' ',el('a',{href:'terms.html',textContent:'Terms'}));
 async function api(what,body={},keep){const t=await(await acc).token();if(!t)throw Error('login');
   const r=await fetch(API+'/'+what,{method:'POST',keepalive:!!keep,headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'server'),{status:r.status});return j}
@@ -24,7 +24,8 @@ function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{use
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
 // The Arcade games' names, as players see them. The server has its own in ITEMS, and terms.html names them too.
 const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||ONCE.some(k=>mine[k]));
-function member(m){put(MEM,m);window.DZPAID?.({free:m?.until>Date.now(),...Object.fromEntries(ONCE.map(k=>[k,!!m?.[k]]))})}
+// The subscription opens the Arcade games too, while it runs; puzzles 3 to 50 are always a purchase of their own.
+function member(m){put(MEM,m);const on=m?.until>Date.now();window.DZPAID?.({free:on,...Object.fromEntries(ONCE.map(k=>[k,!!m?.[k]||on&&k in GAMES]))})}
 member(get(MEM));
 
 // Timing the daily
@@ -64,8 +65,8 @@ function offer(){const w=wins.last,first=mine?mine.trial:true,won=!!w&&w.date==d
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it without help, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
-    el('p',{textContent:'You’ll also unlock Freeplay, with endless new puzzles on every board and level, and Climb, where the boards get harder and you have three lives.'}),
-    ...HIDE?instead():[btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
+    el('p',{textContent:'You’ll also unlock Freeplay, Climb, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
+    ...HIDE?instead():[btn(first?'Start my free week':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':' You’ll sign in with Google first.'))]]}
 const WHY={casual:'You used Hint, Check or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
 function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];const d=data,y=d.you,today=d.date==day;
@@ -92,7 +93,7 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
 const TRAD='$4.99',EXTRA='$1.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
-says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, and the daily leaderboards.');
+says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, the daily leaderboards, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
 says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subscription at once, and anything you bought is gone for good.'});$('me-sure')?.querySelector('p')?.after(lose);
@@ -102,7 +103,7 @@ const on=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric'})
 function plans(){plan.hidden=!any();if(plan.hidden)return plan.replaceChildren();const own=[mine.trad&&'Traditional puzzles 3 to 50',...Object.keys(GAMES).map(k=>mine[k]&&GAMES[k])].filter(Boolean);
   // Someone with a redeem code owns everything. A subscription that they had before keeps running until they cancel it.
   const paid=mine.paid??mine.active;if(mine.gift)return plan.replaceChildren(...[el('p',{textContent:'Everything in Dezoito is unlocked in your account, for good.'}),paid&&!mine.ends?el('p',{textContent:'You’re still paying for a subscription that you no longer need. You can cancel it here.'}):null,paid?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean));
-  plan.replaceChildren(...[mine.active?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card '+(HIDE?'on the Dezoito website.':'under Manage subscription.'):mine.status=='trialing'?`Your free month runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
+  plan.replaceChildren(...[mine.active?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card '+(HIDE?'on the Dezoito website.':'under Manage subscription.'):mine.status=='trialing'?`Your free trial runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
     own.length?el('p',{textContent:`You own ${own.length>1?own.slice(0,-1).join(', ')+' and ':''}${own.at(-1)}.`}):null,mine.active?HIDE?el('p',{textContent:'To change or cancel your subscription, open the Dezoito website and tap the profile icon there.'}):btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
 // Redeem codes: one form under the profile icon, and the Unlock code boxes take them too. A code belongs to a login, so a player who isn't
 // signed in gets the login window first, and the code is used right after.
@@ -122,9 +123,9 @@ makeB.onclick=async()=>{makeB.disabled=true;madeM.textContent='';try{const{code}
 function codes(){codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!mine?.maker)madeM.replaceChildren();
   let c=null;try{c=sessionStorage.getItem(CODE)}catch{}if(c&&user){try{sessionStorage.removeItem(CODE)}catch{}redeem(c,codeM)}}
 function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...HIDE?instead():k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
-  set('pro-buy',btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
+  set('pro-buy',btn(first?'Start my free week':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
-  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One payment, not a subscription.'+extra))}
+  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One payment, and it’s yours for good. The subscription opens it too, while you subscribe.'+extra))}
 
 // The Arcade's buttons say their prices; in the app they only say that a game is locked.
 if(HIDE){for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
@@ -135,7 +136,7 @@ const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),go
 const wait=async f=>{await join();for(let n=0;n<8&&!f();n++){await later(1500);mine=null;await look()}return f()};
 const thanks=(id,k,yes,soon)=>wait(()=>mine?.[k]).then(on=>{const d=$(id);if(!d)return;for(const e of d.querySelectorAll(':scope>:not(.top)'))e.style.display='none';d.append(el('p',{id:'lb-thanks',textContent:on?yes:soon}));if(!d.open)d.showModal()}).catch(e=>console.warn('leaderboard',e.message));
 const land=tab=>{if(location.search)history.replaceState(null,'',location.pathname);const b=$(tab);if(b&&!b.hasAttribute('aria-current'))b.click();if(from?.at&&from.tab==tab&&location.hash!=from.at)location.hash=from.at};
-if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! Freeplay, Climb and the daily leaderboards are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
+if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! The daily leaderboards and every Arcade game are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
   else{open();if(back=='1')wait(()=>mine?.active).then(on=>{note=on?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}}
 else if(got!=null){const game=Object.hasOwn(GAMES,got)?GAMES[got]:null;land(from?.tab||(game?'b-extras':'b-trad'));if(game)thanks(got,got,`Thank you! ${game} is unlocked, for good.`,`Thank you! ${game} is on its way. Reload in a minute if it hasn’t opened.`);
   else if(got=='1')thanks('trad','trad','Thank you! All 576 puzzles are unlocked, on every board and level, for good.','Thank you! Your puzzles are on their way. Reload in a minute if they haven’t opened.')}
