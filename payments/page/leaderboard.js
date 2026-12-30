@@ -15,7 +15,7 @@ async function sure(f){for(let n=0;;n++)try{return await f()}catch(e){if(e.statu
 // Logins. account.js is only fetched for players who are signed in, or who ask to be.
 function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;mine=data=null;if(!u){member(null);put(DONE,null)}look()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
-function member(m){put(MEM,m);window.DZPAID?.({free:m?.until>Date.now(),trad:!!m?.trad})}
+function member(m){put(MEM,m);window.DZPAID?.({free:m?.until>Date.now(),trad:!!m?.trad,bonus:!!m?.bonus})}
 member(get(MEM));
 
 // Timing the daily
@@ -33,17 +33,21 @@ const signed=()=>{try{return!!(user||localStorage.getItem('dezoito-account'))}ca
 
 // What the Daily section shows
 async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
-  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day||new Date().toISOString().slice(0,10)}),day};if(me!=turn)return;member(mine.active||mine.trad?{until:mine.active?mine.until:0,trad:mine.trad}:null);if(mine.active&&day){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
+  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day||new Date().toISOString().slice(0,10)}),day};if(me!=turn)return;member(mine.active||mine.trad||mine.bonus?{until:mine.active?mine.until:0,trad:mine.trad,bonus:mine.bonus}:null);if(mine.active&&day){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
   catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
 const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
-const leave=what=>act(async()=>{location.href=(await api(what)).url;await later(8e3)});
+const leave=(what,item)=>act(async()=>{location.href=(await api(what,item?{item}:{})).url;await later(8e3)});
+// To pay, a player must be signed in. Someone who already is may tap before their login has loaded, so wait for it; anyone else gets the login window.
+const need=(what,item)=>async()=>{if(!user&&signed()){busy=true;draw();try{await join();for(let n=0;n<60&&!user&&signed();n++)await later(100)}catch{}busy=false;draw()}
+  if(user)return leave(what,item)();$('me').click()};
+$('me')?.addEventListener('click',()=>join().catch(()=>{}));
 const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c,disabled:busy});
 function offer(){const w=wins.last,first=mine?mine.trial:true,won=!!w&&w.date==day&&!w.casual,n=mine?.finished||0;
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it without help, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
     el('p',{textContent:'You’ll also unlock Freestyle: endless new puzzles on every board and level.'}),
-    user?btn(first?'Start my free month':'Subscribe for $1.99 a month',leave('subscribe'),'lb-go'):btn(first?'Start my free month':'Subscribe',()=>{$('me').click();join().catch(()=>{})},'lb-go'),
+    btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':' You’ll sign in with Google first.'))]}
 const WHY={casual:'You used Hint, Check or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
 function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];const d=data,y=d.you,today=d.date==day;
@@ -67,8 +71,7 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
   const a=box.querySelectorAll('.lb-a');if(a.length){a[0].setAttribute('aria-label','Day before');a[1].setAttribute('aria-label','Day after');a[1].disabled=!data||data.date>=day}}
 
 // The two locked windows: Freestyle comes with the subscription, Traditional 6 to 25 is one payment.
-const TRAD='$4.99';
-const need=what=>()=>{if(user)return leave(what)();$('me').click();join().catch(()=>{})};
+const TRAD='$4.99',BONUS='$2.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
 says('pro','An endless supply of brand new puzzles for every board and level, made fresh each time. Freestyle and the daily leaderboards come together in one subscription.');
 says('trad','Puzzles 1 to 5 are free, and there are 240 more waiting: puzzles 6 to 25 on every board and level, from Junior to Extreme. Pay once and they’re yours for good.');
@@ -77,18 +80,19 @@ const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subsc
 // What this player pays for sits under the profile icon, above signing out.
 const plan=el('div',{id:'lb-plan',hidden:true});$('me-in')?.querySelector('.row')?.before(plan);
 const on=t=>new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric'});
-function plans(){plan.hidden=!(mine?.active||mine?.trad);if(plan.hidden)return plan.replaceChildren();
+function plans(){plan.hidden=!(mine?.active||mine?.trad||mine?.bonus);if(plan.hidden)return plan.replaceChildren();
   plan.replaceChildren(...[mine.active?el('p',{textContent:mine.ends?`Your subscription ends on ${on(mine.until)}.`:mine.status=='past_due'?'Your last payment didn’t go through. Update your card under Manage subscription.':mine.status=='trialing'?`Your free month runs until ${on(mine.until)}, then it’s $1.99 a month.`:`Your subscription renews on ${on(mine.until)} for $1.99.`}):null,
-    mine.trad?el('p',{textContent:'You own Traditional puzzles 6 to 25.'}):null,mine.active?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
-function shops(){plans();lose.hidden=!(mine?.active||mine?.trad);const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
+    mine.trad?el('p',{textContent:'You own Traditional puzzles 6 to 25.'}):null,mine.bonus?el('p',{textContent:'You own the bonus games.'}):null,mine.active?btn('Manage subscription',leave('manage')):null,el('p',{className:'lb-m',textContent:note})].filter(Boolean))}
+function shops(){plans();lose.hidden=!(mine?.active||mine?.trad||mine?.bonus);const first=mine?mine.trial:true,extra=user?'':' You’ll sign in with Google first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
   set('pro-buy',btn(first?'Start my free month':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
-  set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra))}
+  set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
+  set('bonus-buy',btn(`Unlock them all for ${BONUS}`,need('buy','bonus'),'lb-go'),fine('One payment, not a subscription.'+extra))}
 
 // Back from Stripe: its message to the server can take a few seconds.
 const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),got=asked.get('bought');
 if(back!=null){history.replaceState(null,'',location.pathname);$('b-d')?.click();open();if(back=='1')join().then(async()=>{for(let n=0;n<8&&!mine?.active;n++){await later(1500);mine=null;await look()}
   note=mine?.active?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}
-else if(got!=null){history.replaceState(null,'',location.pathname);if(got=='1')join().then(async()=>{for(let n=0;n<8&&!mine?.trad;n++){await later(1500);mine=null;await look()}
-  for(const e of $('trad').querySelectorAll(':scope>:not(.top)'))e.style.display='none';$('trad').append(el('p',{id:'lb-thanks',textContent:mine?.trad?'Thank you! All 240 puzzles are unlocked, on every board and level, for good.':'Thank you! Your puzzles are on their way. Reload in a minute if they haven’t opened.'}));if(!$('trad').open)$('trad').showModal()}).catch(e=>console.warn('leaderboard',e.message))}
+else if(got!=null){history.replaceState(null,'',location.pathname);const bonus=got=='bonus',k=bonus?'bonus':'trad',d=$(k);if(got!='0'&&d)join().then(async()=>{for(let n=0;n<8&&!mine?.[k];n++){await later(1500);mine=null;await look()}
+  for(const e of d.querySelectorAll(':scope>:not(.top)'))e.style.display='none';d.append(el('p',{id:'lb-thanks',textContent:mine?.[k]?(bonus?'Thank you! Every bonus game is unlocked, for good.':'Thank you! All 240 puzzles are unlocked, on every board and level, for good.'):`Thank you! Your ${bonus?'games':'puzzles'} are on their way. Reload in a minute if they haven’t opened.`}));if(!d.open)d.showModal()}).catch(e=>console.warn('leaderboard',e.message))}
 else if(signed())join().then(flush).catch(()=>{});
 draw();window.DZ.daily()}

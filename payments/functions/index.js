@@ -7,6 +7,10 @@ initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=30;
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 6 to 25, bought once, in cents. Must match TRAD in leaderboard.js
+const BONUS=defineInt('BONUS_PRICE',{default:299}); // The bonus games, bought once, in cents. Must match BONUS in leaderboard.js
+// What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
+const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 6 to 25',description:'Every board and level: 240 more puzzles',keep:'The puzzles stay'},
+  bonus:{price:BONUS,name:'Dezoito bonus games',description:'Every game in the Bonus section',keep:'The games stay'}};
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
 const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJECT=process.env.GCLOUD_PROJECT;
@@ -46,7 +50,7 @@ const count=async q=>(await q.count().get()).data().count;
 const field=date=>db.collection('plays').where('date','==',date);
 async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date');
   const[s,n]=await Promise.all([sub(uid),count(field(date).where('score','>=',0))]),d=s||{};
-  return{active:active(d,Date.now()),name:d.name||null,status:d.status||null,until:d.until||null,ends:!!d.ends,trial:!d.trialUsed,trad:!!d.trad,finished:n}}
+  return{active:active(d,Date.now()),name:d.name||null,status:d.status||null,until:d.until||null,ends:!!d.ends,trial:!d.trialUsed,trad:!!d.trad,bonus:!!d.bonus,finished:n}}
 
 async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
   const s=(await sub(uid));if(!active(s,Date.now()))throw new Oops('subscribe',402);
@@ -76,7 +80,7 @@ const conf=()=>db.doc('config/stripe-'+(LIVE()?'live':'test'));
 async function listen(){if((await conf().get()).data()?.secret)return;const url=`https://us-central1-${PROJECT}.cloudfunctions.net/api/stripe`;
   const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id})}
 async function customer(uid,email){await listen();const d=(await sub(uid));if(d?.customer)return d.customer;
-  const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,trad:false,tradPay:null},{merge:true});return c.id}
+  const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,trad:false,tradPay:null,bonus:false,bonusPay:null},{merge:true});return c.id}
 async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await refresh(uid,c);const d=(await sub(uid));
   if(active(d,Date.now()))return manage(uid,b,u,home);
   const free=!d.trialUsed;
@@ -89,17 +93,17 @@ async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)thr
   const S=stripe(),had=(await S.billingPortal.configurations.list({active:true,limit:1})).data[0];
   const cf=had||await S.billingPortal.configurations.create({business_profile:{headline:'Your Dezoito subscription'},features:{subscription_cancel:{enabled:true,mode:'at_period_end'},payment_method_update:{enabled:true},invoice_history:{enabled:true}}});
   return{url:(await S.billingPortal.sessions.create({customer:c,configuration:cf.id,return_url:home+'/'})).url}}
-// One payment opens Traditional 6 to 25 on every board and level, for good. A full refund closes them again.
-async function buy(uid,b,u,home){if(!(TRAD.value()>=50))throw new Oops('notforsale');if((await sub(uid))?.trad)throw new Oops('owned',409);
-  const c=await customer(uid,u.email),meta={uid,item:'trad'};
+// One payment opens an item for good. A full refund closes it again.
+async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');if((await sub(uid))?.[item])throw new Oops('owned',409);
+  const c=await customer(uid,u.email),meta={uid,item};
   const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:TRAD.value(),product_data:{name:'Dezoito Traditional puzzles 6 to 25',description:'Every board and level: 240 more puzzles'}}}],
-    metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:'One payment, no subscription. The puzzles stay unlocked in your Dezoito account.'}},
-    success_url:home+'/?bought=1',cancel_url:home+'/?bought=0'});return{url:s.url}}
-async function paid(id){const p=await stripe().paymentIntents.retrieve(id,{expand:['latest_charge']}),{uid,item}=p.metadata||{};if(item!='trad'||!uid)return;
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:it.price.value(),product_data:{name:it.name,description:it.description}}}],
+    metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:`One payment, no subscription. ${it.keep} unlocked in your Dezoito account.`}},
+    success_url:home+'/?bought='+(item=='trad'?1:item),cancel_url:home+'/?bought=0'});return{url:s.url}}
+async function paid(id){const p=await stripe().paymentIntents.retrieve(id,{expand:['latest_charge']}),{uid,item}=p.metadata||{};if(!uid||!Object.hasOwn(ITEMS,item||''))return;
   const mine=(await sub(uid));if(!mine)return; // the account is gone
-  if(p.status=='succeeded'&&!p.latest_charge?.refunded)await subs(uid).set({trad:true,tradPay:id},{merge:true});
-  else if(mine.tradPay==id)await subs(uid).set({trad:false},{merge:true})}
+  if(p.status=='succeeded'&&!p.latest_charge?.refunded)await subs(uid).set({[item]:true,[item+'Pay']:id},{merge:true});
+  else if(mine[item+'Pay']==id)await subs(uid).set({[item]:false},{merge:true})}
 async function forget(uid){const d=(await sub(uid));
   if(d?.customer)await stripe().customers.del(d.customer).catch(e=>{if(e.code!='resource_missing')throw e}); // also ends the subscription at once
   if(d?.name)await db.doc('names/'+key(d.name)).delete();await eachPlay(uid,(b,r)=>b.delete(r));await subs(uid).delete();return{ok:true}}

@@ -7,7 +7,7 @@ http.createServer((q,r)=>{let b='';q.on('data',c=>b+=c).on('end',async()=>{const
  if(p=='/test/seen')return J(seen);
  if(p=='/test/pay'){const c=u.searchParams.get('c'),trial=u.searchParams.get('trial')=='1',now=Date.now()/1000|0,id='sub_'+ ++n;subs[id]={id,object:'subscription',customer:c,status:trial?'trialing':'active',created:now+n,cancel_at_period_end:false,items:{data:[{current_period_end:now+30*86400}]}};return J({id,hook:await tell('customer.subscription.created',subs[id])})}
  if(p=='/test/set'){const s=subs[u.searchParams.get('id')];Object.assign(s,JSON.parse(u.searchParams.get('v')));if(u.searchParams.get('end'))s.items.data[0].current_period_end=+u.searchParams.get('end');return J({hook:await tell('customer.subscription.updated',s)})}
- if(p=='/test/buy'){const id='pi_'+ ++n;pis[id]={id,object:'payment_intent',status:'succeeded',metadata:{uid:u.searchParams.get('uid'),item:'trad'},latest_charge:{refunded:false}};return J({id,hook:await tell('checkout.session.completed',{object:'checkout.session',mode:'payment',customer:u.searchParams.get('c'),payment_intent:id})})}
+ if(p=='/test/buy'){const id='pi_'+ ++n;pis[id]={id,object:'payment_intent',status:'succeeded',metadata:{uid:u.searchParams.get('uid'),item:u.searchParams.get('item')||'trad'},latest_charge:{refunded:false}};return J({id,hook:await tell('checkout.session.completed',{object:'checkout.session',mode:'payment',customer:u.searchParams.get('c'),payment_intent:id})})}
  if(p=='/test/refund'){const id=u.searchParams.get('id');pis[id].latest_charge.refunded=true;return J({hook:await tell('charge.refunded',{object:'charge',payment_intent:id})})}
  if(m=/^\/v1\/payment_intents\/(\w+)$/.exec(p))return J(pis[m[1]]||{},pis[m[1]]?200:404);
  if(p=='/test/subs')return J(subs);
