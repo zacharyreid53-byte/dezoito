@@ -13,7 +13,7 @@ const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',descrip
   mines:{price:EXTRA,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
   shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Ten games on boards of other shapes',keep:'The games stay'},
   mystery:{price:EXTRA,name:'Dezoito Wild Sums',description:'Every board and level of Wild Sums',keep:'The game stays'},
-  color:{price:EXTRA,name:'Dezoito Color',description:'Every level of Color Dezoito',keep:'The game stays'}};
+  color:{price:EXTRA,name:'Color Dezoito',description:'Every level of Color Dezoito',keep:'The game stays'}};
 const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!(d[k]||d.gift)])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
@@ -109,7 +109,7 @@ async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEM
   const c=await customer(uid,realEmail(u)),meta={uid,item,...await inApp(b)};
   const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:it.price.value(),product_data:{name:it.name,description:it.description}}}],
-    metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:`One payment, no subscription. ${it.keep} unlocked in your Dezoito account.`}},
+    metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:`One-time purchase, not a subscription. ${it.keep} unlocked in your Dezoito account.`}},
     success_url:home+'/?bought='+(item=='trad'?1:item),cancel_url:home+'/?bought=0'});return{url:s.url}}
 async function paid(id){const p=await stripe().paymentIntents.retrieve(id,{expand:['latest_charge']}),{uid,item}=p.metadata||{};if(!uid||!Object.hasOwn(ITEMS,item||''))return;
   const mine=(await sub(uid));if(!mine)return; // the account is gone
