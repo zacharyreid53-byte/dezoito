@@ -22,7 +22,7 @@ html:not(.js) :is(#corner,#how-x,#tabs,#mode,#lv,#nav,#side,#time,#full){display
 #board{aspect-ratio:1}
 :root{color-scheme:light;--sea:#1c4fa3;--deep:#ffffff24;--tile:#fdfdf9;--tint:#eef4fb;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--hand:Mali,"Comic Sans MS",cursive}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d}
+html{overflow-x:clip}body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d}
 /* Each background is four round shapes (light and deep shade) on a gradient, plus the tint of the glass. */
 :root{--a:#ff9d84,#d9583c;--b:#35c4c6,#0b8fa3;--c:#4a86ee,#1f5fe0;--d:#2fb8ae,#0a7f9c;--g:#0d4f9e,#07305f 55%,#052043;--glass:#08244ea6;--well:#041737b3}
 [data-bg=sunset]{--a:#ffc46b,#e8893a;--b:#e8607a,#b83260;--c:#f0805a,#c2492f;--d:#b04a92,#7a2b74;--g:#7d2a5e,#4b1a4c 55%,#2b0f35;--glass:#3a1138b0;--well:#240a28b8}
@@ -97,7 +97,7 @@ dialog>.vol{border-top:0}#styles{display:flex;flex-wrap:wrap;gap:8px}#styles inp
 #nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}#nav button{min-height:52px;padding-inline:8px;font:700 17px var(--hand);background:var(--glass)}#nav button:hover{background:#ffffff40}#prev,#next{font-size:28px!important;padding:0 0 6px!important}#nav #choose,#nav #random,#start,:is(#pro-f,#trad-f) button{background:var(--lemon);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d}#nav #choose:hover,#nav #random:hover,#start:hover,:is(#pro-f,#trad-f) button:hover{background:#ffe573}
 #random{grid-column:1/-1}
 #tabs{position:fixed;z-index:4;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 16px));display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:22px;background:linear-gradient(140deg,#ffffff24,#ffffff0d),var(--well);border:1px solid #ffffff59;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 30px #03132e80}
-#tabs button{white-space:nowrap;display:grid;justify-items:center;gap:1px;padding:5px 2px;font-size:14px;background:none;box-shadow:none;border-radius:17px;position:relative}#tabs button:hover{background:#ffffff24}#tabs [aria-current]{background:#ffffffe6!important;color:var(--ink)}#b-free .key{display:none}#b-free.locked .key{display:block;position:absolute;top:5px;left:calc(50% + 13px)}body{padding-bottom:76px}#board-slot{grid-column:1/-1}#board-slot:empty{display:none}
+#tabs button{white-space:nowrap;transition:color .2s;display:grid;justify-items:center;gap:1px;padding:5px 2px;font-size:14px;background:none;box-shadow:none;border-radius:17px;position:relative}#tabs button:hover{background:#ffffff24}#tabs [aria-current]{background:none!important;color:var(--ink)}#tabs [aria-current]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#ffffffe6}#b-free .key{display:none}#b-free.locked .key{display:block;position:absolute;top:5px;left:calc(50% + 13px)}body{padding-bottom:76px}#board-slot{grid-column:1/-1}#board-slot:empty{display:none}
 #pick-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}#pick-g button{min-height:58px;padding:4px 0;background:#ffffffe6;color:var(--ink);font:700 20px/1.1 var(--hand);display:grid;place-content:center;justify-items:center}#pick-g button:hover{background:#cfe1f7}#pick-g small{font:700 13px/1.2 "Nunito Sans",sans-serif}#pick-g small:empty{display:none}#pick-g .shut{background:#ffffff8c}#pick-g .shut svg{width:14px;height:14px}#pick-g .done{background:#a5e9ea}#pick-g .going{background:#fff3b8}#pick-g [aria-current]{box-shadow:0 0 0 3px var(--lemon)}dialog p{margin:10px 0 0}
 :is(#pro-f,#trad-f){margin-top:16px}:is(#pro-f,#trad-f) label{display:block;font-weight:700;margin-bottom:6px}:is(#pro-f,#trad-f) div{display:flex;gap:8px}:is(#pro-c,#trad-c){flex:1;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink);text-transform:uppercase}:is(#pro-m,#trad-m):empty{display:none}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
 #notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
@@ -868,6 +868,13 @@ for(const b of ['trad','d','free'])$('b-'+b).addEventListener('click',()=>helpin
 $('b-trad').onclick=()=>menu()!='trad'&&go(resume(lastLevel()));$('b-free').onclick=()=>menu()!='free'&&freestyle(!canFree()&&begun()||lastLevel());
 for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&open(S.last?.[b]||key(b,1));
 $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
+// Changing tabs slides the new screen in a little, from the side its tab is on, and the white highlight glides over to it.
+// No fading: a see-through screen would lose its frosted glass until the end.
+{const T=$('tabs'),at=()=>T.querySelector('[aria-current]');let was;
+T.addEventListener('click',()=>{was=at()},true);
+T.addEventListener('click',()=>{const now=at();if(!was||!now||now==was||!now.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const far=was.offsetLeft-now.offsetLeft,how={duration:260,easing:'cubic-bezier(.2,.8,.3,1)'},from=x=>[{transform:`translateX(${x}px)`},{transform:'none'}];
+  now.animate(from(far),{...how,pseudoElement:'::before'});for(const e of document.querySelectorAll('main,#pals,#extras'))if(e.offsetHeight)e.animate(from(far<0?36:-36),how)})}
 
 $('restart').onclick=()=>{if(isDaily()||isRace(S.cur))return;const g=G(),over=g.done,b=touched(g);note();
   const was={sec:g.sec,hints:g.hints,checks:g.checks||0,undos:g.undos||0,miss:g.miss||0,id:g.id,from:g.from,full:g.full,tries:g.tries||0};if(!live)g.started=false;if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=g.hints=g.checks=g.undos=g.miss=0;delete g.prev;if(g.id){g.tries=was.tries+1;delete g.id}
