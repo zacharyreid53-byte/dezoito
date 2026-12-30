@@ -7,7 +7,7 @@
 #ex-list h3{font:700 21px/1.15 var(--hand);margin:3px 0 0}#ex-list p{font-size:15px;line-height:1.35;margin:3px 0 0}
 .acts{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}.acts>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 8px;border-radius:14px;font:700 16px/1.1 var(--hand);text-decoration:none;white-space:nowrap;touch-action:manipulation}
 .acts .go{color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}
-#ex-list .sale button:is(.un,#b-free),#ex-list :not(.locked)>.acts>*,#ex-list #go-mines,.sale #un-all{background:var(--lemon);color:var(--ink);box-shadow:none}#ex-list .sale button:is(.un,#b-free):hover,#ex-list :not(.locked)>.acts>*:hover,#ex-list #go-mines:hover,.sale #un-all:hover{background:#ffe573}
+#ex-list .sale button:is(.un,#b-free),#ex-list :not(.locked)>.acts>*,#ex-list .go,.sale #un-all{background:var(--lemon);color:var(--ink);box-shadow:none}#ex-list .sale button:is(.un,#b-free):hover,#ex-list :not(.locked)>.acts>*:hover,#ex-list .go:hover,.sale #un-all:hover{background:#ffe573}
 #ex-list .locked .pl,#ex-list li:not(.locked) .un,#ex-list li:not(.locked) .key,#shaped:not(.locked) #un-all{display:none}#ex-list .key,#extras #b-free.locked .key{display:block;position:static;width:14px;height:14px;flex:none}#ex-list li:not(.locked) #b-free .key{display:none}
 .hd{display:flex;align-items:center;gap:12px}#sh-x{display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none}#shaped p{margin:10px 0 0;max-width:60ch}
 #un-all{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;width:100%;font:700 19px var(--hand);min-height:52px}
@@ -19,4 +19,4 @@
 .unl>div:not([hidden])~.soon{display:none}
 @media(max-width:380px){.acts>*{font-size:15px;padding:0 4px}#ex-list button.un>.key{display:none}}
 .sale .wait,:not(.sale)>.acts .offer,#shaped:not(.sale) .offer{display:none}#ex-list .locked:not(.sale) button.un,#ex-list .locked:not(.sale) #b-free,#shaped:not(.sale) #un-all{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
-#ex-list .sale #go-mines{background:#ffffff24;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}#ex-list .sale:not(.locked) #go-mines{background:var(--lemon);color:var(--ink)}
+#ex-list .sale .go{background:#ffffff24;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}#ex-list .sale:not(.locked) .go{background:var(--lemon);color:var(--ink)}

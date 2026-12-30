@@ -138,9 +138,9 @@ function deal(){const p=mineBoard(S.cur[0],lv());S.games[S.cur]={mine:p.mine.map
 function fresh(){const g=G();Object.assign(g,{K:g.mine.map(()=>0),sec:0,hits:0,hints:0,moved:false,done:false});g.start.forEach(spread)}
 // Opening a triangle with no mines across its sides opens those too.
 function spread(i){const g=G();if(g.K[i]==1||g.mine[i])return;g.K[i]=1;if(!count(B.Q[i],g.mine))B.Q[i].forEach(spread)}
-let OPEN;try{OPEN=localStorage.getItem('dezoito-mines-open')=='1'}catch{}document.documentElement.classList.toggle('trial',!OPEN);
+let OWNED;try{OWNED=localStorage.getItem('dezoito-mines-open')=='1'}catch{}document.documentElement.classList.toggle('trial',!OWNED);
 $('trial-x').onclick=()=>$('trial').close();$('trial-go').onclick=()=>{location.href='./#minesweeper'};
-function go(k){if(!OPEN&&k!='j1')return $('trial').showModal();S.cur=k;use(k[0]=='j'?JUNIOR:CLASSIC);if(!G())deal();look=tip=null;build();draw();intro();save()}
+function go(k){if(!OWNED&&k!='j1')return $('trial').showModal();S.cur=k;use(k[0]=='j'?JUNIOR:CLASSIC);if(!G())deal();look=tip=null;build();draw();intro();save()}
 const P=(x,y)=>x*100+' '+y*100,tri=t=>`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z`,mid=t=>[(t.x+t.dx*.31)*100,(t.y+t.dy*.31)*100];
 const FLAG='<path d="M-10 21V-21" stroke="#fff" stroke-width="6" fill="none"/><path d="M-12-22L18-10L-12 4Z" fill="#ff3b5f" stroke="#fff" stroke-width="3"/>';
 const MINE='<path d="M0-22V22M-22 0H22M-15-15L15 15M15-15L-15 15" stroke="#13213f" stroke-width="5"/><circle r="14" fill="#13213f"/><circle cx="-5" cy="-5" r="4" fill="#fff"/>';
@@ -210,5 +210,5 @@ use(JUNIOR);{const s=SQ[4],o=(t,f,m)=>`<path d="${tri({...t,x:t.x-s.x+1,y:t.y-s.
   $('ex1').innerHTML=s.m.map((i,k)=>o(T[i],T[i].x%2?'#4f92f0':'#2f74dd',k==1||k==6?FLAG:'')).join('')+bx(2);
   $('ex2').innerHTML=s.m.map(i=>o(T[i],i==w?'#fffffff5':q.includes(i)?'#7fb6ff':'#2f74dd',i==q[0]?FLAG:i==w?'<text class="n1" y="2" text-anchor="middle" dominant-baseline="central" style="font:700 42px var(--hand)">1</text>':'')).join('')+bx('')}
 $('b-how').onclick=()=>$('how').showModal();$('how-x').onclick=()=>$('how').close();$('how').onclick=e=>{if(e.target==$('how'))$('how').close()};
-go(OPEN?S.cur:'j1');if(!S.seen){S.seen=true;save();$('how').showModal()}
+go(OWNED?S.cur:'j1');if(!S.seen){S.seen=true;save();$('how').showModal()}
 }</script></body></html>
