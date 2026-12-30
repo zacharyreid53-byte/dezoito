@@ -6,7 +6,7 @@ One tab (named in `NAME` in add.py; the code calls it `extras`) with five things
 - **Minesweeper** is one payment of $1.99. Junior, level 1 is free to try.
 - **Mystery** is one payment of $1.99. Level 1 is free to try.
 - **Color Dezoito** is one payment of $1.99. Level 1 is free to try. pages/bonus-color.html is its source: edit it directly.
-- **Shaped Play** is one payment of $1.99 for Rokko, Octagon, Heart, Fish and Cat.
+- **Shaped Play** is one payment of $1.99 for Rokko, Octagon, Heart, Fish, Cat, Star, Butterfly, Dog, Duck and Rocket.
 - **Swap** is free for everyone: no lock and nothing for sale. Its parts are in `swap/`; `python3 bonus/swap/mk.py payments/functions/engine.js bonus/pages/bonus-swap.html` builds the page. Tests: `node bonus/swap/verify.js payments/functions/engine.js` checks the puzzles, `node bonus/swap/ui.test.js <address of bonus-swap.html>` plays it.
 
 `python3 bonus/add.py index.html` adds the pages to a built page that already has Friends, and copies `pages/` next to it. Run it **before** `payments/page/add.py`. It does nothing if the page already has the tab. The built files are committed at the top of the repo, which is what publishes them.
