@@ -1,6 +1,6 @@
 # Adds the Arcade page to a built page that already has Friends, and puts its games next to it.
 # The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds five things, each with its own unlock, and Swap, which is free:
-# Freeplay (Freestyle's new name; it comes with the monthly subscription), Climb (same subscription), Minesweeper, Mystery and Color Dezoito (level 1 is
+# Freeplay (Freestyle's new name; it comes with the monthly subscription), Climb (same subscription), Minesweeper, Wild Sums and Color Dezoito (level 1 is
 # free to try) and Shaped Play (ten games on a page of their own).
 # Usage: add.py index.html   (run it before payments/page/add.py)
 # window.DZPAID({free,mines,mystery,color,shapes}) or the unlock code opens them. Locked parts say "Coming soon", with no price, until
@@ -11,7 +11,7 @@ def sub(a,b):
     global s
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
 if 'id="extras"' in s: sys.exit(print('already has it'))
-NAME='Arcade';PRICE='$1.99'
+NAME='Arcade';WILD='Wild Sums';PRICE='$1.99'   # WILD was called Mystery first, and its code name still is
 MEMBERS=['climb']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
 
 s=s.replace('Freestyle','Freeplay')   # the word players see; code names are in small letters
@@ -32,7 +32,7 @@ extras='<section id="extras"><div><h2>'+NAME+'</h2><ul id="ex-list">'+''.join([
  card('free',SHUFFLE,'Freeplay','Endless new puzzles on every board and level.',f'<button id="b-free">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}<span class="pl">Play</span></button>'),
  card('climb',img('climb'),'Climb','Harder and harder boards, and only three lives.',f'<a id="go-climb" class="go pl" href="bonus-climb.html">Play</a>'+f'<button id="un-climb" class="un" data-name="Climb" aria-haspopup="dialog">{KEY}{LOCKED(f"Unlock for {PRICE} a month")}</button>'),
  card('mines',img('mines'),'Minesweeper','Find the mines by logic, never by luck.',f'<a id="go-mines" class="go" href="bonus-mines.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mines','Minesweeper')),
- card('mystery',img('mystery'),'Mystery','Dezoito, but every diamond has its own total.',f'<a id="go-mystery" class="go" href="bonus-mystery.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mystery','Mystery')),
+ card('mystery',img('mystery'),WILD,'Dezoito, but every diamond has its own total.',f'<a id="go-mystery" class="go" href="bonus-mystery.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-mystery',WILD)),
  card('color',img('color'),'Color Dezoito','Eight colors in place of the numbers. Gentle, and good for kids.',f'<a id="go-color" class="go" href="bonus-color.html"><span class="un">Try it free</span><span class="pl">Play</span></a>'+unlock('un-color','Color Dezoito')),
  card('shapes',img('heart'),'Shaped Play','Ten games on boards of other shapes.','<button id="go-shapes"><span class="un">See the games</span><span class="pl">Play</span></button>'+unlock('un-shapes','Shaped Play')),
  # Swap is free for everyone, so its card has no lock.
@@ -46,7 +46,7 @@ window=lambda k,name,text:f'''<dialog id="{k}" class="unl" aria-labelledby="{k}-
 <form id="{k}-f"><label for="{k}-c">Unlock code</label><div><input id="{k}-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="{k}-m" role="status"></p></form></dialog>
 '''
 sub('<dialog id="fair"',window('mines','Minesweeper','Both boards and all four levels, with as many new boards as you like. Junior, level 1 is always free.')
- +window('mystery','Mystery','All four levels, with as many new puzzles as you like. Level 1 is always free.')
+ +window('mystery',WILD,'Junior, Classic and XL boards and all four levels, with as many new puzzles as you like. Junior, level 1 is always free.')
  +window('color','Color Dezoito','All four levels, with as many new puzzles as you like. Level 1 is always free.')
  +window('shapes','Shaped Play','Rokko, Octagon, Heart, Fish, Cat, Star, Butterfly, Dog, Duck and Rocket, each with four levels and endless new puzzles.')+'<dialog id="fair"')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');s=s[:i]+open(d+'/bonus.css').read()+s[i:]
