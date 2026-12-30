@@ -68,7 +68,10 @@ final class PlayTests: XCTestCase {
     func test3WithoutInternetAfterwards() throws {
         let app = open()
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
-        sleep(5)
+        app.webViews.buttons["Arcade"].tap()
+        app.webViews.links["Play"].firstMatch.tap()
+        sleep(4)
+        shot("8-game-page")
         app.terminate()
         _ = try ask("test/off")
         defer { _ = try? ask("test/on") }
@@ -80,6 +83,9 @@ final class PlayTests: XCTestCase {
     func test4Sideways() {
         let app = open()
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
+        app.webViews.buttons["Start"].firstMatch.tap()
+        sleep(5)
+        shot("7-playing")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         shot("6-sideways")

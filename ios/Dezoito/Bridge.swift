@@ -32,7 +32,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// the rest of the screen with that color, the middle one of the background the player picked.
     private static let edges = """
     addEventListener('DOMContentLoaded',()=>{const sky=document.getElementById('sky')||document.body,page=document.documentElement;let last='';
-      const tell=()=>{const c=(getComputedStyle(sky).getPropertyValue('--g').match(/#[0-9a-f]{6}/gi)||[])[1]||'#07305f';if(c==last)return;last=c;
+      const plain=()=>'#'+(getComputedStyle(document.body).backgroundColor.match(/\\d+/g)||[7,48,95]).slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');
+      const tell=()=>{const c=(getComputedStyle(sky).getPropertyValue('--g').match(/#[0-9a-f]{6}/gi)||[])[1]||plain();if(c==last)return;last=c;
         page.style.setProperty('--edge',c);webkit.messageHandlers.dezoito.postMessage({what:'edge',color:c}).catch(()=>{})};
       const look=document.createElement('style');look.textContent='#sky::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 48px 16px var(--edge)}';
       document.head.append(look);tell();new MutationObserver(tell).observe(page,{attributes:true,attributeFilter:['data-bg']})})
