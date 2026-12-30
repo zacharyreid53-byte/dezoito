@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Roku</title>
+<html lang="en"><head><meta charset="utf-8"><title>Rokko</title>
 <script>// Bonus games are paid for on the main page, which notes here whether they are open.
 {let open;try{open=localStorage.getItem('dezoito-bonus')}catch{}if(open!='1')location.replace('./#bonus')}</script>
-<meta name="description" content="Roku, a number logic puzzle game like sudoku.">
+<meta name="description" content="Rokko, a number logic puzzle game like sudoku.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -67,11 +67,11 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main>
-<header><div class="name"><a class="back" href="./#bonus" aria-label="Back to the bonus games"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Roku</h1><p>Around each dot: 1 to 6, once each.<br>Each hexagon adds up to 18.</p></div>
+<header><div class="name"><a class="back" href="./#bonus" aria-label="Back to the bonus games"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Rokko</h1><p>Around each dot: 1 to 6, once each.<br>Each hexagon adds up to 18.</p></div>
 <div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div></header>
 <div id="mode" role="group" aria-label="Edition"><button id="b-s">Small</button><button id="b-l">Large</button></div>
 <button id="new">Generate a new puzzle</button>
-<div id="plate"><svg id="board" viewBox="-250 -260 500 520" role="group" aria-label="Roku board"></svg></div>
+<div id="plate"><svg id="board" viewBox="-250 -260 500 520" role="group" aria-label="Rokko board"></svg></div>
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>

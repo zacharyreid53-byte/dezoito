@@ -1,6 +1,6 @@
 # Bonus games
 
-Seven games in a section of their own, sold as one $2.99 one-time bundle: Roku, Octagon, Heart, Fish, Cat, Mystery and Mines.
+Seven games in a section of their own, sold as one $2.99 one-time bundle: Rokko, Octagon, Heart, Fish, Cat, Mystery and Mines.
 
 `python3 bonus/add.py index.html` adds the section to a built page that already has Friends, and copies `pages/` next to it. Run it **before** `payments/page/add.py`. Nothing here is on the real site until the built files are committed at the top of the repo; keep it that way until buying works there.
 

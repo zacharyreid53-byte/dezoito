@@ -6,14 +6,14 @@ p=sys.argv[1];d=os.path.dirname(os.path.abspath(__file__));s=open(p).read()
 def sub(a,b):
     global s
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
-GAMES=[('roku','Roku','Hexagons, with 1 to 6 around every dot'),('octagon','Octagon','Totals of 18 and 9 between octagons'),
+GAMES=[('rokko','Rokko','Hexagons, with 1 to 6 around every dot'),('octagon','Octagon','Totals of 18 and 9 between octagons'),
  ('heart','Heart','Dezoito on a heart-shaped board'),('fish','Fish','A small board for a quick game'),('cat','Cat','The biggest shape, with ears'),
  ('mystery','Mystery','Every diamond has its own total'),('mines','Mines','Find the mines by logic, never luck')]
 KEY=s[s.index('<svg class="key"'):];KEY=KEY[:KEY.index('</svg>')+6]
 cards=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in GAMES)
 section=f'''<section id="extras" class="locked"><div><h2>Bonus games</h2><p>Seven more puzzles from the Dezoito family. Every one can be solved without guessing.</p><button id="ex-buy" aria-haspopup="dialog">Unlock the bonus games</button><ul id="ex-list">{cards}</ul></div></section>'''
 dialog='''<dialog id="bonus" aria-labelledby="bonus-t"><div class="top"><h2 id="bonus-t">Bonus games</h2><button id="bonus-x" class="x">Done</button></div>
-<p>Roku, Octagon, Heart, Fish, Cat, Mystery and Mines, each with four levels and unlimited new puzzles. These games are saved only on this device and don’t count in your stats.</p><div id="bonus-buy" hidden></div><p id="bonus-soon">One purchase will open all seven for good. They aren’t on sale yet.</p>
+<p>Rokko, Octagon, Heart, Fish, Cat, Mystery and Mines, each with four levels and unlimited new puzzles. These games are saved only on this device and don’t count in your stats.</p><div id="bonus-buy" hidden></div><p id="bonus-soon">One purchase will open all seven for good. They aren’t on sale yet.</p>
 <form id="bonus-f"><label for="bonus-c">Unlock code</label><div><input id="bonus-c" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Unlock</button></div><p id="bonus-m" role="status"></p></form></dialog>
 '''
 sub('<nav id="tabs"',section+'<nav id="tabs"')
