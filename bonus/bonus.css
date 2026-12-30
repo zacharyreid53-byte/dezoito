@@ -1,13 +1,14 @@
-/* Bonus games: a page beside the home screen, like How to play and Friends */
+/* Extras: Freestyle and the bonus games. A page beside the home screen, like How to play and Friends */
 #extras{display:none;padding:20px 12px 100px}.extras #extras{display:block}.extras main,.extras #how,.play #extras{display:none}
 #extras>div{max-width:920px;margin:auto;padding:clamp(16px,3vw,32px);background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),var(--glass);border:1px solid #ffffff59;border-radius:24px;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
 #extras p{margin:10px 0 0;max-width:60ch}#ex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin:16px 0 0;padding:0;list-style:none}
 #ex-list a{position:relative;display:flex;flex-direction:column;height:100%;padding:10px 12px 12px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40;color:#fff;text-decoration:none;touch-action:manipulation}#ex-list a:hover{background:#ffffff24}
 #ex-list img{display:block;width:100%;height:112px;object-fit:contain;margin-bottom:8px}#ex-list b{font:700 19px/1.15 var(--hand)}#ex-list span{font-size:15px;line-height:1.35;margin-top:3px}
-#ex-list .key{display:none}#extras.locked .key{display:block;position:absolute;top:10px;right:10px;width:32px;height:32px;padding:8px;border-radius:50%;background:var(--lemon);color:var(--ink)}
+#ex-list .key{display:none}#extras.locked #ex-list .key{display:block;position:absolute;top:10px;right:10px;width:32px;height:32px;padding:8px;border-radius:50%;background:var(--lemon);color:var(--ink)}
 #ex-buy{display:none;margin-top:14px;width:100%;background:var(--lemon);color:var(--ink);font:700 19px var(--hand);min-height:52px}#extras.locked #ex-buy{display:block}#ex-buy:hover{background:#ffe573}
-/* Five buttons in the menu: each gets the room its word needs */
-#tabs{grid-auto-columns:auto}#tabs button{padding-inline:2px}
 #bonus-f{margin-top:16px}#bonus-f label{display:block;font-weight:700;margin-bottom:6px}#bonus-f div{display:flex;gap:8px}#bonus-c{flex:1;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink);text-transform:uppercase}#bonus-m:empty{display:none}#bonus-f button{background:var(--lemon);color:var(--ink)}
 /* Said only while there is nothing to buy: payments/ shows #bonus-buy once buying works */
 #bonus-buy:not([hidden])~#bonus-soon{display:none}
+#extras h3{font:700 24px/1.1 var(--hand);margin:26px 0 0}#extras .how-paid{font-weight:700;margin-top:6px}.how-paid[hidden],#extras:not(.locked) .how-paid:not(#free-paid){display:none}
+#extras #b-free{position:relative;display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40;color:#fff;text-align:left;white-space:normal}#extras #b-free:hover{background:#ffffff24}#b-free>svg:first-child{flex:none;width:44px;height:44px;padding:8px;border-radius:14px;background:#ffffff24}
+#b-free span{font:400 15px/1.35 "Nunito Sans",sans-serif}#b-free b{display:block;font:700 19px/1.15 var(--hand);margin-bottom:3px}#extras #b-free.locked .key{position:static;order:1;flex:none;margin-left:auto;width:32px;height:32px;padding:8px;border-radius:50%;background:var(--lemon);color:var(--ink)}
