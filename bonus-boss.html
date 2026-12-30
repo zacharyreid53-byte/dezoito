@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Boss Board</title>
+<script>// Boss Board comes with the subscription. The main page notes here whether it is open.
+{let open;try{open=localStorage.getItem('dezoito-free-open')}catch{}if(open!='1')location.replace('./#boss')}</script>
+<meta name="description" content="One giant Dezoito puzzle a week, the same for every player.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4f9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
+.name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+:root{color-scheme:light;--ink:#13213f;--lemon:#ffd83d;--red:#c9201c;--well:#041737b3;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:#fff;font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background:
+ radial-gradient(circle at 88% 8%,#ff9d84 0,#d9583c 9vmax,#d9583c00 9.2vmax),
+ radial-gradient(circle at 6% 34%,#35c4c6 0,#0b8fa3 17vmax,#0b8fa300 17.2vmax),
+ radial-gradient(circle at 97% 62%,#4a86ee 0,#1f5fe0 21vmax,#1f5fe000 21.2vmax),
+ radial-gradient(circle at 26% 102%,#2fb8ae 0,#0a7f9c 19vmax,#0a7f9c00 19.2vmax),
+ linear-gradient(155deg,#0d4f9e,#07305f 55%,#052043)}
+main{max-width:460px;margin:auto;padding:8px 12px 10px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between}h1,h2{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:32px}h2{font-size:26px}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:#08244ea6;box-shadow:inset 0 0 0 1px #ffffff59;padding:6px 14px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#b-how{width:44px;padding:0;font:700 22px var(--hand)}
+#b-badges{display:flex;align-items:center;gap:6px;padding:0 12px;margin-right:8px;font:700 19px var(--hand)}#b-badges svg{width:22px;height:22px}
+#foe{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;align-items:center;padding:6px 12px 8px 8px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}
+#foe svg{width:52px;height:52px;grid-row:1/3}#foe.hit svg{animation:hit .35s}@keyframes hit{30%{transform:translateX(-5px) rotate(-6deg)}70%{transform:translateX(5px) rotate(5deg)}}
+#who{display:flex;align-items:baseline;gap:10px}#who b{font:700 20px/1.2 var(--hand);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#who span{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+#hp{height:14px;border-radius:7px;background:#0006;box-shadow:inset 0 0 0 1px #ffffff59;overflow:hidden}#hp i{display:block;height:100%;border-radius:7px;background:#ff6b5e;transition:width .3s}#hp.out i{background:#5bd08d}
+#plate{position:relative;background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),#08244ea6;border:1px solid #ffffff59;border-radius:22px;padding:3px;width:min(100%,100dvh - 307px);min-width:min(100%,246px);justify-self:center;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#view{aspect-ratio:1;overflow:hidden;border-radius:18px;overscroll-behavior:contain}#board{display:block;width:100%;height:auto;-webkit-tap-highlight-color:transparent}.zoom #view{overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.zoom #view::-webkit-scrollbar{display:none}.zoom #board{width:200%;touch-action:pan-x pan-y}
+.cell{cursor:pointer;outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e3eefb}.cell.ok path{fill:#c9e9f0}.cell.alt.ok path{fill:#b4dde8}
+.cell.near path{fill:#fff3b8}.cell.near.ok path{fill:#f3e6a0}.cell.sel path{fill:var(--lemon)!important}.cell.bad:not(.sel) path{fill:#ffd2ca!important}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);pointer-events:none;fill:#1a56c4}.cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell .n{font-family:"Nunito Sans",sans-serif;fill:#3d5588}
+@keyframes pop{40%{fill:var(--lemon)}}.won .cell path{animation:pop .7s calc(var(--d)*90ms) both}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}#ring{stroke:#e0245e;stroke-width:11;stroke-linecap:round}
+#msg{min-height:48px;background:var(--well);border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff2e;padding:6px 12px;display:flex;align-items:center;gap:10px;line-height:1.3}#msg p{margin:0;flex:1}#msg p b{font:700 19px/1.2 var(--hand);display:block}#msg button{flex:none;background:var(--lemon);color:var(--ink)}
+#pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#pad button{background:#ffffffeb;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:48px}#pad button:active{background:var(--lemon)}
+#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tools.big{grid-template-columns:repeat(5,minmax(0,1fr))}#tools button{padding:6px 0;font-size:15px}#tools button:disabled{opacity:.45;cursor:default}#tools [aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+h1{white-space:nowrap}.over #pad,.over #tools{display:none}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+dialog{border:0;border-radius:22px;background:#fdfdf9;color:var(--ink);width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#03132eb3}
+dialog p{margin:12px 0}dialog svg{flex:none}.ex{display:flex;gap:14px;align-items:center}.ex svg{width:100px}.ex text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:var(--ink)}dialog button{background:var(--lemon);box-shadow:none;width:100%;margin-top:6px}dialog button.plain{background:#e6ecf5}[tabindex="-1"]{outline:0}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 8px;list-style:none;padding:0;margin:16px 0}#shelf li{text-align:center;font-size:14px;line-height:1.3}#shelf svg{display:block;width:84px;height:84px;margin:0 auto 6px}#shelf b{display:block;font:700 16px/1.2 var(--hand)}
+#won{text-align:center}#won svg{width:min(200px,50vw);margin:4px auto 8px;display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:600px) and (max-width:899px){main{max-width:680px}}
+@media(max-width:899px){main{gap:6px}h1{font-size:28px}}
+@media(min-width:900px){h1{font-size:30px}main{max-width:1100px;grid-template-columns:minmax(0,700px) minmax(0,340px);gap:12px 28px;padding:24px 16px;grid-template-rows:repeat(5,auto) 1fr;justify-content:center}#plate{grid-column:1;grid-row:1/7;max-width:calc(100dvh - 48px);width:100%;align-self:start;justify-self:end}#msg{align-self:start}#pad{grid-template-columns:repeat(4,1fr)}#pad button{min-height:60px}}
+</style></head><body>
+<main>
+<header><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Boss Board</h1><button id="b-badges" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v7a5 5 0 01-10 0zM12 15v5M7.500 21h9M7 5H3.500q0 5 4 6M17 5h3.500q0 5-4 6"/></svg><span id="n-badges"></span></button><button id="b-how" aria-label="How to play">?</button></header>
+<div id="foe"><svg id="face" viewBox="0 0 100 100" aria-hidden="true"></svg><div id="who"><b id="name"></b><span id="left"></span></div><div id="hp" role="meter" aria-label="Cells left to fill" aria-valuemin="0"><i></i></div></div>
+<div id="plate"><div id="view"><svg id="board" role="group" aria-label="Boss Board"></svg></div></div>
+<div id="msg" role="status"></div>
+<div id="pad" role="group" aria-label="Numbers"></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="zoom" aria-pressed="false">Zoom</button></div>
+</main>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<dialog id="how" aria-labelledby="how-t"><h2 id="how-t" tabindex="-1" autofocus>One boss a week</h2>
+<p>Every Monday a new boss moves in, on the biggest Dezoito board there is. All members get the same one. Fill the whole board correctly before the week ends to beat the boss and keep its badge.</p>
+<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has eight triangles around a small box. They hold 1 to 8, once each.</p></div>
+<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has four triangles that add up to 18. A half on the edge pairs with the half straight across.</p></div>
+<p>The boss loses health with every triangle you fill, right or wrong, so its health never gives a mistake away. Logic alone gets you to the end.</p>
+<p><b>Take your time.</b> Your board is saved on this device, so you can come back to it all week. On a phone, tapping the board moves in closer, and Zoom shows all of it again.</p>
+<p><b>The star.</b> Beat the boss without Hint or Check and its badge gets a gold star.</p>
+<button id="how-x">Got it</button><button id="restart" class="plain">Clear my board and start over</button></dialog>
+<dialog id="badges" aria-labelledby="badges-t"><h2 id="badges-t" tabindex="-1" autofocus>Your badges</h2><p id="tally"></p><ul id="shelf"></ul><button id="badges-x">Done</button></dialog>
+<dialog id="won" aria-labelledby="won-t"><svg id="medal" viewBox="0 0 140 140" aria-hidden="true"></svg><h2 id="won-t" tabindex="-1" autofocus></h2><p id="won-p"></p><button id="won-x">Done</button></dialog>
+<script>{
+// Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic and XL).
+// w is the width of the flat edges in squares: 1, or 2 on XL, whose corners are cut less. LV: see generate().
+// Each cell is split by a diagonal. A triangle is named by its right-angle corner: 0 UL, 1 UR, 2 LL, 3 LR.
+function geometry(h,w,LV){const T=[],at={},SQ=[],DI=[],by={},N=2*h;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const k of (c+r+h+w)%2?[0,3]:[1,2]){
+    const x=c+(k&1),y=r+(k>>1),dx=k&1?-1:1,dy=k&2?-1:1;       // right angle at (x,y), legs go dx,dy
+    if(Math.abs(c+.5+dx*-.17-h)+Math.abs(r+.5+dy*-.17-h)>h+w)continue; // outside the octagon
+    at[[c,r,k]]=T.length;T.push({c,r,k,x,y,dx,dy,sq:[],di:0});
+  }
+  for(let y=1;y<N;y++)for(let x=1;x<N;x++)if((x+y+h+w)%2==0&&Math.abs(x-h)+Math.abs(y-h)<h+w-1){
+    const m=[];T.forEach((t,i)=>{if((t.c==x||t.c==x-1)&&(t.r==y||t.r==y-1)){m.push(i);t.sq.push(SQ.length)}});SQ.push({x,y,m});
+  }
+  T.forEach((t,i)=>{let k=t.x+','+t.y;if(t.y==N)k=t.x+',0';if(t.x==N)k='0,'+t.y;(by[k]=by[k]||[]).push(i)});
+  for(const k in by){by[k].forEach(i=>T[i].di=DI.length);const[x,y]=k.split(',').map(Number);DI.push({x,y,m:by[k],wrap:y==0?'v':x==0?'h':''})}
+  const PEER=T.map((t,i)=>[...new Set(t.sq.flatMap(s=>SQ[s].m))].filter(j=>j!=i));
+  return{h,w,LV,T,at,SQ,DI,PEER}}
+// Zach's levels: fewest and most numbers given at the start, and the most given in any one diamond.
+const JUNIOR=geometry(3,1,[,[36,39,4],[32,35,3],[28,31,2],[24,27,2]]);
+const CLASSIC=geometry(4,1,[,[48,53,4],[43,47,3],[37,41,2],[30,35,2]]);
+const XL=geometry(4,2,[,[68,72,3],[59,65,3],[50,56,2],[44,48,2]]);
+let B,T,at,SQ,DI,PEER,HALF,LV;
+function use(b){({h:HALF,T,at,SQ,DI,PEER,LV}=B=b)}   // everything below works on the board in use
+use(CLASSIC);
+const bits=m=>{let n=0;while(m){m&=m-1;n++}return n},low=m=>31-Math.clz32(m&-m)+1;
+const SUBS=[];for(let s=1;s<255;s++)if(bits(s)>1&&bits(s)<5)SUBS.push(s);
+// One pass of a technique over candidate masks. Returns -1 contradiction, 0 nothing, 1 progress.
+function singles(C){let ch=0;
+  for(let i=0;i<C.length;i++){if(!C[i])return -1;if(!(C[i]&(C[i]-1)))for(const j of PEER[i])if(C[j]&C[i]){C[j]&=~C[i];ch=1;if(!C[j])return -1}}
+  for(const s of SQ)for(let b=1;b<256;b<<=1){let n=0,w;for(const i of s.m)if(C[i]&b){n++;w=i}if(!n)return -1;if(n==1&&C[w]!=b){C[w]=b;ch=1}}
+  return ch}
+function sums(C,lastOnly){let ch=0;
+  for(const d of DI){const m=d.m;if(lastOnly&&m.filter(i=>bits(C[i])>1).length>1)continue;
+    const ok=[0,0,0,0];
+    for(let a=1;a<9;a++)if(C[m[0]]>>a-1&1)for(let b=1;b<9;b++)if(C[m[1]]>>b-1&1&&!(a==b&&PEER[m[0]].includes(m[1])))
+      for(let c=1;c<9;c++)if(C[m[2]]>>c-1&1){const e=18-a-b-c;if(e<1||e>8||!(C[m[3]]>>e-1&1))continue;
+        const v=[a,b,c,e];let bad=0;for(let p=0;p<4&&!bad;p++)for(let q=p+1;q<4;q++)if(v[p]==v[q]&&PEER[m[p]].includes(m[q])){bad=1;break}
+        if(!bad)for(let p=0;p<4;p++)ok[p]|=1<<v[p]-1}
+    for(let p=0;p<4;p++){if(!ok[p])return -1;if(C[m[p]]!=ok[p]){C[m[p]]=ok[p];ch=1}}}
+  return ch}
+function subsets(C){let ch=0;
+  for(const s of SQ)for(const u of SUBS){let un=0,n=bits(u);for(let p=0;p<8;p++)if(u>>p&1)un|=C[s.m[p]];
+    const k=bits(un);if(k<n)return -1;if(k==n)for(let p=0;p<8;p++)if(!(u>>p&1)&&C[s.m[p]]&un){C[s.m[p]]&=~un;ch=1}}
+  return ch}
+const full=C=>C.every(m=>m&&!(m&(m-1)));
+// tier 1: singles and last diamond cell. 2: + diamond totals. 3: + pairs, triples. 4: + trying a value.
+function solve(C,tier){for(;;){
+  let r=singles(C);if(r<0)return -1;if(r)continue;
+  r=sums(C,1);if(r<0)return -1;if(r)continue;if(full(C))return 1;
+  if(tier>1){r=sums(C);if(r<0)return -1;if(r)continue}
+  if(tier>2){r=subsets(C);if(r<0)return -1;if(r)continue}
+  if(tier>3){let hit=0;for(let i=0;i<C.length&&!hit;i++)if(bits(C[i])==2)for(let b=1;b<256;b<<=1)if(C[i]&b){const D=C.slice();D[i]=b;if(solve(D,2)<0){C[i]&=~b;hit=1;break}}if(hit)continue}
+  return 0}}
+const masks=g=>g.map(v=>v?1<<v-1:255);
+// All chance in the generator goes through rnd, so a fixed seed gives every device the same puzzle.
+let rnd=Math.random;
+function seeded(text){let h=2166136261;for(const c of text)h=Math.imul(h^c.charCodeAt(0),16777619);
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=a=>{for(let i=a.length;i>1;){const j=rnd()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function count(C,max=2){const r=solve(C,2);if(r<0)return 0;if(r)return 1;let w=-1,b=9;C.forEach((m,i)=>{const n=bits(m);if(n>1&&n<b){b=n;w=i}});
+  let t=0;for(let v=0;v<8&&t<max;v++)if(C[w]>>v&1){const D=C.slice();D[w]=1<<v;t+=count(D,max-t)}return t}
+function randomSolution(){for(;;){let left=400;
+  const go=C=>{if(!left--)return null;const r=solve(C,2);if(r<0)return null;if(r)return C;let b=9,w=[];C.forEach((m,i)=>{const n=bits(m);if(n>1){if(n<b){b=n;w=[]}if(n==b)w.push(i)}});
+    const i=w[rnd()*w.length|0];for(const v of shuffle([1,2,3,4,5,6,7,8]))if(C[i]>>v-1&1){const D=C.slice();D[i]=1<<v-1;const s=go(D);if(s||left<0)return s}return null};
+  const s=go(Array(T.length).fill(255));if(s)return s.map(low)}}
+// Cells whose number follows in one step from the clues: last cell of a diamond, or the only
+// place for a number in a square, or the only number left for a cell.
+function openings(g){const C=g.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>g[j]?m&~(1<<g[j]-1):m,255)),o=new Set();
+  g.forEach((x,i)=>{if(!x&&bits(C[i])==1)o.add(i)});
+  for(const d of DI){const e=d.m.filter(i=>!g[i]);if(e.length==1)o.add(e[0])}
+  for(const s of SQ)for(let b=1;b<256;b<<=1){const w=s.m.filter(i=>C[i]&b);if(w.length==1&&!g[w[0]])o.add(w[0])}
+  return o.size}
+// Level 4 uses the same techniques as 3 with fewer clues, so no level ever needs a guess.
+const TIER=[0,1,2,3,3],OPEN=[0,3,3,2,2];
+const fair=(g,level)=>openings(g)>=Math.min(OPEN[level],g.filter(x=>!x).length)&&solve(masks(g),TIER[level])==1;
+const given=g=>g.filter(x=>x).length,most=g=>Math.max(...DI.map(d=>d.m.filter(i=>g[i]).length));
+const inLevel=(g,level)=>{const[lo,hi,cap]=LV[level],n=given(g);return n>=lo&&n<=hi&&most(g)<=cap&&fair(g,level)};
+function generate(level){const[lo,hi,cap]=LV[level];for(let tries=0;;tries++){
+  const sol=randomSolution(),g=sol.slice(),goal=lo+(rnd()*(hi-lo+1)|0),easy=()=>level==2&&solve(masks(g),1)==1;let n=g.length;
+  const take=i=>{const v=g[i];if(!v)return;g[i]=0;if(fair(g,level))n--;else g[i]=v},cells=shuffle(g.map((_,i)=>i));
+  // First thin out every diamond to the most it may show, then take numbers away down to the goal.
+  // Level 2 goes on below it, never under its fewest, while level 1's logic would still solve it.
+  for(const i of cells)if(DI[T[i].di].m.filter(j=>g[j]).length>cap)take(i);
+  if(most(g)>cap)continue;
+  for(const i of cells){if(n<=goal&&(n<=lo||!easy()))break;take(i)}
+  if(n>=lo&&n<=hi&&(tries>3||!easy()))return{level,given:g,sol}}}
+
+// The week and its board. A week starts on Monday, on the player's own clock. The board comes from that Monday's date alone,
+// so everyone gets the same one. Changing engine.js, FIELD or the seed below changes every week's board.
+const FIELD=geometry(6,1,[,,,[62,70,2]]);   // 188 triangles, 36 squares; as few numbers as a Classic level 4, for its size
+const pad2=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const monday=(d,n=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7+7*n);
+const FIRST=Date.UTC(2026,11,28),number=week=>{const[y,m,d]=week.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-FIRST)/6048e5)+1};
+function board(week){use(FIELD);rnd=seeded('dezoito boss '+week);try{return generate(3)}finally{rnd=Math.random}}
+// The bosses take turns. Each has a color, a body, horns, eyes and a mouth.
+const BOSSES=[['Grumblock','#ff7a59',0,1,2,0],['Lady Vex','#b46bff',1,2,3,1],['Snorgle','#4fc46a',2,0,1,2],['Baron Blot','#4a86ee',0,2,1,3],['Mopey Magnus','#35c4c6',1,0,2,1],['The Rumbler','#e8557a',2,1,2,0],
+ ['Old Thistle','#9bbf3b',0,3,2,2],['Captain Crumb','#f0a030',1,1,1,3],['Zizzle','#ff8fd0',2,2,3,2],['Count Crooked','#8b93ff',0,0,3,0],['Mudge','#c08a5a',1,3,2,3],['Queen Quake','#e0524c',2,3,2,1],['Frostbite Fred','#7cc8f5',0,2,2,3]];
+const boss=week=>BOSSES[((number(week)-1)%BOSSES.length+BOSSES.length)%BOSSES.length];
+// mood 0: standing. 1: beaten, with crossed eyes. ring: the badge around it.
+function face(week,mood){const[,c,b,h,e,m]=boss(week),K='stroke="#13213f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const horns=['',`<path d="M28 34L18 8 44 24M72 34L82 8 56 24" fill="#fff" ${K}/>`,`<path d="M30 30L30 6 44 22M50 20V3M70 30L70 6 56 22" fill="${c}" ${K}/>`,`<path d="M24 38Q4 30 12 12Q20 26 38 26M76 38Q96 30 88 12Q80 26 62 26" fill="#ffe9b0" ${K}/>`][h];
+  const body=['M50 14L92 54 50 94 8 54Z','M30 18H70L92 40V70L70 92H30L8 70V40Z','M50 16L88 32 94 66 72 92H28L6 66 12 32Z'][b];
+  const at=[[50],[34,66],[26,50,74]][e-1],r=e==1?15:e==2?11:9;
+  const eyes=at.map(x=>mood?`<path d="M${x-7} 43l14 14m0-14l-14 14" fill="none" ${K}/>`:`<circle cx="${x}" cy="50" r="${r}" fill="#fff" ${K}/><circle cx="${x}" cy="52" r="${r*.42}" fill="#13213f"/>`).join('')+(mood||e==1?'':`<path d="M${at[0]-10} 35l14 6M${at.at(-1)+10} 35l-14 6" fill="none" ${K}/>`);
+  const mouth=mood?`<path d="M36 78q7-9 14 0t14 0" fill="none" ${K}/>`:[`<path d="M34 70H66L60 82H40Z" fill="#13213f" ${K}/><path d="M39 71l5 6 5-6zM51 71l5 6 5-6z" fill="#fff"/>`,`<path d="M36 78Q50 66 64 78" fill="none" ${K}/>`,`<path d="M36 72Q50 84 64 72Z" fill="#13213f" ${K}/><path d="M46 73h7v6h-7z" fill="#fff"/>`,`<path d="M36 75l7-5 7 6 7-6 7 5" fill="none" ${K}/>`][m];
+  return horns+`<path d="${body}" fill="${mood?'#b9c4d8':c}" ${K}/>`+eyes+mouth}
+// Winning confetti: triangles, diamonds and strips in the game's colours, fired from both sides, then gone.
+let party=0;
+function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  c.width=W*q;c.height=H*q;c.hidden=false;x.scale(q,q);
+  const col=['#ffd83d','#ff7a59','#4fe0df','#5b9bff','#ffffff','#e0245e'],R=(a,b)=>a+Math.random()*(b-a),v=Math.sqrt(H)*31;
+  const bits=Array.from({length:W<600?130:220},(_,i)=>{const left=i%2,a=R(.7,1.4);return{x:left?-10:W+10,y:H*R(.6,.85),vx:Math.cos(a)*v*R(.5,1.5)*(left?1:-1)*Math.max(1,W/900),vy:-Math.sin(a)*v*R(.8,1.5),s:R(6,12),r:R(0,6),vr:R(-7,7),f:R(0,6),w:R(4,9),k:Math.random()*3|0,c:col[Math.random()*6|0],t:-R(0,.5)}});
+  let last=performance.now();const t0=last;
+  const frame=now=>{const d=Math.min(.04,(now-last)/1000);last=now;x.clearRect(0,0,W,H);let live=0;const age=(now-t0)/1000;
+    for(const p of bits){p.t+=d;if(p.t<0){live++;continue}p.vx*=1-1.1*d;p.vy=Math.min(p.vy+v*1.15*d,v*.3);p.x+=(p.vx+Math.sin(p.t*3+p.f)*30)*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y>H+20)continue;live++;
+      x.save();x.globalAlpha=Math.max(0,Math.min(1,(6-age)/1.2));x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.t*p.w+p.f));x.fillStyle=p.c;x.beginPath();const s=p.s;
+      if(p.k==0){x.moveTo(-s,s*.8);x.lineTo(s,s*.8);x.lineTo(0,-s*.8)}else if(p.k==1){x.moveTo(0,-s);x.lineTo(s*.8,0);x.lineTo(0,s);x.lineTo(-s*.8,0)}else x.rect(-s*.9,-s*.35,s*1.8,s*.7);
+      x.fill();x.restore()}
+    if(live&&age<6)party=requestAnimationFrame(frame);else c.hidden=true};
+  party=requestAnimationFrame(frame)}
+function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
+const $=id=>document.getElementById(id),KEY='dezoito-boss-v1',WINS='dezoito-boss-badges',P=(x,y)=>x*100+' '+y*100;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// One game, this week's: {week,given,sol,val,notes,sec,hints,checks,done}. Badges: {week:'seconds:1 if without help'}.
+// The main page copies the badges to and from the player's account; the board itself stays on this device.
+const today=()=>ymd(monday(new Date())),mmss=s=>(s>=3600?(s/3600|0)+':'+pad2((s/60|0)%60):(s/60|0))+':'+pad2(s%60);
+let g,wins=read(WINS)||{},undo=[],sel=-1,noting=false,ring=null,wrong=new Set(),cells=[],zoomed=false;
+const save=()=>write(KEY,g);
+function open(){const w=today(),o=read(KEY);use(FIELD);
+  if(o?.week==w&&['given','sol','val','notes'].every(k=>o[k]?.length==T.length))g=o;
+  else{const p=board(w);g={week:w,given:p.given,sol:p.sol,val:p.given.slice(),notes:p.given.map(()=>0),sec:0,hints:0,checks:0,done:false};
+    // Beaten on another device, or this device forgot the board: show it finished.
+    if(wins[w]){g.val=p.sol.slice();g.sec=parseInt(wins[w]);g.done=true}}
+  undo=[];sel=-1;ring=null;wrong.clear();calm();$('board').classList.toggle('won',false);document.body.classList.toggle('over',g.done);
+  $('name').textContent=boss(g.week)[0];say('');draw();save()}
+// Board
+const N=FIELD.h*2;
+function build(){const m=(FIELD.h-FIELD.w)*100,n=FIELD.h*200;$('board').setAttribute('viewBox',`-8 -8 ${n+16} ${n+16}`);
+  $('board').innerHTML=T.map((t,i)=>`<g class="cell${t.x%2?' alt':''}" data-i="${i}" role="button" tabindex="-1" style="--d:${Math.hypot(t.x-FIELD.h,t.y-FIELD.h).toFixed(1)}"><path d="M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z"/><g></g></g>`).join('')
+  +`<path class="lines" stroke-dasharray="13 8" d="${T.map(t=>`M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`).join('')}"/><path class="lines" d="${T.map(t=>`M${P(t.x+t.dx,t.y)}L${P(t.x,t.y)}L${P(t.x,t.y+t.dy)}`).join('')}"/>`
+  +SQ.map(s=>`<rect x="${s.x*100-12}" y="${s.y*100-12}" width="24" height="24" fill="#13213f" pointer-events="none"/>`).join('')+'<path id="ring" class="lines"/>';
+  cells=[...$('board').querySelectorAll('.cell')]}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button id="d${n}" data-n="${n}">${n}</button>`).join('');
+function mark(t,mask){const L=[];for(let n=1;n<9;n++)if(mask>>n-1&1)L.push(n);
+  const k=L.length,f=k<4?28:k<7?23:19,rows=k<4?[k]:k<7?[3,k-3]:[4,3,k-7],w=f*.72;let o='',p=0;if(t.dy<0)rows.reverse();
+  rows.forEach((c,r)=>{for(let q=0;q<c;q++){const a=8+w/2+q*w,b=(k<4?26:15)+(t.dy<0?rows.length-1-r:r)*f*.86,x=t.dx>0?a:100-(8+w/2+(c-1-q)*w),y=t.dy>0?b:100-b;
+    o+=`<text class="n" style="font-size:${f}px" x="${(t.dx>0?t.x:t.x-1)*100+x}" y="${(t.dy>0?t.y:t.y-1)*100+y}">${L[p++]}</text>`}});return o}
+function draw(){const v=g.val,near=new Set(sel<0?[]:PEER[sel]),okD=DI.map(d=>d.m.every(i=>v[i]));
+  cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;cl.toggle('given',giv);cl.toggle('ok',okD[t.di]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
+    e.lastChild.innerHTML=v[i]?`<text x="${(t.x+t.dx*.31)*100}" y="${(t.y+t.dy*.32)*100}">${v[i]}</text>`:g.notes[i]?mark(t,g.notes[i]):'';
+    e.setAttribute('aria-label',`Row ${t.r+1}, column ${t.c+1}, ${t.dy>0?'upper':'lower'} ${t.dx>0?'left':'right'}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);e.tabIndex=i==(sel<0?0:sel)?0:-1});
+  $('ring').setAttribute('d',sel<0?'':ring?`M${P(ring.x-1,ring.y-1)}h200v200h-200z`:DI[T[sel].di].m.map(i=>{const t=T[i];return `M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`}).join(''));
+  const all=g.given.filter(x=>!x).length,left=v.filter(x=>!x).length,hp=$('hp');hp.classList.toggle('out',g.done);hp.firstChild.style.width=(g.done?100:Math.max(left/all*100,left||!g.done?2:0))+'%';hp.setAttribute('aria-valuemax',all);hp.setAttribute('aria-valuenow',left);
+  if($('face').dataset.is!=g.week+g.done){$('face').dataset.is=g.week+g.done;$('face').innerHTML=face(g.week,g.done)}
+  $('notes').setAttribute('aria-pressed',noting);$('undo').disabled=!undo.length;$('n-badges').textContent=Object.keys(wins).length;$('b-badges').setAttribute('aria-label',`Your badges: ${Object.keys(wins).length}`);clock();
+  if(!said)tell()}
+// How long the boss stays, and the time so far
+function ends(){const ms=monday(new Date(),1)-new Date(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5);return d>1?d+' days':d==1?'1 day':h>1?h+' hours':'under 2 hours'}
+function clock(){$('left').textContent=g.week!=today()?'Time’s up':g.done?'Beaten':ends()+' left'}
+// The line under the board: news first, otherwise the chosen diamond and what its squares still need.
+let said=false;
+function say(t,label,fn){said=!!t;const m=$('msg');m.textContent='';if(!t)return;const p=document.createElement('p');p.textContent=t;m.append(p);if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
+function tell(){const p=document.createElement('p'),b=document.createElement('b'),v=g.val;let t;
+  if(g.done){b.textContent=`Beaten in ${mmss(g.sec)}`;t=g.week==today()?`The next boss arrives in ${ends()}.`:''}
+  else if(sel<0){b.textContent='Pick a triangle';t=`${v.filter(x=>!x).length} to go. Time so far: ${mmss(g.sec)}.`}
+  else{const d=DI[T[sel].di],e=d.m.filter(i=>!v[i]).length;b.textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`, needs 18`:` = ${d.m.reduce((a,i)=>a+v[i],0)}`);
+    const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
+    t=(q.length==2?`Squares still need ${q[0]}, and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'In no square, only the diamond.')+(d.wrap?' Pairs across the board.':'')}
+  p.append(b,t);$('msg').replaceChildren(p)}
+// On a small screen the triangles are too small to tap well, so the first tap moves in on that spot.
+const small=()=>$('view').clientWidth/N<44;
+function zoom(on,i=sel){zoomed=on;$('plate').classList.toggle('zoom',on);$('zoom').setAttribute('aria-pressed',on);if(on&&i>=0)show(i,true)}
+function show(i,center){if(!zoomed||i<0)return;const p=$('view'),a=cells[i].getBoundingClientRect(),b=p.getBoundingClientRect(),m=24;
+  if(center||a.left<b.left+m||a.right>b.right-m||a.top<b.top+m||a.bottom>b.bottom-m)p.scrollBy(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2)}
+function fit(){const s=small();$('zoom').hidden=!s;$('tools').classList.toggle('big',!s);if(!s&&zoomed)zoom(false)}
+function select(i,focus){sel=i;ring=null;said=false;draw();if(focus)cells[i].focus({preventScroll:true});if(!zoomed&&small()&&!g.done)zoom(true,i);else show(i)}
+const snap=()=>JSON.stringify([g.val,g.notes]);
+function change(fn){if(g.done)return;const b=snap(),n=g.val.filter(x=>x).length;fn();if(snap()==b)return;undo.push(b);const o=JSON.parse(b)[0];wrong=new Set([...wrong].filter(i=>g.val[i]==o[i]));ring=null;say('');
+  if(g.val.filter(x=>x).length>n){$('foe').classList.remove('hit');void $('foe').offsetWidth;$('foe').classList.add('hit')}finish();draw();save()}
+const findWrong=()=>g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0);
+function finish(){if(g.val.some(x=>!x))return;const w=findWrong();
+  if(w.length){wrong=new Set(w);return say(`${boss(g.week)[0]} is still standing! ${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`)}
+  g.done=true;sel=-1;undo=[];zoom(false);document.body.classList.add('over');$('board').classList.add('won');wins={...wins,...read(WINS)};const star=!g.hints&&!g.checks;wins[g.week]=wins[g.week]||g.sec+':'+(star?1:0);write(WINS,wins);save();confetti();
+  $('medal').innerHTML=badge(g.week,star);$('won-t').textContent=`You beat ${boss(g.week)[0]}!`;
+  $('won-p').textContent=`It took you ${mmss(g.sec)}${star?', without Hint or Check, so your badge has the gold star':''}. The badge is yours to keep. The next boss arrives in ${ends()}.`;$('won').showModal()}
+function put(n,force){const i=sel;if(g.done)return;if(i<0)return say('Pick a triangle first.');if(g.given[i])return say('That number is a clue, so it stays.');
+  change(()=>{if(noting&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
+const erase=()=>{if(sel>=0&&!g.given[sel])change(()=>{g.val[sel]=0;g.notes[sel]=0})};
+function back(){if(!undo.length||g.done)return;[g.val,g.notes]=JSON.parse(undo.pop());wrong.clear();ring=null;say('');finish();draw();save()}
+// The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
+function nextStep(v){const C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,255));
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const s=d.m.reduce((a,i)=>a+v[i],0);return{i:e[0],n:18-s,why:`The rest of this diamond adds up to ${s}, so this one is ${18-s}.`}}}
+  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, only this one can hold ${n}.`}}
+  const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already use every number except ${low(C[i])}.`};
+  for(let t=0;t<90;t++){let why='The diamond totals and the squares together leave only',r=sums(C);if(!r){r=subsets(C);why='Pairs or triples in its squares, plus the totals, leave only'}if(r<=0)break;
+    i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
+  i=v.indexOf(0);return{i,n:g.sol[i],why:`This one is ${g.sol[i]}.`}}
+// The first Hint or Check on a board costs the star, so it asks first.
+const asks=(what,f)=>()=>{if(g.done)return;if(g.hints||g.checks)return f();say(`Using ${what} means no gold star on this badge.`,'Use it',f)};
+$('hint').onclick=asks('Hint',()=>{if(g.val.every(x=>x))return;
+  // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
+  const v=g.val.slice();findWrong().forEach(i=>v[i]=0);let h=nextStep(v);if(g.val[h.i]){const i=sel>=0&&!g.val[sel]?sel:g.val.indexOf(0);h={i,n:g.sol[i],why:`This one is ${g.sol[i]}.`}}
+  select(h.i);ring=h.sq||null;g.hints++;say(h.why,'Fill it in',()=>{sel=h.i;put(h.n,true)});draw();save()});
+$('check').onclick=asks('Check',()=>{const w=findWrong(),left=g.val.filter(x=>!x).length;g.checks++;wrong=new Set(w);say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:`No mistakes so far. ${left} to go.`);draw();save()});
+$('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!g.done)select(+c.dataset.i,true)};
+$('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};$('erase').onclick=erase;$('undo').onclick=back;$('notes').onclick=()=>{noting=!noting;draw()};$('zoom').onclick=()=>zoom(!zoomed);
+// The badge: the beaten boss in a gold ring
+function badge(week,star){const [,c]=boss(week),pts=(r,n)=>Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n,q=i%2?r:r*.9;return(70+Math.sin(a)*q).toFixed(1)+' '+(70-Math.cos(a)*q).toFixed(1)}).join('L');
+  return `<path d="M${pts(66,12)}Z" fill="#ffc62e" stroke="#13213f" stroke-width="4" stroke-linejoin="round"/><circle cx="70" cy="70" r="49" fill="${c}" stroke="#13213f" stroke-width="4"/><circle cx="70" cy="70" r="49" fill="#ffffffa6"/><g transform="translate(36 34) scale(.68)">${face(week,1)}</g>`
+  +(star?'<path d="M112 88l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffd83d" stroke="#13213f" stroke-width="4" stroke-linejoin="round"/>':'')}
+const when=w=>{const[y,m,d]=w.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+function streak(){let n=0,i=wins[today()]?0:-1;while(wins[ymd(monday(new Date(),i))]){n++;i--}return n}
+$('b-badges').onclick=()=>{const L=Object.keys(wins).sort().reverse(),n=streak();$('tally').textContent=L.length?`${L.length} ${L.length>1?'bosses':'boss'} beaten${n>1?`, ${n} weeks in a row`:''}.`:`None yet. Beat ${boss(g.week)[0]} to earn your first.`;
+  $('shelf').innerHTML=L.map(w=>{const[s,q]=String(wins[w]).split(':');return `<li><svg viewBox="0 0 140 140" role="img" aria-label="${+q?'With a gold star':'Badge'}">${badge(w,+q)}</svg><b>${boss(w)[0]}</b>${when(w)}<br>${mmss(+s||0)}</li>`}).join('');$('badges').showModal()};
+for(const k of['how','badges','won'])$(k+'-x').onclick=()=>$(k).close();
+$('won').addEventListener('close',()=>draw());
+$('b-how').onclick=()=>{$('restart').hidden=g.done||g.val.every((x,i)=>x==g.given[i]);$('how').showModal()};
+$('restart').onclick=()=>{$('how').close();change(()=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});say('Board cleared. Undo brings it back.')};
+{const s=SQ[0],d=DI.find(d=>!d.wrap),tri=(i,x,y,n)=>{const t=T[i];return `<path d="M${P(t.x-x,t.y-y)}L${P(t.x+t.dx-x,t.y-y)}L${P(t.x-x,t.y+t.dy-y)}Z" fill="${t.x%2?'#ffffff':'#a5e9ea'}" stroke="#13213f" stroke-width="4"/><text x="${(t.x+t.dx*.31-x)*100}" y="${(t.y+t.dy*.32-y)*100}">${n}</text>`};
+ $('ex1').innerHTML=s.m.map((i,q)=>tri(i,s.x-1,s.y-1,[6,5,8,3,2,7,4,1][q])).join('')+'<rect x="88" y="88" width="24" height="24" fill="#13213f"/>';$('ex2').innerHTML=d.m.map((i,q)=>tri(i,d.x-1,d.y-1,[3,4,4,7][q])).join('')}
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();back()}return}if(e.altKey)return;
+  if(/^[1-8]$/.test(k))put(+k);else if(k=='n')$('notes').click();else if(k=='backspace'||k=='delete'){e.preventDefault();erase()}
+  else if((k=='enter'||k==' ')&&e.target.classList?.contains('cell')){e.preventDefault();select(+e.target.dataset.i,true)}
+  else if(k.startsWith('arrow')&&!g.done){e.preventDefault();if(sel<0)return select(0,true);const[ax,ay]={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k],o=T[sel],X=t=>t.x+t.dx*.33,Y=t=>t.y+t.dy*.33;let b=-1,bs=9e9;
+    T.forEach((t,i)=>{const dx=X(t)-X(o),dy=Y(t)-Y(o),al=dx*ax+dy*ay,pe=Math.abs(dx*ay)+Math.abs(dy*ax);if(al>.2&&al+2.2*pe<bs){bs=al+2.2*pe;b=i}});if(b>=0)select(b,true)}});
+// The clock runs while the board is in view. A board still open when the week turns can be finished; the new boss waits.
+let late=false;
+setInterval(()=>{if(document.hidden||document.querySelector('dialog[open]'))return;if(g.week!=today()&&!late){late=true;clock();say(g.done?'A new boss has arrived.':'A new boss has arrived. You can still finish this one, but only until you leave it.','Meet it',()=>{late=false;open()})}
+  if(!g.done){g.sec++;if(g.sec%5==0)save();if(sel<0&&!said)tell()}},1000);
+addEventListener('pagehide',save);addEventListener('resize',fit);
+use(FIELD);build();open();fit();document.fonts?.ready.then(fit);
+if(!read('dezoito-boss-seen')){write('dezoito-boss-seen',1);$('restart').hidden=true;$('how').showModal()}
+
+}</script></body></html>
