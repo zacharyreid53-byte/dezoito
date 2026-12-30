@@ -4,3 +4,4 @@
 #lb-in table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#lb-in th{font-size:14px;text-align:left;padding:4px 10px}#lb-in td{padding:9px 10px;border-top:1px solid #ffffff33}#lb-in td:first-child{width:56px;font:700 18px var(--hand)}#lb-in td:nth-child(2){overflow-wrap:anywhere}#lb-in :is(td,th):last-child{text-align:right;white-space:nowrap}#lb-in td:last-child small{display:block}
 .lb-me td{background:var(--lemon);color:var(--ink);font-weight:700}#lb-in form div{display:flex;gap:8px;margin-top:6px}#lb-in form label{font-weight:700}#lb-name{flex:1;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink)}
 dialog .lb-fine a{color:inherit}
+#lb-plan button{width:100%;min-height:48px;margin-bottom:8px}#lb-plan .lb-m:empty{display:none}
