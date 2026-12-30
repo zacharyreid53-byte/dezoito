@@ -36,7 +36,7 @@ async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=
   try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day||new Date().toISOString().slice(0,10)}),day};if(me!=turn)return;member(mine.active||mine.trad||mine.bonus?{until:mine.active?mine.until:0,trad:mine.trad,bonus:mine.bonus}:null);if(mine.active&&day){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
   catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
 const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
-const leave=(what,item)=>act(async()=>{location.href=(await api(what,item?{item}:{})).url;await later(8e3)});
+const leave=(what,item)=>act(async()=>{const{url}=await api(what,item?{item}:{});try{sessionStorage.setItem('dezoito-from',JSON.stringify({what,tab:document.querySelector('#tabs [aria-current]')?.id}))}catch{}location.href=url;await later(8e3)});
 // To pay, a player must be signed in. Someone who already is may tap before their login has loaded, so wait for it; anyone else gets the login window.
 const need=(what,item)=>async()=>{if(!user&&signed()){busy=true;draw();try{await join();for(let n=0;n<60&&!user&&signed();n++)await later(100)}catch{}busy=false;draw()}
   if(user)return leave(what,item)();$('me').click()};
@@ -89,11 +89,15 @@ function shops(){plans();lose.hidden=!(mine?.active||mine?.trad||mine?.bonus);co
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One payment, not a subscription.'+extra));
   set('bonus-buy',btn(`Unlock them all for ${BONUS}`,need('buy','bonus'),'lb-go'),fine('One payment, not a subscription.'+extra))}
 
-// Back from Stripe: its message to the server can take a few seconds.
-const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),got=asked.get('bought');
-if(back!=null){history.replaceState(null,'',location.pathname);$('b-d')?.click();open();if(back=='1')join().then(async()=>{for(let n=0;n<8&&!mine?.active;n++){await later(1500);mine=null;await look()}
-  note=mine?.active?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}
-else if(got!=null){history.replaceState(null,'',location.pathname);const bonus=got=='bonus',k=bonus?'bonus':'trad',d=$(k);if(got!='0'&&d)join().then(async()=>{for(let n=0;n<8&&!mine?.[k];n++){await later(1500);mine=null;await look()}
-  for(const e of d.querySelectorAll(':scope>:not(.top)'))e.style.display='none';d.append(el('p',{id:'lb-thanks',textContent:mine?.[k]?(bonus?'Thank you! Every bonus game is unlocked, for good.':'Thank you! All 576 puzzles are unlocked, on every board and level, for good.'):`Thank you! Your ${bonus?'games':'puzzles'} are on their way. Reload in a minute if they haven’t opened.`}));if(!d.open)d.showModal()}).catch(e=>console.warn('leaderboard',e.message))}
+// Back from Stripe, to the section the player left. Stripe's message to the server can take a few seconds.
+const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),got=asked.get('bought');let from=null;try{from=JSON.parse(sessionStorage.getItem('dezoito-from'));sessionStorage.removeItem('dezoito-from')}catch{}
+const wait=async f=>{await join();for(let n=0;n<8&&!f();n++){await later(1500);mine=null;await look()}return f()};
+const thanks=(id,k,yes,soon)=>wait(()=>mine?.[k]).then(on=>{const d=$(id);if(!d)return;for(const e of d.querySelectorAll(':scope>:not(.top)'))e.style.display='none';d.append(el('p',{id:'lb-thanks',textContent:on?yes:soon}));if(!d.open)d.showModal()}).catch(e=>console.warn('leaderboard',e.message));
+const land=tab=>{if(location.search)history.replaceState(null,'',location.pathname);const b=$(tab);if(b&&!b.hasAttribute('aria-current'))b.click()};
+if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! Freestyle and the daily leaderboards are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
+  else{open();if(back=='1')wait(()=>mine?.active).then(on=>{note=on?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}}
+else if(got!=null){land(got=='bonus'?'b-extras':from?.tab||'b-trad');if(got=='bonus')thanks('bonus','bonus','Thank you! Every bonus game is unlocked, for good.','Thank you! Your games are on their way. Reload in a minute if they haven’t opened.');
+  else if(got!='0')thanks('trad','trad','Thank you! All 576 puzzles are unlocked, on every board and level, for good.','Thank you! Your puzzles are on their way. Reload in a minute if they haven’t opened.')}
+else if(from?.what=='manage'&&signed()){land(from.tab);$('me').click();join().then(flush).catch(()=>{})}
 else if(signed())join().then(flush).catch(()=>{});
 draw();window.DZ.daily()}
