@@ -6,7 +6,7 @@ android {
     defaultConfig {
         // Google Play never lets this name change once the app is uploaded.
         applicationId 'app.web.dezoito'
-        minSdk 23
+        minSdk 24
         targetSdk 36
         versionCode 1   // one higher for every upload to Google Play
         versionName '1.0'
