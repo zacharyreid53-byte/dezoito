@@ -24,11 +24,13 @@ const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJ
 // The address the player is on, if it is one of ours: Stripe sends them back there.
 const site=o=>o&&(sites().find(s=>new URL(s).origin==o)||(new RegExp(`^https://${PROJECT}--[\\w-]+\\.web\\.app$`).test(o)?o:null));
 // Stripe has a test side and a live side, and nothing carries over between them. What was bought in a test never counts live.
+// Username logins have a made-up address (logins.js), and Stripe must not get one. Stripe's page then asks for an address itself.
 const LIVE=()=>/^(sk|rk)_live_/.test(KEY.value().trim());
 async function sub(uid){const d=(await subs(uid).get()).data();return d&&!!d.live!=LIVE()?{name:d.name,gift:d.gift,maker:d.maker}:d}
 // A redeem code opens everything for good, the subscription's part too. member: may use what the subscription opens.
 const member=d=>!!d?.gift||active(d,Date.now());
 class Oops extends Error{constructor(code,status=400){super(code);this.status=status}}
+const logins=require('./logins.js')({db,getAuth,Oops}),realEmail=logins.realEmail;
 const subs=uid=>db.doc('subs/'+uid),play=(date,uid)=>db.doc(`plays/${date}_${uid}`);
 const key=n=>n.toLowerCase().replace(/[\s_.-]/g,'');
 
@@ -88,8 +90,8 @@ const conf=()=>db.doc('config/stripe-'+(LIVE()?'live':'test'));
 async function listen(){const old=(await conf().get()).data();if(old?.secret){if(old.events!=EVENTS.join()){await stripe().webhookEndpoints.update(old.id,{enabled_events:EVENTS});await conf().set({events:EVENTS.join()},{merge:true})}return}const url=`https://us-central1-${PROJECT}.cloudfunctions.net/api/stripe`;
   const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id,events:EVENTS.join()})}
 async function customer(uid,email){await listen();const d=(await sub(uid));if(d?.customer)return d.customer;
-  const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,...none},{merge:true});return c.id}
-async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await refresh(uid,c);const d=(await sub(uid));
+  const c=await stripe().customers.create({...email?{email}:{},metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,...none},{merge:true});return c.id}
+async function subscribe(uid,b,u,home){const c=await customer(uid,realEmail(u));await refresh(uid,c);const d=(await sub(uid));
   if(active(d,Date.now()))return manage(uid,b,u,home);
   if(d.gift)throw new Oops('owned',409);
   const free=!d.trialUsed,app=await inApp(b);
@@ -104,7 +106,7 @@ async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)thr
   return{url:(await S.billingPortal.sessions.create({customer:c,configuration:cf.id,return_url:home+'/'})).url}}
 // One payment opens an item for good. A full refund closes it again.
 async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');const have=await sub(uid);if(have?.[item]||have?.gift)throw new Oops('owned',409);
-  const c=await customer(uid,u.email),meta={uid,item,...await inApp(b)};
+  const c=await customer(uid,realEmail(u)),meta={uid,item,...await inApp(b)};
   const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:it.price.value(),product_data:{name:it.name,description:it.description}}}],
     metadata:meta,payment_intent_data:{metadata:meta},custom_text:{submit:{message:`One payment, no subscription. ${it.keep} unlocked in your Dezoito account.`}},
@@ -121,7 +123,7 @@ async function redeem(uid,{code}){if(!/^DZ[A-Z0-9]{12}$/.test(plain(code)))throw
     if(!c.uid)t.update(ref,{uid,used:FieldValue.serverTimestamp()});t.set(subs(uid),{gift:true,...(c.owner?{maker:true}:{})},{merge:true});return{ok:true}})}
 async function makecode(uid){if(!(await sub(uid))?.maker)throw new Oops('notowner',403);
   const c='DZ-'+[0,1,2].map(()=>Array.from({length:4},()=>ABC[randomInt(ABC.length)]).join('')).join('-');await codeDoc(c).create({by:uid,at:FieldValue.serverTimestamp()});return{code:c}}
-async function forget(uid){const d=(await sub(uid));
+async function forget(uid){const d=(await sub(uid));await logins.forget(uid);
   if(d?.customer)await stripe().customers.del(d.customer).catch(e=>{if(e.code!='resource_missing')throw e}); // also ends the subscription at once
   if(d?.name)await db.doc('names/'+key(d.name)).delete();await eachPlay(uid,(b,r)=>b.delete(r));await subs(uid).delete();return{ok:true}}
 
@@ -133,13 +135,14 @@ async function hook(q,r){let e;try{e=stripe().webhooks.constructEvent(q.rawBody,
   if(LIVE()||fake){if(e.type=='checkout.session.completed')await gplay.sold(o,e.created);else if(e.type=='invoice.paid')await gplay.renewed(o,e.created);else if(e.type=='charge.refunded')await gplay.refunded(o,e.created)}
   r.send('ok')}
 
-const DO={event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
+const DO={recovery:logins.recovery,event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
 // A login can also be deleted outside the game, in Firebase itself.
 exports.gone=require('firebase-functions/v1').runWith({secrets:[KEY],maxInstances:2}).auth.user().onDelete(u=>forget(u.uid));
 exports.api=onRequest({secrets:[KEY],maxInstances:5,region:'us-central1'},async(q,r)=>{try{
   const what=q.path.replace(/^\/(api\/)?/,'');if(what=='stripe'&&q.method=='POST')return await hook(q,r);
   const o=q.get('origin'),home=site(o);if(home)r.set({'Access-Control-Allow-Origin':o,Vary:'Origin','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Max-Age':'3600'});
-  if(q.method=='OPTIONS')return r.status(204).end();if(q.method!='POST'||!Object.hasOwn(DO,what))return r.status(404).json({error:'path'});
+  if(q.method=='OPTIONS')return r.status(204).end();if(q.method!='POST'||what!='recover'&&!Object.hasOwn(DO,what))return r.status(404).json({error:'path'});
+  if(what=='recover'){let b=q.body;return r.json(await logins.recover(b&&typeof b=='object'?b:{}))} // the player has no login yet
   const m=/^Bearer (.+)$/.exec(q.get('authorization')||'');let u;try{u=await getAuth().verifyIdToken(m[1])}catch{throw new Oops('login',401)}
   // Sent while the page closes, the body arrives as plain text.
   let b=q.body;if(typeof b=='string')try{b=JSON.parse(b)}catch{throw new Oops('body')}
