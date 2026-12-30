@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fish Dezoito</title>
+<script>// Bonus games are paid for on the main page, which notes here whether they are open.
+{let open;try{open=localStorage.getItem('dezoito-bonus')}catch{}if(open!='1')location.replace('./#bonus')}</script>
+<meta name="description" content="Dezoito on a fish-shaped board.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4f9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
+.name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+:root{color-scheme:light;--sea:#1c4fa3;--deep:#ffffff24;--tile:#fdfdf9;--tint:#eef4fb;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#04375f}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background:
+ radial-gradient(circle at 88% 8%,#ffd98a 0,#ff9f43 9vmax,#0000 9.2vmax),
+ radial-gradient(circle at 6% 34%,#35d0d8 0,#0b9fb4 17vmax,#0000 17.2vmax),
+ radial-gradient(circle at 97% 62%,#3f8cff 0,#1f5fe0 21vmax,#0000 21.2vmax),
+ linear-gradient(155deg,#0a6fae,#04375f)}
+header,#plate,#side,#how>div{background:linear-gradient(140deg,#ffffff38,#ffffff12 45%,#ffffff1f),#04375f73;border:1px solid #ffffff59;border-radius:24px;
+ -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
+header,#side{padding:16px}#plate{padding:10px}header p{text-wrap:balance}@media(max-width:600px){main{padding-inline:12px}#plate{padding:3px}}
+main{max-width:1120px;margin:auto;padding:20px 16px 32px;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr)}
+h1,h2{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:clamp(34px,7vw,50px)}h2{font-size:28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header p{margin:6px 0 0;max-width:34ch}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:var(--deep);box-shadow:inset 0 0 0 1px #ffffff40;padding:8px 14px;touch-action:manipulation}
+button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:18px;background:#0005;box-shadow:inset 0 0 0 1px #ffffff40}
+#levels button{background:none;box-shadow:none}#levels button:hover{background:#ffffff24}#levels button[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bar b{font:700 19px var(--hand);margin-right:auto}
+#time{font:700 19px var(--hand);font-variant-numeric:tabular-nums}
+#plate{width:min(100%,(100dvh - 334px)*var(--ar));min-width:min(100%,290px);max-width:680px;margin:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}#board{display:block;width:100%}
+.cell{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}.cell path{fill:#fffaf0}.cell.alt path{fill:#ffe0b0}
+.cell.ok path{fill:#ffc061}.cell.alt.ok path{fill:#ffb347}
+.cell.near path{fill:#fff3b8}.cell.near.ok path{fill:#ffe58a}.cell.sel path{fill:var(--lemon)!important}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:var(--mine);pointer-events:none}
+.cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell.bad:not(.sel) path{fill:#ffdcd6!important}
+.cell .n{font-family:"Nunito Sans",sans-serif;fill:#3d5588}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:4}
+.dot{fill:var(--ink);pointer-events:none}.tot,.rule .tot{fill:#fff;font:700 22px var(--hand);text-anchor:middle;dominant-baseline:central;pointer-events:none}.eye{pointer-events:none;stroke:var(--ink);stroke-width:4;fill:none}.nose{fill:#ff8fa8;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;pointer-events:none}.eye .iris{fill:var(--ink)}
+#ring{stroke:#e0245e;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{40%{fill:var(--lemon)}}.won .cell path{animation:pop .7s calc(var(--d)*90ms) both}
+#side{display:grid;gap:12px;align-content:start}
+#pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#pad button{background:#ffffffe6;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:54px}#pad button:hover{background:var(--lemon)}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}#mode{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:#04173799;box-shadow:inset 0 0 0 1px #ffffff40}#mode button{background:none;box-shadow:none}#mode button:hover{background:#ffffff24}#mode button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}
+#new{border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d;background:var(--lemon);color:var(--ink);font:700 19px var(--hand);min-height:52px}#new:hover{background:#ffe573}#new:focus-visible{outline-color:#fff}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
+#notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+#info{background:#04173799;box-shadow:inset 0 0 0 1px #ffffff2e;border-radius:16px;padding:14px 16px;min-height:132px}
+#info p{margin:0}#sum{font:700 23px/1.3 var(--hand)}#need{margin-top:4px!important}
+#msg:empty{display:none}#msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#msg button{background:var(--lemon);color:var(--ink)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,680px) minmax(0,360px);justify-content:center;grid-template-rows:auto auto auto auto 1fr}
+ #plate{grid-column:1;grid-row:1/6;max-width:min(680px,calc(100vh - 50px))}#pad{grid-template-columns:repeat(4,minmax(0,1fr))}#pad button{min-height:62px}}
+#how{padding:0 16px 40px}#how>div{max-width:1088px;margin:auto;padding:clamp(18px,3vw,32px)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 48px;margin-top:20px}
+.rule{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center}.rule svg{width:120px}.rule text{text-anchor:middle;dominant-baseline:central;font:700 30px var(--hand);fill:var(--ink)}
+#how p{margin:0;max-width:64ch}.rule b{font:700 20px/1.25 var(--hand);display:block;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header{padding:12px 14px!important}h1{font-size:clamp(26px,7vw,40px)!important}
+#new{flex:none;min-height:46px!important;font-size:17px!important;padding-inline:14px!important}
+#tools{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}#tools button{padding:8px 0;font-size:14px}
+@media(max-width:899px){main{gap:8px!important;padding-top:10px!important}#side{padding:8px!important;gap:8px!important}#pad{gap:4px!important}#pad button{min-height:46px!important}.bar{min-height:0}#info{min-height:112px!important}}
+@media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
+</style></head><body>
+<main>
+<header><div class="name"><a class="back" href="./#bonus" aria-label="Back to the bonus games"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Fish Dezoito</h1><p>Squares hold 1 to 8. Diamonds add up to 18.</p></div><button id="new" aria-label="Generate a new puzzle">New</button></header>
+<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
+<div id="plate" style="--ar:1.469"><svg id="board" viewBox="-20 -20 940 640" role="group" aria-label="Fish Dezoito board"></svg></div>
+<div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
+<div id="side">
+<div id="pad" role="group" aria-label="Numbers"></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="msg" role="status"></div>
+<div id="info"><p id="sum"></p><p id="need"></p></div>
+<div id="games"><button id="restart">Restart</button></div>
+
+</div>
+</main>
+<section id="how"><div><h2>How to play</h2><div class="two">
+<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>This board has 12 overlapping squares. Each one surrounds a small dark block, or an eye, and has eight triangles.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each diamond has four triangles inside dashed lines. Numbers may repeat, as in 3 + 7 + 4 + 4, if they are in different squares.</p></div>
+<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Half diamonds: 9</b>On a flat edge only half a diamond fits, so its two triangles add up to half of 18. Those are marked with a 9. Nothing wraps around.</p></div>
+<p><b>The edge.</b> Some triangles on the slanted edges are in no square, only in their diamond.</p>
+<p><b>New puzzles.</b> Pick a level from 1 to 4, then press New. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two cells you can work out straight away, and no level needs a guess.</p>
+<p><b>Keys.</b> 1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. A diamond changes colour once it is full, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
+</div></div></section>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<script>{
+const SHAPE={
+ "map": [
+  "..o.....",
+  ".o.o...o",
+  "o.o.o.o.",
+  ".o.o...o",
+  "..o....."
+ ],
+ "floor": [
+  0,
+  35,
+  27,
+  23,
+  21,
+  0
+ ],
+ "mystery": false,
+ "eyes": [
+  [
+   2,
+   2
+  ]
+ ],
+ "tint": [
+  "#fffaf0",
+  "#ffe0b0"
+ ],
+ "nose": null
+};
+// The board is drawn as a map: each o is the middle of a square, two units wide. Neighbours on a slant overlap by a quarter.
+// Every square is cut into eight triangles. A triangle is named by its right-angle corner: 0 UL, 1 UR, 2 LL, 3 LR.
+// Four triangles whose right angles meet form a diamond (total 18). On a flat outer edge only half a diamond fits (total 9).
+const N=8,ALL=255;
+const bits=m=>{let n=0;while(m){m&=m-1;n++}return n},low=m=>32-Math.clz32(m&-m);
+function geometry(map){const T=[],at={},SQ=[],by={};
+  const add=(x,y,dx,dy)=>{const k=[x,y,dx,dy].join();if(at[k]==null){at[k]=T.length;const d=x+','+y;(by[d]=by[d]||[]).push(T.length);
+    T.push({x,y,dx,dy,c:dx<0?x-1:x,r:dy<0?y-1:y,k:(dx<0?1:0)+(dy<0?2:0),sq:[],di:0})}return at[k]};
+  map.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!='o')return;const x=i+1,y=j+1,m=[];
+    for(const a of [-1,1])for(const b of [-1,1])m.push(add(x+a,y,-a,b),add(x,y+b,a,-b));
+    if((x+y)%2!=(map[0].indexOf('o')+1+1)%2)throw Error('square off the grid at '+x+','+y);m.forEach(q=>T[q].sq.push(SQ.length));SQ.push({x,y,m})}));
+  // Where three triangles meet in an inner corner of the outline, a fourth completes the diamond. It is in no square.
+  for(const k in by)if(by[k].length==3){const[x,y]=k.split(',').map(Number);for(const a of [-1,1])for(const b of [-1,1])add(x,y,a,b)}
+  const PEER=T.map((t,i)=>[...new Set(t.sq.flatMap(s=>SQ[s].m))].filter(j=>j!=i));
+  const DI=Object.entries(by).map(([k,m],q)=>{const[x,y]=k.split(',').map(Number);m.forEach(i=>T[i].di=q);
+    const adj=m.map((i,p)=>m.map((j,q)=>q<p&&PEER[i].includes(j)?q:-1).filter(q=>q>=0));
+    return{x,y,m,total:m.length*4.5,adj,kind:adj.map(a=>a.join('')).join('/')+':'}});
+  return{T,SQ,DI,PEER,W:Math.max(...T.map(t=>Math.max(t.x,t.x+t.dx))),H:Math.max(...T.map(t=>Math.max(t.y,t.y+t.dy)))}}
+const LEAN=.9;
+const SUBS=[];for(let s=1;s<ALL;s++)if(bits(s)>1&&bits(s)<5)SUBS.push(s);
+const {T,SQ,DI,PEER,W,H:HT}=geometry(SHAPE.map);
+// One pass of a technique over candidate masks. Returns -1 contradiction, 0 nothing, 1 progress.
+function singles(C){let ch=0;
+  for(let i=0;i<C.length;i++){if(!C[i])return -1;if(!(C[i]&(C[i]-1)))for(const j of PEER[i])if(C[j]&C[i]){C[j]&=~C[i];ch=1;if(!C[j])return -1}}
+  for(const d of SQ){let one=0,two=0;for(const i of d.m){two|=one&C[i];one|=C[i]}if(one!=ALL)return -1;
+    const u=one&~two;if(u)for(const i of d.m){const x=C[i]&u;if(x&&C[i]!=x){if(x&(x-1))return -1;C[i]=x;ch=1}}}
+  return ch}
+// Keep only numbers that fit some way of reaching a diamond's total. Results are remembered, as the same case keeps coming up.
+let memo=new Map();
+function fits(d,c){const n=c.length,ok=c.map(()=>0),v=[];
+  const rec=(p,s)=>{if(p==n){for(let q=0;q<n;q++)ok[q]|=1<<v[q]-1;return true}let any=false;
+    for(let x=1;x<=N;x++)if(c[p]>>x-1&1){const r=d.total-s-x,k=n-1-p;if(r<k||r>k*N||d.adj[p].some(q=>v[q]==x))continue;v[p]=x;any=rec(p+1,s+x)||any}
+    return any};
+  return rec(0,0)?ok:null}
+function total(C,d){const c=d.m.map(i=>C[i]),key=d.kind+d.total+':'+c.join();let ok=memo.get(key);
+  if(ok===undefined){if(memo.size>150000)memo=new Map();memo.set(key,ok=fits(d,c))}
+  if(!ok)return -1;let ch=0;for(let p=0;p<c.length;p++)if(ok[p]!=c[p]){C[d.m[p]]=ok[p];ch=1}return ch}
+const open=(C,d)=>d.m.reduce((n,i)=>n+(C[i]&(C[i]-1)?1:0),0);
+function sums(C,max){let ch=0;for(const d of DI){if(open(C,d)>max)continue;const r=total(C,d);if(r<0)return -1;ch|=r}return ch}
+function subsets(C){let ch=0;
+  for(const s of SQ)for(const u of SUBS){let un=0;const n=bits(u);for(let p=0;p<N;p++)if(u>>p&1)un|=C[s.m[p]];
+    const k=bits(un);if(k<n)return -1;if(k==n)for(let p=0;p<N;p++)if(!(u>>p&1)&&C[s.m[p]]&un){C[s.m[p]]&=~un;ch=1}}
+  return ch}
+const full=C=>C.every(m=>m&&!(m&(m-1)));
+// tier 1: singles and the last cell of a diamond. 2: + diamond totals. 3: + pairs, triples and fours in a square. Never trial and error.
+function solve(C,tier){for(;;){
+  let r=singles(C);if(r<0)return -1;if(r)continue;if(full(C))return sums(C,4)<0?-1:1;
+  r=0;for(let k=1;k<=(tier>1?4:1)&&!r;k++)r=sums(C,k);if(r<0)return -1;if(r)continue;
+  if(tier>2){r=subsets(C);if(r<0)return -1;if(r)continue}
+  return 0}}
+const masks=g=>g.map(v=>v?1<<v-1:ALL);
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Mystery totals: each diamond's total is whatever the finished board gives, printed in its middle.
+function setTotals(sol){if(SHAPE.mystery)for(const d of DI)d.total=d.m.reduce((a,i)=>a+sol[i],0)}
+// Very low and very high totals say the most, so the finished board leans that way: most diamonds aim low or high.
+function randomSolution(){for(;;){let left=250;const lean=DI.map(()=>Math.random()<LEAN?Math.random()<.5?-1:1:0);
+  const go=C=>{if(!left--)return null;const r=SHAPE.mystery?squaresOnly(C):solve(C,2);if(r<0)return null;if(r)return C;let b=99,w=[];C.forEach((m,i)=>{const n=bits(m);if(n>1){if(n<b){b=n;w=[]}if(n==b)w.push(i)}});
+    const i=w[Math.random()*w.length|0];const l=SHAPE.mystery?lean[T[i].di]:0;
+    for(const v of l?[1,2,3,4,5,6,7,8].map(v=>[v*l+Math.random()*2,v]).sort((a,b)=>b[0]-a[0]).map(a=>a[1]):shuffle([1,2,3,4,5,6,7,8]))if(C[i]>>v-1&1){const D=C.slice();D[i]=1<<v-1;const s=go(D);if(s||left<0)return s}return null};
+  const s=go(Array(T.length).fill(ALL));if(s){const a=s.map(low);setTotals(a);return a}}}
+function squaresOnly(C){let r;while((r=singles(C))>0);return r<0?-1:full(C)?1:0}
+const basic=v=>v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,ALL));
+// Cells whose number follows in one step from the clues.
+function openings(g){const C=basic(g),o=new Set();
+  g.forEach((x,i)=>{if(!x&&bits(C[i])==1)o.add(i)});
+  for(const d of DI){const e=d.m.filter(i=>!g[i]);if(e.length==1)o.add(e[0]);
+    if(SHAPE.mystery){const D=C.slice();if(total(D,d)>=0)for(const i of e)if(bits(D[i])==1)o.add(i)}}
+  for(const s of SQ)for(let b=1;b<=ALL;b<<=1){const w=s.m.filter(i=>C[i]&b);if(w.length==1&&!g[w[0]])o.add(w[0])}
+  return o.size}
+// Level 4 uses the same reasoning as 3 with fewer clues, so no level ever needs a guess.
+const TIER=[0,1,2,3,3],OPEN=[0,3,3,2,2],fair=(g,l)=>openings(g)>=Math.min(OPEN[l],g.filter(x=>!x).length)&&solve(masks(g),TIER[l])==1;
+function generate(level){const F=SHAPE.floor;let best=null;for(let tries=0;tries<5;tries++){
+  const sol=randomSolution(),g=sol.slice(),easy=()=>level>1&&solve(masks(g),TIER[level]-1)==1;let n=g.length;
+  // Take numbers away down to the level's count, then further only while an easier level's logic still solves it.
+  for(const i of shuffle(g.map((_,i)=>i))){if(n<=F[level]&&(n<=F[level+1]+2||!easy()))break;const v=g[i];g[i]=0;if(fair(g,level))n--;else g[i]=v}
+  const ok=n<=F[level]+3&&!easy();if(!best||ok||n<best.n&&!ok)best={level,given:g,sol,n};if(ok)break}
+  return best}
+const $=id=>document.getElementById(id),KEY='dezoito-fish-v1';
+let S={cur:'1',slots:{},sel:-1,notes:false},hist={},ring=null,wrong=new Set();
+const slot=(level,given,sol)=>({level,given,sol,val:given.slice(),notes:given.map(()=>0),sec:0,done:false,hints:0});
+const lv=k=>+k,label=k=>'level '+k;   // one saved game per level, '1' to '4'
+function makeSlot(k){const p=generate(+k);return slot(+k,p.given,p.sol)}
+const G=()=>S.slots[S.cur],H=()=>hist[S.cur]=hist[S.cur]||{u:[],r:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Board
+const P=(x,y)=>x*100+' '+y*100;
+let cells=[];
+// A diamond's total is printed in its middle when it is not 18.
+const badge=d=>d.total==18&&!SHAPE.mystery?'':`<circle class="dot" cx="${d.x*100}" cy="${d.y*100}" r="${SHAPE.mystery?19:16}"/><text class="tot" x="${d.x*100}" y="${d.y*100}">${d.total}</text>`;
+const eye=([x,y])=>`<g class="eye" transform="translate(${x*100} ${y*100})"><circle r="21" fill="#fff"/><circle r="21"/><circle r="12" class="iris"/><circle r="5" cx="-5" cy="-6" fill="#fff" stroke="none"/></g>`;
+function build(){$('board').setAttribute('viewBox',`-20 -20 ${W*100+40} ${HT*100+40}`);
+const legs={};T.forEach(t=>[[t.x+t.dx,t.y],[t.x,t.y+t.dy]].forEach(p=>{const k='M'+P(t.x,t.y)+'L'+P(...p);legs[k]=1}));
+$('board').innerHTML=T.map((t,i)=>`<g class="cell${t.x%2?' alt':''}" data-i="${i}" role="button" tabindex="-1" style="--d:${Math.hypot(t.x-W/2,t.y-HT/2).toFixed(1)}"><path d="M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z"/><g></g></g>`).join('')
+ +`<path class="lines" stroke-dasharray="13 8" d="${T.map(t=>`M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`).join('')}"/><path class="lines" d="${Object.keys(legs).join('')}"/>`
+ +SQ.filter(s=>!SHAPE.eyes.some(e=>e[0]==s.x&&e[1]==s.y)).map(s=>`<rect x="${s.x*100-12}" y="${s.y*100-12}" width="24" height="24" fill="#13213f" pointer-events="none"/>`).join('')+SHAPE.eyes.map(eye).join('')+(SHAPE.nose?`<path class="nose" d="M${P(SHAPE.nose[0]-.2,SHAPE.nose[1]-.13)}h40l-20 28z"/>`:'')+'<path id="ring" class="lines"/><g id="totals"></g>';
+cells=[...$('board').querySelectorAll('.cell')]}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button id="d${n}" data-n="${n}">${n}</button>`).join('');
+// Pencil notes: rows that start beside the right angle, clear of a total printed there.
+function mark(t,mask){const L=[];for(let n=1;n<9;n++)if(mask>>n-1&1)L.push(n);
+  const k=L.length,[f,off,b0]=k<3?[27,14,31]:k<7?[20,20,16]:[17,19,14],rows=k<3?[k]:k<7?[Math.min(3,k),k-3].filter(x=>x>0):[4,3,k-7].filter(x=>x),w=f*.72;let o='',p=0;if(t.dy<0)rows.reverse();
+  rows.forEach((c,r)=>{const d=t.dy<0?rows.length-1-r:r;for(let q=0;q<c;q++){const e=(d?8:off)+w/2,x=t.dx>0?e+q*w:-e-(c-1-q)*w,y=(b0+d*f*.92)*t.dy;
+    o+=`<text class="n" style="font-size:${f}px" x="${(t.x*100+x).toFixed(1)}" y="${(t.y*100+y).toFixed(1)}">${L[p++]}</text>`}});return o}
+// A diamond's edge; for half a diamond, also the flat side.
+const outline=d=>d.m.map(i=>{const t=T[i];return `M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`+(d.m.length>2?'':d.m.every(j=>T[j].dy==t.dy)?`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}`:`M${P(t.x,t.y)}L${P(t.x,t.y+t.dy)}`)}).join('');
+function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
+  const okD=DI.map(d=>d.m.every(i=>v[i]));
+  cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;
+    cl.toggle('given',giv);cl.toggle('ok',okD[t.di]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
+    e.lastChild.innerHTML=v[i]?`<text x="${(t.x+t.dx*.31)*100}" y="${(t.y+t.dy*.32)*100}">${v[i]}</text>`:g.notes[i]?mark(t,g.notes[i]):'';
+    e.setAttribute('aria-label',`Row ${t.r+1}, column ${t.c+1}, ${t.dy>0?'upper':'lower'} ${t.dx>0?'left':'right'}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);
+    e.tabIndex=i==(sel<0?0:sel)?0:-1});
+  $('totals').innerHTML=DI.map(badge).join('');
+  const sq=ring;$('ring').setAttribute('d',sel<0?'':sq?`M${P(sq.x-1,sq.y-1)}h200v200h-200z`:outline(DI[T[sel].di]));
+  if(sel<0){$('sum').textContent='Pick a triangle';$('need').textContent='You will see its diamond’s total and what its squares still need.'}
+  else{const d=DI[T[sel].di],tot=d.m.reduce((a,i)=>a+v[i],0),e=d.m.filter(i=>!v[i]).length;
+    $('sum').textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`, needs ${d.total}`:` = ${tot}`);
+    const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
+    $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')}
+  $('name').textContent='Level '+S.cur;for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==S.cur);$('notes').setAttribute('aria-pressed',S.notes);
+  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
+function select(i,focus){S.sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
+const snap=()=>JSON.stringify([G().val,G().notes]);
+function change(fn){const g=G();if(g.done)return;const b=snap();fn(g);if(snap()==b)return;H().u.push(b);H().r=[];const o=JSON.parse(b)[0];wrong=new Set([...wrong].filter(i=>g.val[i]==o[i]));ring=null;say('');finish();draw();save()}
+// Winning confetti: triangles, diamonds and strips in the game's colours, fired from both sides, then gone.
+let party=0;
+function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  c.width=W*q;c.height=H*q;c.hidden=false;x.scale(q,q);
+  const col=['#ffd83d','#ff7a59','#4fe0df','#5b9bff','#ffffff','#e0245e'],R=(a,b)=>a+Math.random()*(b-a),v=Math.sqrt(H)*31;
+  const bits=Array.from({length:W<600?130:220},(_,i)=>{const left=i%2,a=R(.7,1.4);return{x:left?-10:W+10,y:H*R(.6,.85),vx:Math.cos(a)*v*R(.5,1.5)*(left?1:-1)*Math.max(1,W/900),vy:-Math.sin(a)*v*R(.8,1.5),s:R(6,12),r:R(0,6),vr:R(-7,7),f:R(0,6),w:R(4,9),k:Math.random()*3|0,c:col[Math.random()*6|0],t:-R(0,.5)}});
+  let last=performance.now();const t0=last;
+  const frame=now=>{const d=Math.min(.04,(now-last)/1000);last=now;x.clearRect(0,0,W,H);let live=0;const age=(now-t0)/1000;
+    for(const p of bits){p.t+=d;if(p.t<0){live++;continue}p.vx*=1-1.1*d;p.vy=Math.min(p.vy+v*1.15*d,v*.3);p.x+=(p.vx+Math.sin(p.t*3+p.f)*30)*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y>H+20)continue;live++;
+      x.save();x.globalAlpha=Math.max(0,Math.min(1,(6-age)/1.2));x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.t*p.w+p.f));x.fillStyle=p.c;x.beginPath();const s=p.s;
+      if(p.k==0){x.moveTo(-s,s*.8);x.lineTo(s,s*.8);x.lineTo(0,-s*.8)}else if(p.k==1){x.moveTo(0,-s);x.lineTo(s*.8,0);x.lineTo(0,s);x.lineTo(-s*.8,0)}else x.rect(-s*.9,-s*.35,s*1.8,s*.7);
+      x.fill();x.restore()}
+    if(live&&age<6)party=requestAnimationFrame(frame);else c.hidden=true};
+  party=requestAnimationFrame(frame)}
+function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
+function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
+  say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
+  else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
+  change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
+    g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
+function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
+function step(a,b){const h=H();if(!h[a].length)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
+function go(k){calm();S.cur=k;if(!S.slots[k])S.slots[k]=makeSlot(k);setTotals(G().sol);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
+function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
+  if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
+// The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
+function nextStep(v){const C=basic(v),had=d=>d.m.reduce((a,i)=>a+v[i],0);
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half diamond adds up to ${d.total}, so this one is ${n}.`:`The other three cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${n}.`}}}
+  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, this is the only cell that can hold ${n}.`}}
+  const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
+  let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already use every number except ${low(C[i])}.`};
+  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The open cells in this diamond must add up to ${d.total-had(d)}. With the numbers their squares allow, only ${low(D[j])} works here.`}}
+  for(let t=0;t<300;t++){let r=0,why='Combining nearby diamond totals with the squares leaves only';for(let k=1;k<=4&&!r;k++)r=sums(C,k);
+    if(!r){r=subsets(C);why='Matching pairs or triples in a square, plus the diamond totals, leave only'}if(r<=0)break;
+    i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
+  i=v.indexOf(0);return{i,n:G().sol[i],why:`This cell is ${G().sol[i]}.`}}
+function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
+$('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
+  // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
+  const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
+  if(g.val[h.i]){const i=S.sel>=0&&!g.val[S.sel]?S.sel:g.val.indexOf(0);h={i,n:g.sol[i],why:`This cell is ${g.sol[i]}.`}}
+  select(h.i);ring=h.sq||null;g.hints++;draw();save();say(h.why,'Fill it in',()=>{S.sel=h.i;put(h.n,true)})};
+$('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
+$('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
+$('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;
+
+$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+for(const l of '1234')$('l'+l).onclick=()=>go(l);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+  if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
+  if(e.altKey)return;
+  if(/^[1-8]$/.test(k))put(+k);else if(k=='n')$('notes').click();else if(k=='backspace'||k=='delete'){e.preventDefault();erase()}
+  else if((k=='enter'||k==' ')&&e.target.classList?.contains('cell')){e.preventDefault();select(+e.target.dataset.i,true)}
+  else if(k.startsWith('arrow')&&!G().done){e.preventDefault();if(S.sel<0)return select(0,true);
+    const[ax,ay]={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k],o=T[S.sel],X=t=>t.x+t.dx*.33,Y=t=>t.y+t.dy*.33;let b=-1,bs=9e9;
+    T.forEach((t,i)=>{const dx=X(t)-X(o),dy=Y(t)-Y(o),al=dx*ax+dy*ay,pe=Math.abs(dx*ay)+Math.abs(dy*ax);if(al>.2&&al+2.2*pe<bs){bs=al+2.2*pe;b=i}});if(b>=0)select(b,true)}});
+setInterval(()=>{const g=G();if(g&&!g.done&&!document.hidden){g.sec++;clock();if(g.sec%5==0)save()}},1000);
+// Rule pictures
+function pictures(){const tri=(i,n)=>{const t=T[i];return `<path d="M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z" fill="${t.x%2?SHAPE.tint[1]:SHAPE.tint[0]}" stroke="#13213f" stroke-width="3"/><text x="${(t.x+t.dx*.31)*100}" y="${(t.y+t.dy*.32)*100}">${n}</text>`};
+  const show=(id,o,nums,extra)=>{$(id).setAttribute('viewBox',`${o.x*100-106} ${o.y*100-106} 212 212`);$(id).innerHTML=o.m.map((i,q)=>tri(i,nums[q])).join('')+extra};
+  const s=SQ[SQ.length>>1],d=DI.find(d=>d.m.length==4),h=DI.find(d=>d.m.length==2);
+  show('ex1',s,[6,1,8,3,5,2,7,4],`<rect x="${s.x*100-12}" y="${s.y*100-12}" width="24" height="24" fill="#13213f"/>`);
+  show('ex2',d,[3,7,4,4],'');show('ex3',h,[2,7],badge(h))}
+const valid=S=>S?.slots?.[S.cur]&&Object.entries(S.slots).every(([k,s])=>/^[1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==T.length));
+function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(valid(o))S=o;else S.slots[1]=makeSlot('1');setTotals(G().sol);build();
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>

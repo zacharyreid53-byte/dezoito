@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Octagon Dezoito</title>
+<script>// Bonus games are paid for on the main page, which notes here whether they are open.
+{let open;try{open=localStorage.getItem('dezoito-bonus')}catch{}if(open!='1')location.replace('./#bonus')}</script>
+<meta name="description" content="Octagon Dezoito, a number logic puzzle game like sudoku.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4f9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
+.name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+:root{color-scheme:light;--sea:#1c4fa3;--deep:#ffffff24;--tile:#fdfdf9;--tint:#eef4fb;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background:
+ radial-gradient(circle at 88% 8%,#ffb199 0,#ff7a59 9vmax,#ff7a5900 9.2vmax),
+ radial-gradient(circle at 6% 34%,#4fe0df 0,#0b9fb4 17vmax,#0b9fb400 17.2vmax),
+ radial-gradient(circle at 97% 62%,#5b9bff 0,#1f5fe0 21vmax,#1f5fe000 21.2vmax),
+ radial-gradient(circle at 26% 102%,#38cfc4 0,#0a7f9c 19vmax,#0a7f9c00 19.2vmax),
+ linear-gradient(155deg,#0d4f9e,#07305f 55%,#052043)}
+header,#plate,#side,#how>div{background:linear-gradient(140deg,#ffffff38,#ffffff12 45%,#ffffff1f),#0a2a5a73;border:1px solid #ffffff59;border-radius:24px;
+ -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
+header,#side{padding:16px}#plate{padding:10px}header p{text-wrap:balance}@media(max-width:600px){main{padding-inline:12px}#plate{padding:3px}}
+main{max-width:1120px;margin:auto;padding:20px 16px 32px;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr)}
+h1,h2{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:clamp(30px,7vw,50px)}h2{font-size:28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header p{margin:6px 0 0;max-width:34ch}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:var(--deep);box-shadow:inset 0 0 0 1px #ffffff40;padding:8px 14px;touch-action:manipulation}
+button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#levels{position:relative;flex:none;width:126px;height:110px}
+#levels button{position:absolute;width:62px;height:54px;min-height:0;padding:0 0 5px;border-radius:0;box-shadow:none;background:var(--tile);color:var(--ink);font:700 20px var(--hand);display:grid;place-items:end center;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#levels button:hover{background:#cfe1f7}#levels button[aria-pressed=true]{background:var(--lemon)}#levels button:focus-visible{background:#9cc4f0}
+#l1{left:32px;top:0}#l2{left:0;top:56px}#levels #l3{left:32px;top:56px;padding:5px 0 0;place-items:start center;clip-path:polygon(0 0,100% 0,50% 100%)}#l4{left:64px;top:56px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bar b{font:700 19px var(--hand);margin-right:auto}
+#time{font:700 19px var(--hand);font-variant-numeric:tabular-nums}
+#plate{width:100%;max-width:min(680px,calc(100vh - 400px));min-width:min(100%,340px);margin:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}#board{display:block;width:100%}#plate.zoom{overflow:auto;overscroll-behavior:contain;max-height:100vw}.zoom #board{width:175%}#zoom{display:none}#zoom[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+@media(max-width:600px){#zoom{display:block}#plate{max-width:none}.bar{flex-wrap:nowrap}#new{font-size:17px!important;padding-inline:8px}}
+.cell{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}.t0 path{fill:#fffffff7}.t1 path{fill:#dcecfbf5}.t2 path{fill:#bfdcf6f5}
+.cell.ok path{fill:#8fe3e0}
+.cell.near path{fill:#fff3b8}.cell.near.ok path{fill:#cdeaa6}.cell.sel path{fill:var(--lemon)!important}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:var(--mine);pointer-events:none}
+.cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell.bad:not(.sel) path{fill:#ffdcd6!important}
+.cell .n{font-size:18px;font-family:"Nunito Sans",sans-serif;fill:#3d5588}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:6;stroke-linejoin:round}.lines.thin{stroke-width:2;opacity:.55}.dot{fill:var(--ink);pointer-events:none}.tot,.rule .tot{fill:#fff;font:700 40px var(--hand);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#ring{stroke:#e0245e;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{40%{fill:var(--lemon)}}.won .cell path{animation:pop .7s calc(var(--d)*90ms) both}
+#side{display:grid;gap:12px;align-content:start}
+#pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#pad button{background:#ffffffe6;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:54px}#pad button:hover{background:var(--lemon)}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}#mode{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;border-radius:18px;background:#04173799;box-shadow:inset 0 0 0 1px #ffffff40}#mode button{background:none;box-shadow:none}#mode button:hover{background:#ffffff24}#mode button[aria-pressed=true]{background:#ffffffe6;color:var(--ink)}
+#new{border-radius:18px;box-shadow:inset 0 1px 0 #fff,0 10px 24px #03132e4d;background:var(--lemon);color:var(--ink);font:700 19px var(--hand);min-height:52px}#new:hover{background:#ffe573}#new:focus-visible{outline-color:#fff}#games{display:flex;flex-wrap:wrap;gap:6px;order:3}#games button{flex:1;background:none;box-shadow:inset 0 0 0 2px #ffffff8c}#games button:hover{background:var(--deep)}#games button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--lemon)!important}
+#notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+#info{background:#04173799;box-shadow:inset 0 0 0 1px #ffffff2e;border-radius:16px;padding:14px 16px;min-height:132px}
+#info p{margin:0}#sum{font:700 20px/1.4 var(--hand)}#need{margin-top:4px!important}
+#msg{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#msg button{background:var(--lemon);color:var(--ink)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,680px) minmax(0,360px);justify-content:center;grid-template-rows:auto auto auto auto 1fr}
+ #plate{grid-column:1;grid-row:1/6;max-width:min(680px,calc(100vh - 50px))}#pad{grid-template-columns:repeat(4,minmax(0,1fr))}#pad button{min-height:62px}}
+#how{padding:0 16px 40px}#how>div{max-width:1088px;margin:auto;padding:clamp(18px,3vw,32px)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 48px;margin-top:20px}
+.rule{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center}.rule svg{width:120px}.rule text{text-anchor:middle;dominant-baseline:central;font:700 30px var(--hand);fill:var(--ink)}
+#how p{margin:0;max-width:64ch}.rule b{font:700 20px/1.25 var(--hand);display:block;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main>
+<header><div class="name"><a class="back" href="./#bonus" aria-label="Back to the bonus games"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Octagon Dezoito</h1><p>Each octagon: 1 to 8, once each. Dark spots show what the triangles touching them add up to.</p></div>
+<div id="levels" role="group" aria-label="Difficulty level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div></header>
+<div id="mode" role="group" aria-label="Edition"><button id="b-s">Small</button><button id="b-l">Large</button></div>
+<button id="new">Generate a new puzzle</button>
+<div id="plate"><svg id="board" viewBox="-306 -306 612 612" role="group" aria-label="Octagon Dezoito board"></svg></div>
+<div class="bar"><b id="name"></b><button id="zoom" aria-pressed="false">Zoom</button><span id="time" aria-label="Time"></span></div>
+<div id="side">
+<div id="pad" role="group" aria-label="Numbers"></div>
+<div id="games"><button id="restart">Restart</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="info"><p id="sum"></p><p id="need"></p></div>
+<div id="msg" role="status"></div>
+</div>
+</main>
+<section id="how"><div><h2>How to play</h2><div class="two">
+<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every octagon: 1 to 8, no repeats</b>Each bold outline holds eight triangles, one for each number.</p></div>
+<div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every dark square: 18</b>The four triangles touching it add up to 18. They sit in different octagons, so numbers may repeat, as in 3 + 8 + 3 + 4.</p></div>
+<div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every shared side: 9</b>Where two octagons meet, the triangles on each side of the line add up to 9.</p></div>
+<p><b>The rim.</b> A half square on the edge touches only two triangles, so it needs half of 18, which is 9. Triangles on the outside edge with no dark spot have no total. Nothing wraps around.</p>
+<p><b>Two boards.</b> Small has 9 octagons and large has 16. On a phone, large has a Zoom button, and you drag the board to move around.</p>
+<p><b>New puzzles.</b> Pick a level from 1 to 4, then press Generate. The game fills a fresh board at random, then removes numbers while making sure logic still leads to one answer. Every puzzle opens with at least two triangles you can work out straight from the clues, and no level needs a guess.</p>
+<p><b>Keys.</b> 1 to 8 fills a triangle, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. An octagon turns teal once all eight triangles are filled, right or wrong. Mistakes stay hidden until the board is full, unless you press Check. Each level keeps its own game in this browser.</p>
+</div></div></section>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<script>{
+// Board: a grid of octagons (3x3 or 4x4), each split into eight triangles, one per side.
+// Side j faces angle 45j degrees. Even sides touch the next octagon; odd sides touch the dark square between four octagons.
+// Rules: an octagon holds 1-8 once each. The four triangles touching a dark square add up to 18, and the two touching
+// a half square on the rim add up to 9. Two triangles joined across a shared side also add up to 9.
+const N=8,ALL=255;
+const bits=m=>{let n=0;while(m){m&=m-1;n++}return n},low=m=>32-Math.clz32(m&-m);
+function geometry(size){const T=[],OCT=[],SUM=[],by={},R=.5/Math.cos(Math.PI/8),o=(size-1)/2;
+  const add=(k,i)=>(by[k]=by[k]||[]).push(i);
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++){const x=c-o,y=r-o,m=[];
+    for(let j=0;j<8;j++){const at=a=>[x+R*Math.cos(a*Math.PI/8),y+R*Math.sin(a*Math.PI/8)],a=j*Math.PI/4,i=T.length;m.push(i);
+      T.push({p:[[x,y],at(2*j-1),at(2*j+1)],x:x+.33*Math.cos(a),y:y+.33*Math.sin(a),j,oct:OCT.length,sum:-1});
+      const dx=Math.round(Math.cos(a)),dy=Math.round(Math.sin(a));add((2*c+dx)+','+(2*r+dy),i)}
+    OCT.push({x,y,m,r,c})}
+  for(const k in by){const m=by[k],[x,y]=k.split(',').map(z=>z/2-o),kind=k.split(',').every(z=>z&1)||m.length==4||m.length==2&&T[m[0]].j%2?'gap':'pair';
+    if(m.length<2)continue;
+    m.forEach(i=>T[i].sum=SUM.length);SUM.push({x,y,m,kind,total:m.length==4?18:9})}
+  return{size,T,OCT,SUM,PEER:T.map((t,i)=>OCT[t.oct].m.filter(j=>j!=i))}}
+const SMALL=geometry(3),LARGE=geometry(4);
+let T,OCT,SUM,PEER,SIZE;
+function use(b){({size:SIZE,T,OCT,SUM,PEER}=b)}   // everything below works on the board in use
+use(SMALL);
+const SUBS=[];for(let s=1;s<ALL;s++)if(bits(s)>1&&bits(s)<5)SUBS.push(s);
+// One pass of a technique over candidate masks. Returns -1 contradiction, 0 nothing, 1 progress.
+function singles(C){let ch=0;
+  for(let i=0;i<C.length;i++){if(!C[i])return -1;if(!(C[i]&(C[i]-1)))for(const j of PEER[i])if(C[j]&C[i]){C[j]&=~C[i];ch=1;if(!C[j])return -1}}
+  for(const d of OCT){let one=0,two=0;for(const i of d.m){two|=one&C[i];one|=C[i]}if(one!=ALL)return -1;
+    const u=one&~two;if(u)for(const i of d.m){const x=C[i]&u;if(x&&C[i]!=x){if(x&(x-1))return -1;C[i]=x;ch=1}}}
+  return ch}
+// Keep only numbers that fit some way of reaching a group's total. Triangles in a group are in different octagons, so repeats are fine.
+function total(C,s){let ch=0;const m=s.m,k=m.length;
+  for(let p=0;p<k;p++){let reach=1;for(let q=0;q<k;q++)if(q!=p){let n=0;for(let v=1;v<=N;v++)if(C[m[q]]>>v-1&1)n|=reach<<v;reach=n}
+    let ok=0;for(let v=1;v<=N;v++)if(C[m[p]]>>v-1&1&&s.total>=v&&reach>>s.total-v&1)ok|=1<<v-1;
+    if(!ok)return -1;if(ok!=C[m[p]]){C[m[p]]=ok;ch=1}}
+  return ch}
+const open=(C,s)=>s.m.reduce((n,i)=>n+(C[i]&(C[i]-1)?1:0),0);
+function sums(C,max){let ch=0;for(const s of SUM){if(open(C,s)>max)continue;const r=total(C,s);if(r<0)return -1;ch|=r}return ch}
+function subsets(C,big=4){let ch=0;
+  for(const d of OCT)for(const u of SUBS){const n=bits(u);if(n>big)continue;let un=0;for(let p=0;p<N;p++)if(u>>p&1)un|=C[d.m[p]];
+    const k=bits(un);if(k<n)return -1;if(k==n)for(let p=0;p<N;p++)if(!(u>>p&1)&&C[d.m[p]]&un){C[d.m[p]]&=~un;ch=1}}
+  return ch}
+const full=C=>C.every(m=>m&&!(m&(m-1)));
+// What each level may need. 1: singles and the last cell of a total. 2: totals with 2 cells open. 3: any total, and pairs in an octagon.
+// 4: triples and fours too, with fewer clues. Never trial and error.
+const OPENMAX=[0,1,2,4,4];
+function solve(C,tier){for(;;){
+  let r=singles(C);if(r<0)return -1;if(r)continue;if(full(C))return sums(C,4)<0?-1:1;
+  r=0;for(let k=1;k<=OPENMAX[tier]&&!r;k++)r=sums(C,k);if(r<0)return -1;if(r)continue;
+  if(tier>2){r=subsets(C,tier==3?2:4);if(r<0)return -1;if(r)continue}
+  return 0}}
+const masks=g=>g.map(v=>v?1<<v-1:ALL);
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function randomSolution(){for(;;){let left=300;
+  const go=C=>{if(!left--)return null;const r=solve(C,3);if(r<0)return null;if(r)return C;let b=99,w=[];C.forEach((m,i)=>{const n=bits(m);if(n>1){if(n<b){b=n;w=[]}if(n==b)w.push(i)}});
+    const i=w[Math.random()*w.length|0];for(const v of shuffle([1,2,3,4,5,6,7,8]))if(C[i]>>v-1&1){const D=C.slice();D[i]=1<<v-1;const s=go(D);if(s||left<0)return s}return null};
+  const s=go(Array(T.length).fill(ALL));if(s)return s.map(low)}}
+const basic=v=>v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,ALL));
+// Cells whose number follows in one step from the clues.
+function openings(g){const C=basic(g),o=new Set();
+  g.forEach((x,i)=>{if(!x&&bits(C[i])==1)o.add(i)});
+  for(const s of SUM){const e=s.m.filter(i=>!g[i]);if(e.length==1)o.add(e[0])}
+  for(const d of OCT)for(let b=1;b<ALL+1;b<<=1){const w=d.m.filter(i=>C[i]&b);if(w.length==1&&!g[w[0]])o.add(w[0])}
+  return o.size}
+const OPEN=[0,3,3,2,2],fair=(g,l)=>openings(g)>=Math.min(OPEN[l],g.filter(x=>!x).length)&&solve(masks(g),l)==1;
+const FLOOR={3:[0,42,33,29,0],4:[0,72,54,47,0]};
+function generate(level){const F=FLOOR[SIZE];let best=null;
+  // Level 4 uses level 3's reasoning with as few clues as possible: of a few tries it keeps the one that gives least away.
+  for(let tries=0;tries<(level==4?SIZE==3?6:2:12);tries++){
+    const sol=randomSolution(),g=sol.slice(),easy=()=>level>1&&(level==4||solve(masks(g),level-1)==1);let n=g.length;
+    // Take numbers away down to the level's count, then further only while an easier level's logic still solves it.
+    for(const i of shuffle(g.map((_,i)=>i))){if(n<=F[level]&&!easy())break;const v=g[i];g[i]=0;if(fair(g,level))n--;else g[i]=v}
+    const score=level==4?openings(g):easy()?1:0;if(!best||score<best.score)best={level,given:g,sol,score};if(!score)break}
+  return best}
+const $=id=>document.getElementById(id),KEY='dezoito-oct-v1';
+let S={cur:'s1',slots:{},sel:-1,notes:false,last:{}},hist={},ring=null,wrong=new Set();
+const slot=(level,given,sol)=>({level,given,sol,val:given.slice(),notes:given.map(()=>0),sec:0,done:false,hints:0});
+// Game keys: small board 's1'-'s4', large board 'l1'-'l4'.
+const bd=k=>k[0],lv=k=>+k[1],geo=k=>bd(k)=='l'?LARGE:SMALL,label=k=>(bd(k)=='l'?'large':'small')+' level '+lv(k);
+function makeSlot(k){use(geo(k));const l=lv(k),p=generate(l);return slot(l,p.given,p.sol)}
+const G=()=>S.slots[S.cur],H=()=>hist[S.cur]=hist[S.cur]||{u:[],r:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Board
+const U=200,P=p=>(p[0]*U).toFixed(1)+' '+(p[1]*U).toFixed(1),path=a=>'M'+a.map(P).join('L')+'Z',at=(o,j,r=.5/Math.cos(Math.PI/8))=>[o.x+r*Math.cos(j*Math.PI/8),o.y+r*Math.sin(j*Math.PI/8)];
+const corners=o=>[1,3,5,7,9,11,13,15].map(j=>at(o,j));
+// Totals are printed on the board: 18 on a dark square, 9 on a half square at the rim, 9 on a shared side.
+function badge(s){const x=s.x*U,y=s.y*U,q=.2071*Math.SQRT2;
+  if(s.kind=='pair')return `<circle class="dot" cx="${x}" cy="${y}" r="15"/><text class="tot" x="${x}" y="${y}" style="font-size:21px">9</text>`;
+  if(s.m.length==4)return `<path class="dot" d="${path([[s.x+q,s.y],[s.x,s.y+q],[s.x-q,s.y],[s.x,s.y-q]])}"/><text class="tot" x="${x}" y="${y}">18</text>`;
+  const v=Math.abs(s.x)==SIZE/2,d=-Math.sign(v?s.x:s.y)*q,inn=v?[s.x+d,s.y]:[s.x,s.y+d],a=v?[s.x,s.y-q]:[s.x-q,s.y],b=v?[s.x,s.y+q]:[s.x+q,s.y];
+  return `<path class="dot" d="${path([inn,a,b])}"/><text class="tot" x="${(s.x+(v?d*.36:0))*U}" y="${(s.y+(v?0:d*.36))*U}" style="font-size:28px">9</text>`}
+let cells=[],drawn;
+function build(){if(drawn==SIZE)return;drawn=SIZE;const w=SIZE*U/2+6;
+$('board').setAttribute('viewBox',`${-w} ${-w} ${2*w} ${2*w}`);
+$('board').innerHTML=T.map((t,i)=>`<g class="cell t${(OCT[t.oct].r+OCT[t.oct].c)%2*2}" data-i="${i}" role="button" tabindex="-1" style="--d:${Math.hypot(t.x,t.y).toFixed(1)}"><path d="${path(t.p)}"/><g></g></g>`).join('')
+ +`<path class="lines thin" d="${T.map(t=>path(t.p)).join('')}"/><path class="lines" d="${OCT.map(o=>path(corners(o))).join('')}"/>`
+ +'<path id="ring" class="lines"/>'+SUM.map(badge).join('');
+cells=[...$('board').querySelectorAll('.cell')];}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button id="d${n}" data-n="${n}">${n}</button>`).join('');
+// Notes sit in rows, widest beside the triangle's side, and always read left to right.
+function mark(t,mask){const L=[];for(let n=1;n<=N;n++)if(mask>>n-1&1)L.push(n);const k=L.length,o=OCT[t.oct],a=t.j*Math.PI/4,c=Math.cos(a),s=Math.sin(a),big=k<5,f=big?21:k<7?18:15;
+  const S=big?[[72,-17],[72,17],[49,-9],[49,11]]:k<7?[[73,-20],[73,0],[73,20],[54,-11],[54,11],[36,0]]:[[76,-21],[76,-7],[76,8],[76,22],[59,-13],[59,1],[59,15],[42,0]];
+  const at=S.slice(0,k).map(([u,w])=>[o.x*U+u*c-w*s,o.y*U+u*s+w*c]).sort((p,q)=>Math.abs(p[1]-q[1])>6?p[1]-q[1]:p[0]-q[0]);
+  return at.map(([x,y],q)=>`<text class="n" x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="font-size:${f}px">${L[q]}</text>`).join('')}
+const total_=s=>s.m.reduce((a,i)=>a+G().val[i],0);
+// The outline drawn for a group of triangles, or for a whole octagon.
+const outline=g=>g.kind?g.m.map(i=>path(T[i].p)).join(''):path(corners(g));
+function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]),okO=OCT.map(o=>o.m.every(i=>v[i]));
+  cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;
+    cl.toggle('given',giv);cl.toggle('ok',okO[t.oct]);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
+    e.lastChild.innerHTML=v[i]?`<text x="${t.x*U}" y="${t.y*U-3}">${v[i]}</text>`:g.notes[i]?mark(t,g.notes[i]):'';
+    e.setAttribute('aria-label',`Octagon row ${OCT[t.oct].r+1}, column ${OCT[t.oct].c+1}, ${['right','lower right','bottom','lower left','left','upper left','top','upper right'][t.j]}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);
+    e.tabIndex=i==(sel<0?0:sel)?0:-1});
+  $('ring').setAttribute('d',sel<0?'':outline(ring||SUM[T[sel].sum]||OCT[T[sel].oct]));
+  if(sel<0){$('sum').textContent='Pick a triangle';$('need').textContent='You will see its total and the numbers its octagon still needs.'}
+  else{const s=SUM[T[sel].sum],o=OCT[T[sel].oct].m,q=[1,2,3,4,5,6,7,8].filter(n=>!o.some(i=>v[i]==n)).join(' ');
+    $('sum').textContent=s?s.m.map(i=>v[i]||'?').join(' + ')+(s.m.some(i=>!v[i])?`, needs ${s.total}`:` = ${total_(s)}`):'No total here';
+    $('need').textContent=(q?`Its octagon still needs ${q}.`:'Its octagon is full.')+(s?'':' This triangle is on the outside edge, so only its octagon counts.')}
+  $('name').textContent=(bd(S.cur)=='l'?'Large':'Small')+', level '+lv(S.cur);
+  for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'sl')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));
+  $('new').textContent=`Generate a new ${label(S.cur)} puzzle`;$('notes').setAttribute('aria-pressed',S.notes);
+  $('zoom').hidden=bd(S.cur)!='l';$('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
+// Large board on a phone: draw the board larger inside its frame and keep the chosen cell in view.
+function zoom(on){const p=$('plate');p.classList.toggle('zoom',on);$('zoom').setAttribute('aria-pressed',on);if(on)show(true)}
+function show(center){const p=$('plate');if(!p.classList.contains('zoom')||S.sel<0)return;const a=cells[S.sel].getBoundingClientRect(),b=p.getBoundingClientRect(),m=30;
+  if(center||a.left<b.left+m||a.right>b.right-m||a.top<b.top+m||a.bottom>b.bottom-m)p.scrollBy(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2)}
+function select(i,focus){S.sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true});show()}
+const snap=()=>JSON.stringify([G().val,G().notes]);
+function change(fn){const g=G();if(g.done)return;const b=snap();fn(g);if(snap()==b)return;H().u.push(b);H().r=[];const o=JSON.parse(b)[0];wrong=new Set([...wrong].filter(i=>g.val[i]==o[i]));ring=null;say('');finish();draw();save()}
+// Winning confetti: triangles, diamonds and strips in the game's colours, fired from both sides, then gone.
+let party=0;
+function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  c.width=W*q;c.height=H*q;c.hidden=false;x.scale(q,q);
+  const col=['#ffd83d','#ff7a59','#4fe0df','#5b9bff','#ffffff','#e0245e'],R=(a,b)=>a+Math.random()*(b-a),v=Math.sqrt(H)*31;
+  const bits=Array.from({length:W<600?130:220},(_,i)=>{const left=i%2,a=R(.7,1.4);return{x:left?-10:W+10,y:H*R(.6,.85),vx:Math.cos(a)*v*R(.5,1.5)*(left?1:-1)*Math.max(1,W/900),vy:-Math.sin(a)*v*R(.8,1.5),s:R(6,12),r:R(0,6),vr:R(-7,7),f:R(0,6),w:R(4,9),k:Math.random()*3|0,c:col[Math.random()*6|0],t:-R(0,.5)}});
+  let last=performance.now();const t0=last;
+  const frame=now=>{const d=Math.min(.04,(now-last)/1000);last=now;x.clearRect(0,0,W,H);let live=0;const age=(now-t0)/1000;
+    for(const p of bits){p.t+=d;if(p.t<0){live++;continue}p.vx*=1-1.1*d;p.vy=Math.min(p.vy+v*1.15*d,v*.3);p.x+=(p.vx+Math.sin(p.t*3+p.f)*30)*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y>H+20)continue;live++;
+      x.save();x.globalAlpha=Math.max(0,Math.min(1,(6-age)/1.2));x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.t*p.w+p.f));x.fillStyle=p.c;x.beginPath();const s=p.s;
+      if(p.k==0){x.moveTo(-s,s*.8);x.lineTo(s,s*.8);x.lineTo(0,-s*.8)}else if(p.k==1){for(let a=.5;a<8;a++)x.lineTo(s*Math.cos(a*Math.PI/4),s*Math.sin(a*Math.PI/4))}else x.rect(-s*.9,-s*.35,s*1.8,s*.7);
+      x.fill();x.restore()}
+    if(live&&age<6)party=requestAnimationFrame(frame);else c.hidden=true};
+  party=requestAnimationFrame(frame)}
+function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
+function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.sel=-1;$('board').classList.add('won');confetti();
+  say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,'New puzzle',()=>$('new').click())}
+  else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
+function put(n,force){const i=S.sel;if(i<0)return say('Pick a triangle first.');if(G().given[i])return say('That number is a clue, so it stays.');
+  change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
+    g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
+function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
+function step(a,b){const h=H();if(!h[a].length)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
+function go(k){calm();S.cur=k;S.last[bd(k)]=k;if(bd(k)!='l')zoom(false);use(geo(k));build();if(!S.slots[k])S.slots[k]=makeSlot(k);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
+function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
+  if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
+// The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
+function nextStep(v){const C=basic(v),had=s=>s.m.reduce((a,i)=>a+v[i],0);
+  for(const s of SUM){const e=s.m.filter(i=>!v[i]);if(e.length==1){const n=s.total-had(s);return{i:e[0],n,sum:s,why:s.m.length==2?`These two triangles add up to 9, so this one is ${n}.`:`The other three triangles touching this dark square add up to ${had(s)}, so this one is ${n}.`}}}
+  for(const o of OCT)for(let n=1;n<=N;n++){if(o.m.some(i=>v[i]==n))continue;const w=o.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sum:o,why:`In the outlined octagon, this is the only triangle that can hold ${n}.`}}
+  const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
+  let i=one();if(i>=0)return{i,n:low(C[i]),sum:OCT[T[i].oct],why:`Its octagon already uses every number except ${low(C[i])}.`};
+  for(const s of SUM){const D=C.slice();if(total(D,s)<0)continue;const j=s.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),sum:s,why:`The open triangles in this group must add up to ${s.total-had(s)}. With the numbers their octagons allow, only ${low(D[j])} works here.`}}
+  for(let t=0;t<300;t++){let r=0,why='Combining nearby totals with the octagons leaves only';for(let k=1;k<=4&&!r;k++)r=sums(C,k);
+    if(!r){r=subsets(C);why='Matching pairs or triples in an octagon, plus the totals, leave only'}if(r<=0)break;
+    i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
+  i=v.indexOf(0);return{i,n:G().sol[i],why:`This cell is ${G().sol[i]}.`}}
+function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
+$('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
+  // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
+  const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
+  if(g.val[h.i]){const i=S.sel>=0&&!g.val[S.sel]?S.sel:g.val.indexOf(0);h={i,n:g.sol[i],why:`This cell is ${g.sol[i]}.`}}
+  select(h.i);ring=h.sum||null;g.hints++;draw();save();say(h.why,'Fill it in',()=>{S.sel=h.i;put(h.n,true)})};
+$('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
+$('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
+$('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;
+for(const b of 'sl')$('b-'+b).onclick=()=>bd(S.cur)!=b&&go(S.last[b]||b+1);
+$('zoom').onclick=()=>zoom(!$('plate').classList.contains('zoom'));
+
+$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+for(const l of '1234')$('l'+l).onclick=()=>go(bd(S.cur)+l);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+  if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
+  if(e.altKey)return;
+  if(/^[1-8]$/.test(k))put(+k);else if(k=='n')$('notes').click();else if(k=='backspace'||k=='delete'){e.preventDefault();erase()}
+  else if((k=='enter'||k==' ')&&e.target.classList?.contains('cell')){e.preventDefault();select(+e.target.dataset.i,true)}
+  else if(k.startsWith('arrow')&&!G().done){e.preventDefault();if(S.sel<0)return select(0,true);
+    const[ax,ay]={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k],o=T[S.sel],X=t=>t.x,Y=t=>t.y;let b=-1,bs=9e9;
+    T.forEach((t,i)=>{const dx=X(t)-X(o),dy=Y(t)-Y(o),al=dx*ax+dy*ay,pe=Math.abs(dx*ay)+Math.abs(dy*ax);if(al>.2&&al+2.2*pe<bs){bs=al+2.2*pe;b=i}});if(b>=0)select(b,true)}});
+setInterval(()=>{const g=G();if(g&&!g.done&&!document.hidden){g.sec++;clock();if(g.sec%5==0)save()}},1000);
+// Rule pictures
+function pictures(){use(SMALL);const tri=(i,n,f)=>`<path d="${path(T[i].p)}" fill="${f}" stroke="#13213f" stroke-width="3"/><text x="${T[i].x*U}" y="${T[i].y*U-2}">${n}</text>`;
+  const show=(id,x,y,w,o,nums,extra)=>{const e=$(id);e.setAttribute('viewBox',`${x*U-w} ${y*U-w} ${2*w} ${2*w}`);e.innerHTML=o.m.map((i,q)=>tri(i,nums[q],q%2?'#fff':'#a5e9ea')).join('')+extra};
+  const o=OCT[4],s=SUM.find(s=>s.total==18),p=SUM.find(s=>s.kind=='pair'&&s.y==0);
+  show('ex1',o.x,o.y,106,o,[6,1,8,3,5,2,7,4],'');show('ex2',s.x,s.y,130,s,[3,8,3,4],badge(s));show('ex3',p.x,p.y,106,p,[2,7],badge(p))}
+const valid=d=>d?.slots?.[d.cur]&&Object.entries(d.slots).every(([k,s])=>/^[sl][1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==geo(k).T.length));
+function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(valid(o)){S=o;S.last=S.last||{}}else S.slots.s1=makeSlot('s1');use(geo(S.cur));build();
+  if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','Play a new one',()=>$('new').click())}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
