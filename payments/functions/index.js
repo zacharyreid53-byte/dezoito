@@ -2,7 +2,7 @@
 // Every ranking and every subscription status is written here. The browser can only ask.
 const{onRequest}=require('firebase-functions/v2/https'),{defineSecret,defineString,defineInt}=require('firebase-functions/params');
 const{initializeApp}=require('firebase-admin/app'),{getAuth}=require('firebase-admin/auth'),{getFirestore,FieldValue}=require('firebase-admin/firestore');
-const Stripe=require('stripe'),{daily,cells}=require('./puzzle.js'),{active,clean,okDate,settle}=require('./rules.js');
+const{createHash,randomInt}=require('crypto'),Stripe=require('stripe'),{daily,cells}=require('./puzzle.js'),{active,clean,okDate,settle}=require('./rules.js');
 initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=30;
@@ -14,7 +14,7 @@ const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',descrip
   shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Ten games on boards of other shapes',keep:'The games stay'},
   mystery:{price:EXTRA,name:'Dezoito Wild Sums',description:'Every board and level of Wild Sums',keep:'The game stays'},
   color:{price:EXTRA,name:'Dezoito Color',description:'Every level of Color Dezoito',keep:'The game stays'}};
-const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!d[k]])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
+const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!(d[k]||d.gift)])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
 const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJECT=process.env.GCLOUD_PROJECT;
@@ -22,7 +22,9 @@ const sites=()=>SITES.value().split(',').map(s=>s.trim().replace(/\/$/,'')),PROJ
 const site=o=>o&&(sites().find(s=>new URL(s).origin==o)||(new RegExp(`^https://${PROJECT}--[\\w-]+\\.web\\.app$`).test(o)?o:null));
 // Stripe has a test side and a live side, and nothing carries over between them. What was bought in a test never counts live.
 const LIVE=()=>/^(sk|rk)_live_/.test(KEY.value().trim());
-async function sub(uid){const d=(await subs(uid).get()).data();return d&&!!d.live!=LIVE()?{name:d.name}:d}
+async function sub(uid){const d=(await subs(uid).get()).data();return d&&!!d.live!=LIVE()?{name:d.name,gift:d.gift,maker:d.maker}:d}
+// A redeem code opens everything for good, the subscription's part too. member: may use what the subscription opens.
+const member=d=>!!d?.gift||active(d,Date.now());
 class Oops extends Error{constructor(code,status=400){super(code);this.status=status}}
 const subs=uid=>db.doc('subs/'+uid),play=(date,uid)=>db.doc(`plays/${date}_${uid}`);
 const key=n=>n.toLowerCase().replace(/[\s_.-]/g,'');
@@ -52,10 +54,11 @@ const count=async q=>(await q.count().get()).data().count;
 const field=date=>db.collection('plays').where('date','==',date);
 async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date');
   const[s,n]=await Promise.all([sub(uid),count(field(date).where('score','>=',0))]),d=s||{};
-  return{active:active(d,Date.now()),name:d.name||null,status:d.status||null,until:d.until||null,ends:!!d.ends,trial:!d.trialUsed,...owned(d),finished:n}}
+  // paid: there is a real subscription, also for someone who has a code. A code's until only covers visits without a connection.
+  const paid=active(d,Date.now());return{active:member(d),paid,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,Date.now()+30*864e5):d.until||null,ends:!!d.ends,trial:!d.trialUsed,...owned(d),finished:n}}
 
 async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
-  const s=(await sub(uid));if(!active(s,Date.now()))throw new Oops('subscribe',402);
+  const s=(await sub(uid));if(!member(s))throw new Oops('subscribe',402);
   const q=field(date),[top,mine,total]=await Promise.all([q.orderBy('score').limit(50).get(),play(date,uid).get(),count(q.where('score','>=',0))]);
   const row=p=>({name:p.name||null,sec:p.sec,score:p.score,me:p.uid==uid}),rows=top.docs.map(d=>row(d.data()));
   rows.forEach((r,i)=>r.rank=i&&rows[i-1].score==r.score?rows[i-1].rank:i+1);
@@ -63,7 +66,7 @@ async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw ne
   return{date,total,rows,you,why:m?.why||null,mine:m?.done?m.sec:null,open:!!m&&!m.done}}
 
 async function rename(uid,{name}){const n=clean(name);if(!n)throw new Oops('name');const s=subs(uid),want=db.doc('names/'+key(n));
-  if(!active(await sub(uid),Date.now()))throw new Oops('subscribe',402);
+  if(!member(await sub(uid)))throw new Oops('subscribe',402);
   await db.runTransaction(async t=>{const[w,d]=await Promise.all([t.get(want),t.get(s)]);if(w.exists&&w.data().uid!=uid)throw new Oops('taken',409);
     const old=d.data()?.name;if(old&&key(old)!=key(n))t.delete(db.doc('names/'+key(old)));t.set(want,{uid});t.set(s,{name:n},{merge:true})});
   await eachPlay(uid,(b,r)=>b.update(r,{name:n}));return{name:n}}
@@ -85,9 +88,10 @@ async function customer(uid,email){await listen();const d=(await sub(uid));if(d?
   const c=await stripe().customers.create({email,metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,...none},{merge:true});return c.id}
 async function subscribe(uid,b,u,home){const c=await customer(uid,u.email);await refresh(uid,c);const d=(await sub(uid));
   if(active(d,Date.now()))return manage(uid,b,u,home);
+  if(d.gift)throw new Oops('owned',409);
   const free=!d.trialUsed;
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay, Climb and Boss Board'}}}],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay and Climb'}}}],
     subscription_data:{metadata:{uid},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
@@ -96,7 +100,7 @@ async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)thr
   const cf=had||await S.billingPortal.configurations.create({business_profile:{headline:'Your Dezoito subscription'},features:{subscription_cancel:{enabled:true,mode:'at_period_end'},payment_method_update:{enabled:true},invoice_history:{enabled:true}}});
   return{url:(await S.billingPortal.sessions.create({customer:c,configuration:cf.id,return_url:home+'/'})).url}}
 // One payment opens an item for good. A full refund closes it again.
-async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');if((await sub(uid))?.[item])throw new Oops('owned',409);
+async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');const have=await sub(uid);if(have?.[item]||have?.gift)throw new Oops('owned',409);
   const c=await customer(uid,u.email),meta={uid,item};
   const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:it.price.value(),product_data:{name:it.name,description:it.description}}}],
@@ -106,6 +110,14 @@ async function paid(id){const p=await stripe().paymentIntents.retrieve(id,{expan
   const mine=(await sub(uid));if(!mine)return; // the account is gone
   if(p.status=='succeeded'&&!p.latest_charge?.refunded)await subs(uid).set({[item]:true,[item+'Pay']:id},{merge:true});
   else if(mine[item+'Pay']==id)await subs(uid).set({[item]:false},{merge:true})}
+// Redeem codes. Each works once and opens everything in the account that uses it. Only a scrambled form is stored, so a code can't be read back.
+// An owner's code (made with codes.sh) also lets that account make codes for others.
+const ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',plain=c=>String(c??'').toUpperCase().replace(/[^A-Z0-9]/g,''),codeDoc=c=>db.doc('codes/'+createHash('sha256').update(plain(c)).digest('hex'));
+async function redeem(uid,{code}){if(!/^DZ[A-Z0-9]{12}$/.test(plain(code)))throw new Oops('badcode');const ref=codeDoc(code);
+  return db.runTransaction(async t=>{const c=(await t.get(ref)).data();if(!c)throw new Oops('badcode');if(c.uid&&c.uid!=uid)throw new Oops('usedcode',409);
+    if(!c.uid)t.update(ref,{uid,used:FieldValue.serverTimestamp()});t.set(subs(uid),{gift:true,...(c.owner?{maker:true}:{})},{merge:true});return{ok:true}})}
+async function makecode(uid){if(!(await sub(uid))?.maker)throw new Oops('notowner',403);
+  const c='DZ-'+[0,1,2].map(()=>Array.from({length:4},()=>ABC[randomInt(ABC.length)]).join('')).join('-');await codeDoc(c).create({by:uid,at:FieldValue.serverTimestamp()});return{code:c}}
 async function forget(uid){const d=(await sub(uid));
   if(d?.customer)await stripe().customers.del(d.customer).catch(e=>{if(e.code!='resource_missing')throw e}); // also ends the subscription at once
   if(d?.name)await db.doc('names/'+key(d.name)).delete();await eachPlay(uid,(b,r)=>b.delete(r));await subs(uid).delete();return{ok:true}}
@@ -116,7 +128,7 @@ async function hook(q,r){let e;try{e=stripe().webhooks.constructEvent(q.rawBody,
     const c=await stripe().customers.retrieve(o.customer);if(!c.deleted&&c.metadata.uid)await refresh(c.metadata.uid,c.id)}
   r.send('ok')}
 
-const DO={event,me,board,name:rename,subscribe,buy,manage,forget};
+const DO={event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
 // A login can also be deleted outside the game, in Firebase itself.
 exports.gone=require('firebase-functions/v1').runWith({secrets:[KEY],maxInstances:2}).auth.user().onDelete(u=>forget(u.uid));
 exports.api=onRequest({secrets:[KEY],maxInstances:5,region:'us-central1'},async(q,r)=>{try{

@@ -50,6 +50,16 @@ let n=0;const ok=(t,c,x='')=>{if(!c)n++;console.log(c?'ok  ':'FAIL',t,c?'':JSON.
  const dox=['subs/'+A.uid,`plays/${date}_${A.uid}`,'names/ann'],st=[];for(const d of dox)st.push(await fetch('http://127.0.0.1:8085/v1/projects/demo-dz/databases/(default)/documents/'+d,{headers:{authorization:'Bearer '+A.idToken}}).then(r=>r.status));
  for(const m of['PATCH'])st.push(await fetch('http://127.0.0.1:8085/v1/projects/demo-dz/databases/(default)/documents/subs/'+A.uid,{method:m,headers:{authorization:'Bearer '+A.idToken},body:'{"fields":{"status":{"stringValue":"active"}}}'}).then(r=>r.status));
  ok('browser can\'t read or write any of it',st.every(s=>s==403),st);
+ // Redeem codes: an owner's code, codes for others, one use each
+ const hash=c=>require('crypto').createHash('sha256').update(c.replace(/-/g,'')).digest('hex'),[F,G,H]=await Promise.all(['f','g','h'].map(user)),own='DZ-OWNE-R234-5678';
+ await fetch(`http://127.0.0.1:8085/v1/projects/demo-dz/databases/(default)/documents/codes/${hash(own)}`,{method:'PATCH',headers:{authorization:'Bearer owner','content-type':'application/json'},body:JSON.stringify({fields:{owner:{booleanValue:true}}})});
+ ok('wrong codes refused',(await F('redeem',{code:'DZ-AAAA-AAAA-AAAA'})).error=='badcode'&&(await F('redeem',{})).error=='badcode'&&(await F('redeem',{code:{a:1}})).error=='badcode');ok('only an owner makes codes',(await F('makecode')).error=='notowner');
+ r=await F('redeem',{code:own.toLowerCase()});const fm=await F('me',{date});ok('the owner has everything',r.ok&&fm.active&&fm.gift&&fm.maker&&!fm.paid&&['trad','mines','shapes','mystery','color'].every(k=>fm[k])&&fm.until>Date.now(),fm);ok('and the leaderboard',(await F('board',{date})).s==200);
+ ok('using it again is fine for the same player',(await F('redeem',{code:own})).ok);ok('but not for another',(await G('redeem',{code:own})).error=='usedcode');
+ const c1=(await F('makecode')).code;ok('code looks right',/^DZ(-[2-9A-HJ-NP-Z]{4}){3}$/.test(c1),c1);const two=await Promise.all([G('redeem',{code:c1}),H('redeem',{code:c1})]);ok('two at once: one wins',two.filter(x=>x.ok).length==1&&two.filter(x=>x.error=='usedcode').length==1,two);
+ const W=two[0].ok?G:H,L=two[0].ok?H:G;r=await W('me',{date});ok('a friend has everything but can\'t make codes',r.active&&r.trad&&r.color&&!r.maker&&(await W('makecode')).error=='notowner',r);r=await L('me',{date});ok('the other has nothing',!r.active&&!r.trad&&!r.gift,r);
+ ok('nothing left to pay',(await W('buy',{item:'mines'})).error=='owned'&&(await W('subscribe')).error=='owned');
+ r=await W('forget');r=await W('me',{date});ok('deleting the account ends it',!r.active&&!r.gift,r);
  r=await B('forget');ok('forget works',r.ok,r);r=await B('me',{date});ok('B is gone',r.finished==1&&!r.active&&Object.values(await S('subs')).filter(s=>s.status!='canceled').length==1,r);
  await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:delete?key=demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({idToken:A.idToken})});await wait(4000);r=await C('me',{date});ok('login deleted elsewhere clears scores',r.finished==0,r);
  console.log(n?n+' PROBLEMS':'all ok');process.exit(n?1:0)})().catch(e=>{console.log(e);process.exit(1)});

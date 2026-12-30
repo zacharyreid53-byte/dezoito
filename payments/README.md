@@ -8,6 +8,7 @@ Open since December 29, 2026. tools/collect.sh adds the page part when the site 
 - test/: run against the Firebase emulators and fake-stripe.js. Real Stripe has only been used if the test below was done.
 
 - update.sh: puts a changed server online with the key it already has.
+- codes.sh: allows one owner's redeem code. The owner's account then makes codes for others in the game. A code works once and opens everything; the database only holds its scrambled form.
 
 functions/engine.js is a copy of the game's puzzle generator. If the generator changes, copy it here and deploy, or every daily result is refused. The site's address and the $4.99 and $1.99 prices are in functions/.env.dezoito; with a custom domain, put it first in SITES. The prices shown to players are in page/leaderboard.js.
 
