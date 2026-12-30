@@ -1,0 +1,4 @@
+// The card's picture: the junior board with a swap sign. node thumb.js engine.js out.svg
+const fs=require('fs');eval(fs.readFileSync(process.argv[2],'utf8').replace(/^(const|let) /gm,'var '));use(JUNIOR);
+const p=(x,y)=>x*100+' '+y*100,by={};T.forEach(t=>{const f=t.di%3==1?'#aeeccb':t.x%2?'#d6e8fb':'#ffffff';(by[f]=by[f]||[]).push(`M${p(t.x,t.y)}L${p(t.x+t.dx,t.y)}L${p(t.x,t.y+t.dy)}Z`)});
+fs.writeFileSync(process.argv[3],`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 616 616">${Object.entries(by).map(([f,d])=>`<path fill="${f}" stroke="#13213f" stroke-width="7" stroke-linejoin="round" d="${d.join('')}"/>`).join('')}<circle cx="300" cy="300" r="150" fill="#ffd83d" stroke="#13213f" stroke-width="12"/><path d="M215 262H375M330 212l50 50l-50 50M385 342H225M270 292l-50 50l50 50" fill="none" stroke="#13213f" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`)
