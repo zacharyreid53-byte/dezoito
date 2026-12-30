@@ -18,7 +18,7 @@ let user=null,acc,mine=null,data=null,day=null,shown=null,wins={},note='',busy=f
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,move=(d,n)=>{const[y,m,q]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,q+n));return t.toISOString().slice(0,10)};
 const pretty=d=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('en-US',{month:'long',day:'numeric'})};
-const TERMS=first=>IOS?(first?'Free for the first month, then ':'')+costs('monthly')+' a month until you cancel. Cancel any time in your iPhone’s Settings, under your name, Subscriptions.':(first?'Free for 30 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time under your profile icon.';
+const TERMS=first=>IOS?(first?'Free for 7 days, then ':'')+costs('monthly')+' a month until you cancel. Cancel any time in your iPhone’s Settings, under your name, Subscriptions.':(first?'Free for 30 days, then $1.99 a month':'$1.99 a month')+' until you cancel. Cancel any time under your profile icon.';
 const fine=t=>el('p',{className:'lb-fine'},t+' ',el('a',{href:'terms.html',textContent:'Terms'}),...IOS?[' ',el('a',{href:'privacy.html',textContent:'Privacy'})]:[]);
 async function api(what,body={},keep){const t=await(await acc).token();if(!t)throw Error('login');
   const r=await fetch(API+'/'+what,{method:'POST',keepalive:!!keep,headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'server'),{status:r.status});return j}

@@ -21,7 +21,7 @@ const show=(p,d)=>p.evaluate(d=>{if(d=='me-d'){document.getElementById('me-in').
 let p=await go();await p.click('#b-extras');
 ok('Apple’s prices in the Arcade',await p.evaluate(()=>[...document.querySelectorAll('.offer')].every(e=>/\$1\.99/.test(e.textContent))));
 for(const d of['pro','trad','mines','mystery','color','shapes']){await show(p,d);ok(d+': price, Restore, no code box, nothing about Google or Stripe',/\$\d/.test(await text(p,`#${d}-buy .lb-go`))||d=='pro',await text(p,`#${d}-buy`));if(!(await p.isVisible(`#${d}-buy .lb-again`))||await p.isVisible(`#${d}-f`)||/Google|Stripe/.test(await text(p,`#${d}-buy`)))ok(d+' details',false,await text(p,'#'+d))}
-await show(p,'pro');ok('free month, then the price, and how to cancel',/Free for the first month, then \$1\.99 a month until you cancel.*Settings/.test(await text(p,'#pro-buy')),await text(p,'#pro-buy'));await p.screenshot({path:'/tmp/ios-pro.png'});
+await show(p,'pro');ok('free week, then the price, and how to cancel',/Free for 7 days, then \$1\.99 a month until you cancel.*Settings/.test(await text(p,'#pro-buy')),await text(p,'#pro-buy'));await p.screenshot({path:'/tmp/ios-pro.png'});
 await show(p,'mines');await p.screenshot({path:'/tmp/ios-mines.png'});await p.click('#mines-buy .lb-go');await p.waitForSelector('#lb-thanks');
 ok('paid through Apple: the player’s number, the proof to the server, then finished',(await asked(p,'buy'))[0]?.owner?.startsWith('b35f')&&sent('applebuy')[0]?.[1].jws=='proof:mines'&&(await asked(p,'finish')).length==1&&!sent('buy').length);
 ok('and it opens, with a thank-you',/Minesweeper is unlocked/.test(await text(p,'#lb-thanks'))&&await p.evaluate(()=>!document.getElementById('x-mines').classList.contains('locked')));
