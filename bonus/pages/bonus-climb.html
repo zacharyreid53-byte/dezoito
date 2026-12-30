@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Climb</title>
+<html lang="en"><head><meta charset="utf-8"><title>Climb | Dezoito</title>
 <script>// Climb comes with the subscription. The main page notes here whether it is open.
 {let open;try{open=localStorage.getItem('dezoito-free-open')}catch{}if(open!='1')location.replace('./#climb')}</script>
 <meta name="description" content="Climb, a run of Dezoito boards that get harder and harder, with three lives.">
@@ -52,17 +52,17 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div id="run"><div><b id="floor"></b><span id="kind"></span></div><div id="steps" aria-hidden="true"></div><div id="hearts" role="img"></div></div>
 <div id="plate"><svg id="board" role="group" aria-label="Board"></svg></div>
 <div id="pad" role="group" aria-label="Numbers"></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="again">New run</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="again">New climb</button></div>
 <div id="msg" role="status"></div>
 </main>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t" tabindex="-1" autofocus>How to play</h2>
 <p>Solve one board after another. Each is harder than the last, and you have three lives for the whole climb. How far can you get?</p>
-<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has eight triangles around a small box, with 1 to 8 once each.</p></div>
-<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has four triangles that add up to 18. A half on the edge pairs with the half straight across.</p></div>
+<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has 8 cells around a small dark box. They hold 1 to 8, with no repeats.</p></div>
+<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has 4 cells that add up to 18. A half-diamond on the edge wraps around to join the one straight across.</p></div>
 <p><b>Lives:</b> mistakes stay hidden until the board is full. Then you check it. If anything is wrong you lose a life, and the wrong numbers come off so you can try again.</p>
-<p><b>The climb:</b> it starts on a small Junior board and reaches the hardest XL board at board 12. After that every board is an XL level 4, for as long as you last. No board ever needs a guess, there is no clock, and your climb is kept on this device when you leave.</p>
-<button id="how-x">Got it</button></dialog>
+<p><b>The climb:</b> it starts on a small Junior board and reaches the hardest XL board at board 12. After that every board is an XL level 4, for as long as you last. Every board can be solved by logic, with no guessing. There is no clock, and your climb is kept on this device when you leave.</p>
+<button id="how-x">Done</button></dialog>
 <script>{
 // Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic and XL).
 // w is the width of the flat edges in squares: 1, or 2 on XL, whose corners are cut less. LV: see generate().
@@ -195,7 +195,7 @@ function draw(hit){const r=R(),near=new Set(sel<0?[]:PEER[sel]),k=stepOf(r.n),pl
     e.lastChild.innerHTML=v?`<text x="${mid(t)[0]}" y="${mid(t)[1]}">${v}</text>`:r.notes[i]?mark(t,r.notes[i]):'';
     e.setAttribute('aria-label',`${v||'Empty'}${r.given[i]?', clue':''}${bad.has(i)?', wrong':''}, row ${t.r+1}, column ${t.c+1}`);e.tabIndex=i==Math.max(sel,0)?0:-1});
   $('ring').setAttribute('d',sel<0?'':diamond(DI[T[sel].di]));
-  $('floor').textContent='Board '+r.n;$('kind').textContent=`${SIZE[k[0]][1]}, level ${k[1]}`;
+  $('floor').textContent='Board '+r.n;$('kind').textContent=`${SIZE[k[0]][1]} Level ${k[1]}`;
   $('steps').innerHTML=STEPS.map((_,i)=>`<i class="${i<cleared()?'past':i==r.n-1||r.n>12&&i==11?'now':''}" style="height:${20+i*80/11}%"></i>`).join('');
   $('hearts').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<r.lives?'':'gone'}${hit&&i==r.lives?' hit':''}">${HEART}</svg>`).join('');$('hearts').setAttribute('aria-label',`${r.lives} of ${LIVES} lives left`);
   for(const b of $('pad').children)b.classList.toggle('noting',noting);
@@ -209,7 +209,7 @@ function talk(){const r=R();
   if(r.stage=='won')return say(r.n==12?'You reached the top! From here on, every board is an XL level 4.':`Board ${r.n} cleared.`+(r.n==S.best&&r.n>1?' That’s your best climb.':''),['Next board',()=>board(r.n+1,r.lives)]);
   if(r.stage=='over')return say(r.n<2?'That was your last life. Every climb starts somewhere.':`Last life gone. You cleared ${boards(r.n-1)}`+(r.n-1<S.best?`. Your best is ${S.best}.`:', your best climb!'),['Climb again',()=>board(1,LIVES)]);
   if(r.val.every(x=>x))return say(`The board is full. A mistake costs ${r.lives==1?'your last life':'a life'}.`,['Check it',check]);
-  if(sel<0)return say('Tap a triangle, then a number.');
+  if(sel<0)return say('Pick a cell, then a number.');
   const d=DI[T[sel].di],v=d.m.map(i=>r.val[i]).filter(x=>x),sum=v.reduce((a,b)=>a+b,0),left=d.m.length-v.length;
   const miss=s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>r.val[i]==n)),q=T[sel].sq.map(miss).map(a=>a.length?list(a):'nothing');
   say(`Diamond: ${v.length?v.join(' + ')+(v.length>1?' = '+sum:''):'empty'}${left?`, ${18-sum} to go`:''}. `+(q.length==1?`Square needs ${q[0]}.`:`Squares need ${q.join('; and ')}.`))}
@@ -217,7 +217,7 @@ const touched=()=>R().val.some((x,i)=>x!=R().given[i])||R().notes.some(x=>x);
 function start(){veil=false;draw();talk()}
 function change(f){const r=R();log.push([r.val.slice(),r.notes.slice()]);if(log.length>300)log.shift();f(r);bad.clear();draw();talk();save()}
 const live=()=>R().stage=='play'&&!veil;
-function put(n){const r=R(),i=sel;if(!live())return;if(i<0)return say('Tap a triangle first.');if(r.given[i])return say('That number is a clue, so it stays.');
+function put(n){const r=R(),i=sel;if(!live())return;if(i<0)return say('Pick a cell first.');if(r.given[i])return say('That number is a clue, so it stays.');
   if(noting){if(r.val[i])return say('Erase the number first to write notes here.');if(!(r.notes[i]>>n-1&1)&&bits(r.notes[i])>=6)return say('A cell can hold up to 6 notes. Tap one again to remove it.');return change(()=>{r.notes[i]^=1<<n-1})}
   change(()=>{r.val[i]=r.val[i]==n?0:n;r.notes[i]=0;if(r.val[i])for(const j of PEER[i])r.notes[j]&=~(1<<n-1)})}
 function check(){const r=R();if(!live()||!r.val.every(x=>x))return;const wrong=r.val.map((x,i)=>i).filter(i=>r.val[i]!=r.sol[i]);sel=-1;log=[];

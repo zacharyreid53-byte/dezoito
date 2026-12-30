@@ -35,7 +35,7 @@ const missing=s=>[1,2,3,4,5,6,7,8].filter(n=>!s.m.some(i=>G().val[i]==n)),twice=
 function about(i){const d=DI[T[i].di],n=sum(G().val,d),q=T[i].sq.map(s=>missing(SQ[s])).map(a=>a.length?list(a):'nothing');
   return`${d.m.map(j=>G().val[j]).join(' + ')} = ${n}${n==18?'':n<18?`, ${18-n} too low`:`, ${n-18} too high`}. `+(q.length==1?`Its square is missing ${q[0]}.`:q.every(x=>x==q[0])?`Both its squares are missing ${q[0]}.`:`Its squares are missing ${q.join('; and ')}.`)}
 function won(){const g=G(),extra=g.used-g.par,n=!extra?3:extra<=Math.ceil(g.par/2)?2:1;
-  say(`Solved in ${g.used} swaps${extra?`. The fewest possible was ${g.par}`:', the fewest possible'}. Time ${$('time').textContent}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:''}.`,['New board',newBoard],['Play it again',again]);
+  say(`Solved in ${g.used} swaps${extra?`. The fewest possible was ${g.par}`:', the fewest possible'}. Time ${$('time').textContent}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:''}.`,['New puzzle',newBoard],['Play it again',again]);
   const s=document.createElement('span');s.className='stars';s.setAttribute('role','img');s.setAttribute('aria-label',n+' of 3 stars');s.textContent='★'.repeat(n)+'☆'.repeat(3-n);$('msg').prepend(s)}
 function newBoard(){deal();clear();build();draw();intro();save()}
 function again(){fresh();clear();draw();intro();save()}
@@ -48,10 +48,10 @@ function tap(i){const g=G();if(g.done)return;tip=null;sent=[];
   look=null;if(sel==i){sel=-1;draw();return intro()}
   if(sel>=0)return swap(sel,i);sel=i;draw();say(about(i))}
 function tapBox(k){const s=SQ[k];if(G().done)return;tip=null;sent=[];sel=-1;look=look&&look.sq==s?null:{sq:s};draw();
-  if(!look)return intro();const m=missing(s);say(m.length?`This square has more than one ${list(twice(s))} and is missing ${list(m)}.`:'This square has 1 to 8, once each.')}
+  if(!look)return intro();const m=missing(s);say(m.length?`This square has more than one ${list(twice(s))} and is missing ${list(m)}.`:'This square has 1 to 8, with no repeats.')}
 $('hint').onclick=()=>{const g=G(),h=findHint(g);if(!h)return;clear();tip=h;g.hints++;g.moved=true;draw();save();say(`${h.why} Swap yellow and orange.`,['Swap them',()=>swap(h.i,h.j)],['Not now',()=>{clear();draw();intro()}])};
 $('undo').onclick=()=>{const g=G(),p=g.log.pop();if(!p)return;clear();[g.val[p[0]],g.val[p[1]]]=[g.val[p[1]],g.val[p[0]]];sent=p;draw();say('That swap is undone, but it still counts.');save()};
-$('new').onclick=()=>{const g=G();g.done||!g.used?newBoard():say('Leave this board and get a new one?',['New board',newBoard],['Start this one over',again],['Keep playing',intro])};
+$('new').onclick=()=>{const g=G();g.done||!g.used?newBoard():say('Leave this puzzle and get a new one?',['New puzzle',newBoard],['Restart this one',again],['Keep playing',intro])};
 for(const b of 'jc')$('b-'+b).onclick=()=>go(b+S.cur[1]);for(const l of '1234')$('l'+l).onclick=()=>go(S.cur[0]+l);
 // A press that moves is a drag, any other is a tap. A second finger is a pinch and cancels it.
 let press=null;const svg=$('board'),ghost=$('ghost');

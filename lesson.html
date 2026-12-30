@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Learn Dezoito in a minute</title>
+<html lang="en"><head><meta charset="utf-8"><title>Learn to play | Dezoito</title>
 <meta name="description" content="Learn the two rules of Dezoito by solving a tiny board, step by step.">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -98,10 +98,10 @@ const SOL=[...'4461716428357151372486465187'].map(Number);
 // Guided steps, each about one cell. sq and di are what is lit, as places in SQ and DI. free: the cells the player finishes alone.
 // lesson.test.js checks that every step's cell follows from what the board shows at that moment.
 const STEPS=[
- {i:2,sq:[0],t:'Rule 1: squares',p:'The 8 triangles around a small dark box make a square. Each square holds 1 to 8, with no repeats. Which number is missing here?',yes:'It’s 6',why:'Now this square has every number from 1 to 8.'},
- {i:18,di:4,t:'Rule 2: diamonds',p:'The 4 triangles inside dashed lines make a diamond. Each diamond adds up to 18. Here 8 + 5 + 3 = 16, so what’s missing?',yes:'It’s 2',why:'8 + 5 + 3 + 2 = 18. Unlike a square, a diamond may repeat a number.'},
- {i:26,di:1,t:'Edges wrap around',p:'The half at the top and the half at the bottom make one diamond, so these 4 add up to 18 too. 4 + 1 + 5 = 10. What’s missing?',yes:'It’s 8',why:'4 + 1 + 5 + 8 = 18. The left and right edges pair up the same way.'},
- {i:17,sq:[1,3],t:'Squares overlap',p:'The left square still needs 1 and 7. This triangle is in the bottom square too, and that one already has a 1. So what goes here?',yes:'It’s 7',why:'Ruling numbers out like this is how you solve most of Dezoito.'}];
+ {i:2,sq:[0],t:'Rule 1: squares',p:'The 8 triangular cells around a small dark box make a square. Each square holds 1 to 8, with no repeats. Which number is missing here?',yes:'It’s 6',why:'Now this square has every number from 1 to 8.'},
+ {i:18,di:4,t:'Rule 2: diamonds',p:'The 4 cells inside dashed lines make a diamond. Each diamond adds up to 18. Here 8 + 5 + 3 = 16, so what’s missing?',yes:'It’s 2',why:'8 + 5 + 3 + 2 = 18. Unlike a square, a diamond may repeat a number.'},
+ {i:26,di:1,t:'Edges wrap around',p:'The half-diamonds at the top and bottom make one diamond, so these 4 cells add up to 18 too. 4 + 1 + 5 = 10. What’s missing?',yes:'It’s 8',why:'4 + 1 + 5 + 8 = 18. The left and right edges wrap around the same way.'},
+ {i:17,sq:[1,3],t:'Squares overlap',p:'The left square still needs 1 and 7. This cell is in the bottom square too, and that one already has a 1. So what goes here?',yes:'It’s 7',why:'Ruling numbers out like this is how you solve most of Dezoito.'}];
 const FREE=[12,15,21,23],BLANK=[...STEPS.map(s=>s.i),...FREE];
 let val,stage,sel,bad;
 const P=(x,y)=>x*100+' '+y*100,tri=t=>`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z`;
@@ -123,7 +123,7 @@ function draw(){const s=STEPS[stage],on=alone()?null:new Set(s?s.sq?s.sq.flatMap
   $('ring').setAttribute('d',alone()?sel<0?'':ring(T[sel].di):s&&s.di!=null?ring(s.di):'');
   $('dots').innerHTML=Array.from({length:STEPS.length+1},(_,k)=>`<i class="${k<=stage?'on':''}"></i>`).join('');$('dots').setAttribute('aria-label',`Step ${Math.min(stage,STEPS.length)+1} of ${STEPS.length+1}`)}
 function step(n){stage=n;bad=[];sel=-1;
-  if(alone()){show('pad');say('Your turn','Four triangles are left, and the same two rules solve them. Tap an empty one, then pick its number.')}
+  if(alone()){show('pad');say('Your turn','4 cells are left, and the same two rules solve them. Tap an empty one, then pick its number.')}
   else{const s=STEPS[stage];sel=s.i;show('pad');say(s.t,s.p)}draw()}
 // What the board says about the chosen cell, as the panel in the real game does.
 function about(i){const d=DI[T[i].di].m,gap=d.filter(j=>!val[j]).length,sum=d.reduce((a,j)=>a+val[j],0),q=T[i].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(j=>val[j]==n)).join(' and '));
@@ -134,13 +134,13 @@ function whyNot(i,n){const same=PEER[i].filter(j=>val[j]==n),d=DI[T[i].di].m,o=d
   if(alone()||STEPS[stage].sq){if(same.length){bad=same.slice(0,1);const s=T[i].sq.length>1?'A square it’s in':'Its square';return `${s} already has a ${n}, shown in red. Try another number.`}}
   if(o.every(j=>val[j]))return `${o.map(j=>val[j]).join(' + ')} + ${n} = ${sum+n}, and a diamond has to make 18. Try another number.`;
   return 'That one doesn’t fit here. Try another number.'}
-function put(n){if($('pad').hidden)return;if(sel<0)return say('Your turn','Tap an empty triangle first, then its number.');const i=sel;bad=[];
+function put(n){if($('pad').hidden)return;if(sel<0)return say('Your turn','Tap an empty cell first, then its number.');const i=sel;bad=[];
   if(n!=SOL[i]){const why=whyNot(i,n);say(`Not ${n}`,why,'no');return draw()}
   val[i]=n;
   if(!alone()){const s=STEPS[stage];say(s.yes,s.why,'yes');show('next');$('go').textContent=stage==STEPS.length-1?'Finish the board':'Next';$('go').focus({preventScroll:true});sel=-1;return draw()}
-  sel=-1;const k=left().length;if(k){say('Right!',`${k} to go. Tap another empty triangle.`,'yes');return draw()}
+  sel=-1;const k=left().length;if(k){say('Right!',`${k} to go. Tap another empty cell.`,'yes');return draw()}
   stage++;draw();show('end');$('board').classList.add('won');confetti();try{localStorage.setItem('dezoito-lesson','1')}catch{}
-  say('You can play Dezoito!','Real boards are bigger, and they keep mistakes to themselves until the board is full. Logic solves every one, with no guessing.','yes')}
+  say('You can play Dezoito!','Real boards are bigger, and they keep mistakes to themselves until the board is full. Every one can be solved by logic, with no guessing.','yes')}
 // The words get the room their longest text needs, so the board never changes size between steps.
 function room(){const m=$('msg');m.style.minHeight='';let h=parseFloat(getComputedStyle(m).minHeight)||0;
   for(const s of [...STEPS.flatMap(s=>[s.p,s.why]),'The red diamond: 8 + 4 + ? + ? = 18, so not enough to go on yet. The yellow squares still need 1 and 6; and 6 and 7.']){m.replaceChildren(Object.assign(document.createElement('h2'),{textContent:'X'}),Object.assign(document.createElement('p'),{textContent:s}));h=Math.max(h,m.offsetHeight)}

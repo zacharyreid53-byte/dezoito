@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Minesweeper</title>
-<meta name="description" content="Dezoito Mines, a Minesweeper style logic puzzle game on the triangle board of the Dezoito number puzzle.">
+<html lang="en"><head><meta charset="utf-8"><title>Minesweeper | Dezoito</title>
+<meta name="description" content="Minesweeper on a Dezoito board. Find the mines by logic, never by luck.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d4f9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
@@ -53,14 +53,14 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div id="mode" class="seg" role="group" aria-label="What a tap does"><button id="m-open">Open</button><button id="m-flag"><svg viewBox="-20 -26 44 50" width="22" height="24" aria-hidden="true"><path d="M-10 22V-22" stroke="currentColor" stroke-width="5" fill="none"/><path d="M-10-22L18-10L-10 3Z" fill="#e0245e"/></svg>Flag</button></div>
 <div id="msg" role="status"></div>
 </main>
-<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Junior, level 1 is free, with as many new boards as you like. The Classic board and levels 2 to 4 are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
+<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Junior level 1 is free, with as many new puzzles as you like. The Classic board and levels 2 to 4 are locked.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t">How to play</h2>
-<p>Open every triangle that is safe. The rest hide mines.</p>
-<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A dark box</b> says how many of the 8 triangles in its square are mines. Squares overlap. A small box with no number gives no clue.</p></div>
-<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>An open triangle</b> says how many mines lie directly across its three sides. No number means none, so those triangles open too.</p></div>
-<p><b>To play:</b> tap to open. Switch to Flag, or press and hold, to mark a mine. Tap a box or a number to see which triangles it counts.</p>
-<p>Every board can be finished by logic, with no guessing. A wrong flag is never pointed out.</p>
-<button id="how-x">Got it</button></dialog>
+<p>Open every cell that is safe. The rest hide mines.</p>
+<div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A dark box</b> says how many of the 8 cells in its square are mines. Squares overlap. A dark box with no number gives no clue.</p></div>
+<div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>An open cell</b> says how many mines lie directly across its 3 sides. No number means none, so those cells open too.</p></div>
+<p><b>To play:</b> tap to open. Switch to Flag, or press and hold, to mark a mine. Tap a box or a number to see which cells it counts.</p>
+<p>Every puzzle can be solved by logic, with no guessing. A wrong flag is never pointed out.</p>
+<button id="how-x">Done</button></dialog>
 <script>{
 // Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic and XL).
 // w is the width of the flat edges in squares: 1, or 2 on XL, whose corners are cut less. LV: see generate().
@@ -156,7 +156,7 @@ function draw(){const g=G(),near=new Set(look?look.m:[]);
     c.toggle('open',k==1);c.toggle('boom',k==3);c.toggle('near',near.has(i));c.toggle('pick',!!look&&look.cell===i);
     c.toggle('hsafe',!!tip&&tip.safe.includes(i));c.toggle('hmine',!!tip&&tip.mines.includes(i));
     e.lastChild.innerHTML=k==1?n?`<text class="n${n}" y="2">${n}</text>`:'':shown?MINE:k==2?FLAG:'';
-    e.setAttribute('aria-label',`Triangle ${i+1}: `+(k==1?n+(n==1?' mine':' mines')+' across its sides':shown?'mine':k==2?'flagged':'closed'))});
+    e.setAttribute('aria-label',`Cell ${i+1}: `+(k==1?n+(n==1?' mine':' mines')+' across its sides':shown?'mine':k==2?'flagged':'closed'))});
   boxes.forEach((e,k)=>e.classList.toggle('pick',!!look&&look.box===k||!!tip&&tip.by.some(c=>c.src.box===k)));
   // While a hint shows, outline each clue it rests on.
   $('ring').setAttribute('d',tip?tip.by.map(c=>'box'in c.src?square(SQ[c.src.box]):tri(T[c.src.cell])).join(''):look&&look.box>=0?square(SQ[look.box]):'');
@@ -166,28 +166,28 @@ function draw(){const g=G(),near=new Set(look?look.m:[]);
 const square=s=>`M${P(s.x-1,s.y-1)}h200v200h-200Z`;
 const clock=()=>{const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')};
 function say(text,...btns){const m=$('msg'),p=document.createElement('p');p.textContent=text;m.replaceChildren(p,...btns.map(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;return b}))}
-const intro=()=>G().done?won():say('Boxes count mines in their square. Open triangles count mines across their three sides.');
+const intro=()=>G().done?won():say('Boxes count mines in their square. Open cells count mines across their 3 sides.');
 const nm=n=>n==1?'1 mine':n+' mines';
 function won(){const g=G(),x=[];if(g.hits)x.push(g.hits==1?'1 mine went off':g.hits+' mines went off');if(g.hints)x.push(g.hints==1?'1 hint':g.hints+' hints');
-  say(`Board cleared in ${$('time').textContent}${x.length?', with '+x.join(' and '):''}.`,['New board',newBoard],['Play it again',again])}
+  say(`Solved in ${$('time').textContent}${x.length?', with '+x.join(' and '):''}.`,['New puzzle',newBoard],['Play it again',again])}
 function newBoard(){deal();look=tip=null;build();draw();intro();save()}
 function again(){fresh();look=tip=null;draw();intro();save()}
 function act(i,flag){const g=G(),k=g.K[i];tip=null;look=null;
   if(k==1){look={cell:i,m:B.Q[i]};const f=B.Q[i].filter(j=>g.K[j]>1).length,n=count(B.Q[i],g.mine);draw();return say(n?`${nm(n)} across its sides, ${f} marked so far.`:'No mines across its sides.')}
   if(g.done||k==3)return draw();
   if(flag){g.K[i]=k==2?0:2;g.moved=true;draw();intro();return save()}
-  if(k==2){draw();return say('That triangle is flagged. Take the flag off to open it.')}
+  if(k==2){draw();return say('That cell is flagged. Take the flag off to open it.')}
   g.moved=true;
-  if(g.mine[i]){g.K[i]=3;g.hits++;draw();save();return say('That was a mine. Keep going with it marked, or start this board over.',['Start over',again])}
+  if(g.mine[i]){g.K[i]=3;g.hits++;draw();save();return say('That was a mine. Keep going with it marked, or restart this puzzle.',['Restart',again])}
   spread(i);if(g.K.every((k,j)=>k==1||g.mine[j])){g.done=true;draw();won()}else{draw();intro()}save()}
 function boxInfo(k){const g=G();tip=null;look={box:k,m:SQ[k].m};draw();const n=count(SQ[k].m,g.mine),c=SQ[k].m.filter(j=>!g.K[j]).length,f=SQ[k].m.filter(j=>g.K[j]>1).length;
   say(g.box[k]?`${nm(n)} in this square, ${f} marked so far, ${c} still closed.`:'This box gives no clue on this board.')}
 $('hint').onclick=()=>{const g=G();look=null;
   // Right flags count as known. A wrong one is treated as closed, so the hint stays true.
   const s=step(clues(g.K.map((k,i)=>k==1?1:k>1&&g.mine[i]?2:0),g.mine,g.box),2);if(!s)return;tip=s;g.hints++;g.moved=true;draw();save();
-  const say1=(m,w)=>m.length?(m.length==1?'the '+w[0]+' triangle is '+w[1]:`the ${m.length} ${w[0]} triangles are ${w[2]}`):'',end=[say1(s.safe,['green','safe','safe']),say1(s.mines,['orange','a mine','mines'])].filter(Boolean).join(' and ');
+  const say1=(m,w)=>m.length?(m.length==1?'the '+w[0]+' cell is '+w[1]:`the ${m.length} ${w[0]} cells are ${w[2]}`):'',end=[say1(s.safe,['green','safe','safe']),say1(s.mines,['orange','a mine','mines'])].filter(Boolean).join(' and ');
   say((s.by.length>1?'Compare the two outlined clues: ':'From the outlined clue: ')+end+'.')};
-$('new').onclick=()=>{const g=G();g.done||!g.moved?newBoard():say('Leave this board and get a new one?',['New board',newBoard],['Start this one over',again],['Keep playing',intro])};
+$('new').onclick=()=>{const g=G();g.done||!g.moved?newBoard():say('Leave this puzzle and get a new one?',['New puzzle',newBoard],['Restart this one',again],['Keep playing',intro])};
 $('m-open').onclick=()=>{S.flag=false;draw();save()};$('m-flag').onclick=()=>{S.flag=true;draw();save()};
 for(const b of 'jc')$('b-'+b).onclick=()=>go(b+S.cur[1]);for(const l of '1234')$('l'+l).onclick=()=>go(S.cur[0]+l);
 // Touch: a tap acts on release, holding for 0.4 s flags. Sliding or pinching does nothing.
