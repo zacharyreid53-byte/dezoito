@@ -66,7 +66,7 @@ function offer(){const w=wins.last,first=mine?mine.trial:true,won=!!w&&w.date==d
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
-    el('p',{textContent:'You’ll also unlock past daily puzzles, Freeplay, Climb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
+    el('p',{textContent:'You’ll also unlock past daily puzzles, Freeplay, Climb, Beat the Bomb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
     ...HIDE?instead():[btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':' You’ll sign in first.'))]]}
 const WHY={casual:'You used help or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
@@ -126,7 +126,7 @@ function codes(){codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!
 function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...HIDE?instead():k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
   const sell=()=>[btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra)];set('pro-buy',...sell());
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One-time purchase, not a subscription.'+extra));
-  for(const[k,t]of Object.entries(GAMES))if(ONCE.includes(k))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One-time purchase, yours for good. The subscription opens it too, while you subscribe.'+extra));else set(k+'-buy',el('p',{textContent:`${t} comes with the subscription, like every other game in the Arcade and the daily leaderboards.`}),...sell())}
+  for(const[k,t]of Object.entries(GAMES))if(ONCE.includes(k))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One-time purchase, yours for good. The subscription opens it too, while you subscribe.'+extra));else set(k+'-buy',el('p',{textContent:`${t} comes with the subscription, together with the other games here and the daily leaderboards.`}),...sell())}
 
 // The Arcade says its prices; in the app it only says that a game is locked.
 if(HIDE){for(const e of document.querySelectorAll('.price,#un-every'))e.hidden=true;for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
