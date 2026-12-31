@@ -32,17 +32,18 @@ row=lambda k,pic,name,text,acts,lock=True:f'<li id="x-{k}"{' class="locked"' if 
 free=lambda k,name,text:row(k,img(k),name,text,f'<a id="go-{k}" href="bonus-{k}.html">Play free</a>',False)
 ask=lambda k,name:f'<button id="un-{k}" class="un" data-name="{name}" aria-haspopup="dialog"></button>'
 once=lambda k,name,text:row(k,img(k),name,text,ask(k,name)+f'<a id="go-{k}" class="go" href="bonus-{k}.html"><span class="un">Try free</span><span class="pl">Play</span></a>')
-# Zach's choice, 2026-12-30: sorted by what a player pays, so each price is said once, beside its heading.
+# Zach's choice, 2026-12-30: sorted by what a player pays, so each price is said once, beside its heading. Subscription first (Zach, the same day).
 group=lambda name,rows,price='':f'<div class="g"><h3>{name}</h3>'+(f'<small class="price"><span class="wait">Coming soon</span><span class="offer">{price}</span></small>' if price else '')+'</div><ul>'+''.join(rows)+'</ul>'
-extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Free',[
- free('swap','Swap','Fix a scrambled board'),
- free('boss','Boss Board','A giant weekly puzzle')])+group('Buy once',[
- once('color','Color Dezoito','Colors, not numbers'),
+extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Subscription',[
+ row('free',SHUFFLE,'Freeplay','Endless new puzzles',f'<button id="b-free">{KEY}<span class="pl">Play</span></button>'),
+ *[once(k,n,t) if k=='bomb' else row(k,img(k),n,t,ask(k,n)+KEY+f'<a id="go-{k}" class="go pl" href="bonus-{k}.html">Play</a>') for k,n,t in [('climb','Climb','Only three lives'),('bomb','Beat the Bomb','Race a burning fuse'),('rokko','Rokko','Hexagons, 1 to 6')]],
  once('mystery',WILD,'Every diamond differs'),
  once('mines','Minesweeper','Find mines by logic'),
- row('shapes',img('heart'),'Shaped Play','Nine other boards',ask('shapes','Shaped Play')+'<button id="go-shapes" class="go"><span class="un">See games</span><span class="pl">Play</span></button>')],f'{PRICE} each')+group('Subscription',[
- row('free',SHUFFLE,'Freeplay','Endless new puzzles',f'<button id="b-free">{KEY}<span class="pl">Play</span></button>'),
- *[once(k,n,t) if k=='bomb' else row(k,img(k),n,t,ask(k,n)+KEY+f'<a id="go-{k}" class="go pl" href="bonus-{k}.html">Play</a>') for k,n,t in [('climb','Climb','Only three lives'),('bomb','Beat the Bomb','Race a burning fuse'),('rokko','Rokko','Hexagons, 1 to 6')]]],f'{PRICE} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button></div></div></section>'
+ once('color','Color Dezoito','Colors, not numbers')],f'{PRICE} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button>'+group('Free',[
+ free('christmas','Christmas','12 pictures to light up'),
+ free('swap','Swap','Fix a scrambled board'),
+ free('boss','Boss Board','A giant weekly puzzle')])+group('Buy once',[
+ row('shapes',img('heart'),'Shaped Play','Nine other boards',ask('shapes','Shaped Play')+'<button id="go-shapes" class="go"><span class="un">See games</span><span class="pl">Play</span></button>')],PRICE)+'</div></div></section>'
 games=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in SHAPES)
 shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Nine puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
 sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
@@ -65,13 +66,15 @@ function showExtras(){$('b-extras').toggleAttribute('aria-current',view()=='extr
     if(k=='shapes'){$('shaped').classList.toggle('locked',!on);for(const a of $('sh-list').querySelectorAll('a'))a.setAttribute('aria-label',a.querySelector('b').textContent+(on?'':', locked'))}}}
 """)
 sub("$('b-pals').toggleAttribute('aria-current',view()=='pals');","$('b-pals').toggleAttribute('aria-current',view()=='pals');showExtras();")
-sub("for(const w of ['pro','trad'])$(w+'-f')","""// A locked Freeplay opens its window right here; an open one goes home to its puzzle.
+sub("for(const w of ['pro','trad'])$(w+'-f')","""// Christmas shows in the Arcade from December 1 to January 6, on the player's own calendar.
+{const d=new Date(),m=d.getMonth();$('x-christmas').hidden=!(m==11||m==0&&d.getDate()<7)}
+// A locked Freeplay opens its window right here; an open one goes home to its puzzle.
 $('extras').addEventListener('click',e=>{if(e.target.closest('#b-free')&&!canFree()&&!begun()){e.stopPropagation();forGame=false;freestyle(lastLevel())}},true);
 // The members' games come with the subscription too, so they share Freeplay's window.
 let forGame=false;const proName=$('pro').querySelector('h2'),askMember=k=>{proName.textContent=$('un-'+k).dataset.name;lock();forGame=true};$('pro').addEventListener('close',()=>{proName.textContent='Freeplay'});for(const k of MEMBERS)$('un-'+k).onclick=()=>askMember(k);$('un-every').onclick=()=>{proName.textContent='Subscription';lock();forGame=true};
 // On sale once payments/ shows an item's offer: Coming soon turns into the price.
 for(const[k,b]of[['free','pro-buy'],...MEMBERS.map(k=>[k,'pro-buy']),['mines','mines-buy'],['mystery','mystery-buy'],['color','color-buy'],['shapes','shapes-buy']]){const e=$(b),f=()=>{const on=!e.hidden;for(const x of [$('x-'+k),k=='shapes'&&$('shaped')])if(x)x.classList.toggle('sale',on);
-  for(const x of document.querySelectorAll(k=='shapes'?'#un-shapes,#un-all':'#un-'+k))x.setAttribute('aria-label',on?`Unlock ${x.dataset.name} for PRICE${MEMBERS.includes(k)?' a month':''}`:x.dataset.name+', coming soon')};new MutationObserver(f).observe(e,{attributes:true});f()}
+  for(const x of document.querySelectorAll(k=='shapes'?'#un-shapes,#un-all':'#un-'+k))x.setAttribute('aria-label',on?`Unlock ${x.dataset.name} for PRICE${k=='shapes'?'':' a month'}`:x.dataset.name+', coming soon')};new MutationObserver(f).observe(e,{attributes:true});f()}
 const lockExtra=k=>{$(k+'-m').textContent='';$(k).showModal()};$('un-mines').onclick=()=>lockExtra('mines');$('un-mystery').onclick=()=>lockExtra('mystery');$('un-color').onclick=()=>lockExtra('color');$('un-shapes').onclick=$('un-all').onclick=()=>lockExtra('shapes');
 $('sh-list').onclick=e=>{if(e.target.closest('a')&&!owns('shapes')){e.preventDefault();lockExtra('shapes')}};
 // The free levels send players here for the rest.
@@ -94,8 +97,8 @@ sub("""const name=d?'Daily, '""","""const name=arc?arcName(k):d?'Daily, '""")
 sub("""${r[8]?mmss(r[2]):'Not finished'}</b>""","""${r[8]?climb?'Cleared':mmss(r[2]):'Not finished'}</b>""")
 sub(""":', won':`, ${mmss(r[2])} played`}""",""":', won':climb?'':`, ${mmss(r[2])} played`}""")
 sub("""function more(L=games()){""","""// An Arcade game's row starts with its name and level, like 'heart/2' or 'mystery/c3' (arcade.js writes them).
-const ARCADE={mines:'Minesweeper',mystery:'WILD',color:'Color Dezoito',swap:'Swap',boss:'Boss Board',climb:'Climb',bomb:'Beat the Bomb'};
-function arcName(k){const[g,l]=k.split('/'),n=ARCADE[g]||g[0].toUpperCase()+g.slice(1);if(g=='climb')return`${n}, board ${l}`;if(g=='boss')return`${n}, week of ${day(l).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+const ARCADE={mines:'Minesweeper',mystery:'WILD',color:'Color Dezoito',swap:'Swap',boss:'Boss Board',climb:'Climb',bomb:'Beat the Bomb',christmas:'Christmas'};
+function arcName(k){const[g,l]=k.split('/'),n=ARCADE[g]||g[0].toUpperCase()+g.slice(1);if(g=='climb')return`${n}, board ${l}`;if(g=='christmas')return`${n}, ${l.replace('-',' ')}`;if(g=='boss')return`${n}, week of ${day(l).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const b={s:'Small',l:'Large',j:'Junior',c:'Classic',x:'XL'}[l[0]];return`${n}, ${b?b+' Level':'Level'} ${l.at(-1)}`}
 function more(L=games()){""".replace('WILD',WILD))
 i=s.index('<dialog id="shapes"');i=s.index('<script>',i);s=s[:i]+'<script src="arcade.js"></script>'+s[i:]

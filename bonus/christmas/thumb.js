@@ -1,0 +1,6 @@
+// The Arcade row's picture: the lit tree. node thumb.js out.svg (run it in this folder)
+const fs=require('fs');const SHAPES=new Function(fs.readFileSync('shapes.js','utf8')+';return SHAPES')(),e=fs.readFileSync('engine.js','utf8');
+const{T,SQ}=new Function(e.slice(0,e.indexOf('const LEAN='))+';return geometry(arguments[0])')(SHAPES[0].map),C={g:['#1f8f4a','#187a3d'],b:['#8a5a34','#784b29']},L=['#ffe14d','#ff5a4f','#59b8ff','#ffffff'],by={},p=(x,y)=>x*100+' '+y*100;
+T.forEach(t=>{const f=C[SHAPES[0].pick(t.x+t.dx/3,t.y+t.dy/3)][t.x%2];(by[f]=by[f]||[]).push(`M${p(t.x,t.y)}L${p(t.x+t.dx,t.y)}L${p(t.x,t.y+t.dy)}Z`)});
+const star=[...Array(10)].map((_,i)=>{const r=i%2?40:95,a=i*Math.PI/5;return(500+r*Math.sin(a)).toFixed(0)+' '+(-30-r*Math.cos(a)).toFixed(0)}).join('L');
+fs.writeFileSync(process.argv[2],`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -140 1020 960">${Object.entries(by).map(([f,d])=>`<path fill="${f}" stroke="#13213f" stroke-width="7" stroke-linejoin="round" d="${d.join('')}"/>`).join('')}${SQ.map((s,i)=>`<circle cx="${s.x*100}" cy="${s.y*100}" r="30" fill="${L[(s.x+2*s.y+i)%4]}"/>`).join('')}<path d="M${star}Z" fill="#ffd83d" stroke="#13213f" stroke-width="10" stroke-linejoin="round"/></svg>\n`);
