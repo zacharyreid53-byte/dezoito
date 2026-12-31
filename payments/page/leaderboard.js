@@ -43,18 +43,22 @@ const report=(d,keep)=>line=line.catch(()=>{}).then(async()=>{await join();if(!u
 async function finished(d){put(DONE,{...d,uid:user?.uid,at:Date.now()});return flush()}
 async function flush(){const d=get(DONE);if(!d||!user)return;if(d.uid&&d.uid!=user.uid)return put(DONE,null);
   try{const r=await report({...d,wait:(Date.now()-d.at)/1000});put(DONE,null);wins[d.date]=r}catch(e){if(e.status&&e.status<500){put(DONE,null);wins[d.date]={ranked:false,why:e.message}}}
-  data=null;if(mine)mine.day=null;look()}
-addEventListener('dezoito-daily',({detail:d})=>{const{what,date,sec,val}=d,casual=d.competitive===false;
+  data=null;if(mine)mine.day='';look()}
+addEventListener('dezoito-daily',({detail:d})=>{const{what,date,sec,val}=d,casual=d.competitive===false;heard=true;
   if(what=='show'||what=='done'){if(date!=day){day=date;data=null;shown=null}wins.last=what=='done'||window.DZ.get().S.slots.d?.done?{date,sec,casual}:null}
   if(what!='show'&&signed()){if(what=='done')finished({what,date,sec,casual,val});else report({what,date,sec,casual},what=='pause').catch(()=>{})}
   if(what=='show'||what=='done')look()});
 const signed=()=>{try{return!!(user||!known&&localStorage.getItem('dezoito-account'))}catch{return!!user}};
 
 // What the Daily section shows
-async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
-  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day||new Date().toISOString().slice(0,10)}),day};if(me!=turn)return;member(any()?{until:mine.active?Math.max(mine.until,Date.now()+864e5):0,...Object.fromEntries(OWNED.map(k=>[k,mine[k]]))}:null);if(mine.active&&day){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
+// day: the daily's date. The game says it once the Daily tab is shown; until then it's today's here, so the leaderboard also opens from other tabs.
+let heard=false;const today=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+async function look(){const me=++turn;if(!heard&&day!=today()){day=today();data=null;shown=null}if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
+  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day}),day,at:Date.now()};if(me!=turn)return;member(any()?{until:mine.active?Math.max(mine.until,Date.now()+864e5):0,...Object.fromEntries(OWNED.map(k=>[k,mine[k]]))}:null);if(mine.active){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
   catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
 // A daily finished without internet waits in DONE, and goes out as soon as there is a connection.
+// A page can stay open for days, above all in the apps, while the player buys something on another device. So coming back asks the server again.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&user&&mine&&!busy&&Date.now()-mine.at>6e4){mine.day='';look()}});
 addEventListener('online',()=>{if(signed())join().then(()=>user&&(flush(),look())).catch(()=>{})});
 const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;if(!navigator.onLine){note='You’re offline. Connect to the internet, then try again.';return draw()}busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
 const checkout=async(what,item,play)=>{const{url}=await api(what,{...item?{item}:{},...play?{play}:{}});try{sessionStorage.setItem('dezoito-from',JSON.stringify({what,tab:document.querySelector('#tabs [aria-current]')?.id,at:location.hash,past:window.DZPAST?.asked()}))}catch{}location.href=url;await later(8e3)};
@@ -67,12 +71,13 @@ const ASK='dezoito-app-buy',leave=(what,item)=>IOS?viaApple(what,item):act(async
 // If that is cut off, the app keeps the proof, and leftover() sends it the next time.
 const claim=async p=>{const r=await sure(()=>api('applebuy',{jws:p.jws}));await IOS({what:'finish',id:p.id});return r};
 const NOAPPLE=e=>({cancelled:'',pending:'Your purchase is waiting for approval. It opens here once it’s approved.',offline:'The App Store couldn’t be reached. Check your connection, then try again.',
-  owned:'You already have this. Close the game and open it again if it’s still locked.',otherlogin:'This was bought with another Dezoito account. Sign in to that one to use it.',nothing:'There’s nothing to restore on this Apple account.'})[word(e)]??'That didn’t work. Please try again.';
-const viaApple=(what,item)=>act(async()=>{if(what=='manage'){await IOS({what:'manage'});await later(1500);mine=null;return look()}
-  const{owner}=await api('applestart',item?{item}:{}),p=await IOS({what:'buy',id:PRE+(what=='subscribe'?'monthly':item||'trad'),owner});
+  owned:'You already have this, so there’s nothing to pay. It’s open now.',otherlogin:'This was bought with another Dezoito account. Sign in to that one to use it.',nothing:'There’s nothing to restore on this Apple account.'})[word(e)]??'That didn’t work. Please try again.';
+const viaApple=(what,item)=>act(async()=>{if(what=='buy')item=item||'trad';if(what=='manage'){await IOS({what:'manage'});await later(1500);mine=null;return look()}
+  // Bought before, perhaps on another device, and this page didn't know yet: open it now.
+  const{owner}=await api('applestart',item?{item}:{}).catch(async e=>{if(e.message=='owned'){mine=null;await look()}throw e}),p=await IOS({what:'buy',id:PRE+(what=='subscribe'?'monthly':item),owner});
   await claim(p);mine=null;await look();
   if(what=='subscribe'&&$('lb').open)note='You’re in. Welcome to the leaderboard!';else if(what=='subscribe')say('pro','You’re in! The daily leaderboards, every past daily puzzle and every Arcade game are open.');
-  else say(item||'trad',item?`Thank you! ${GAMES[item]} is unlocked, for good.`:'Thank you! All 576 puzzles are unlocked, on every board and level, for good.')},NOAPPLE);
+  else say(item,GAMES[item]?`Thank you! ${GAMES[item]} is unlocked, for good.`:'Thank you! All 576 puzzles are unlocked, on every board and level, for good.')},NOAPPLE);
 const restore=()=>act(async()=>{const all=await IOS({what:'restore'});if(!all.length)throw Error('nothing');let wrong=null,n=0;for(const p of all)try{await claim(p);n++}catch(e){wrong=e}mine=null;await look();if(!n)throw wrong;note='Your purchases are restored.'},NOAPPLE);
 let sending=false;
 async function leftover(){if(!IOS||!user||sending)return;sending=true;try{let n=0;for(const p of await IOS({what:'unfinished'}))try{await claim(p);n++}catch(e){console.warn('purchase',word(e))}if(n){mine=null;look()}}catch(e){console.warn('purchases',word(e))}sending=false}
