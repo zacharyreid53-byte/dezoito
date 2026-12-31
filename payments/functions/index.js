@@ -5,7 +5,7 @@ const{initializeApp}=require('firebase-admin/app'),{getAuth}=require('firebase-a
 const{createHash,randomInt}=require('crypto'),Stripe=require('stripe'),{daily,cells}=require('./puzzle.js'),{active,clean,okDate,settle}=require('./rules.js');
 initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
-const PRICE=199,TRIAL=7;
+const PRICE=299,WAS=199,TRIAL=7; // The subscription, a month, in cents. Must match MONTH in leaderboard.js. WAS: before December 31, 2026; those subscribers keep it
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
 const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Shaped Play, bought once, in cents. Must match EXTRA in leaderboard.js
 const GONE={value:()=>0}; // Not sold one by one since December 30, 2026, only with the subscription. Who bought one keeps it
@@ -65,7 +65,9 @@ async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date')
   const[s,n]=await Promise.all([sub(uid),count(field(date).where('score','>=',0))]),d=s||{};
   // paid: there is a real subscription, also for someone who has a code. A code's until only covers visits without a connection.
   // apple: the same for a subscription through Apple, which only Apple can change.
-  const now=Date.now(),paid=active(d,now),viaApple=apple.view(d,now);return{active:member(d),paid,apple:viaApple,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,now+30*864e5):viaApple?Math.max(viaApple.until,paid?d.until:0):d.until||null,ends:!!d.ends,trial:!d.trialUsed&&!d.apple?.trial,...owned(d),finished:n}}
+  const now=Date.now(),paid=active(d,now),viaApple=apple.view(d,now);
+  // cents: what this player's own subscription costs a month
+  return{active:member(d),paid,cents:paid?d.cents||WAS:null,apple:viaApple,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,now+30*864e5):viaApple?Math.max(viaApple.until,paid?d.until:0):d.until||null,ends:!!d.ends,trial:!d.trialUsed&&!d.apple?.trial,...owned(d),finished:n}}
 
 async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
   const s=(await sub(uid));if(!member(s))throw new Oops('subscribe',402);
@@ -88,7 +90,7 @@ async function refresh(uid,customer){const list=(await stripe().subscriptions.li
   const live=list.filter(x=>['trialing','active','past_due'].includes(x.status)).sort((a,b)=>a.created-b.created);
   for(const x of live.slice(1))await stripe().subscriptions.cancel(x.id); // two checkouts finished at once: keep the first
   const x=live[0]||list.sort((a,b)=>b.created-a.created)[0];if(!x)return;
-  await subs(uid).set({customer,status:x.status,until:(x.items.data[0]?.current_period_end||x.trial_end||0)*1000,ends:!!(x.cancel_at_period_end||x.cancel_at),trialUsed:true},{merge:true})}
+  await subs(uid).set({customer,status:x.status,until:(x.items.data[0]?.current_period_end||x.trial_end||0)*1000,ends:!!(x.cancel_at_period_end||x.cancel_at),cents:x.items.data[0]?.price?.unit_amount??WAS,trialUsed:true},{merge:true})}
 // Registers this server with Stripe the first time someone goes to pay, so nobody has to do it by hand.
 const EVENTS=['checkout.session.completed','charge.refunded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid'];
 const conf=()=>db.doc('config/stripe-'+(LIVE()?'live':'test'));
@@ -103,7 +105,7 @@ async function subscribe(uid,b,u,home){if(apple.active(await sub(uid),Date.now()
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, past daily puzzles, Freeplay, Climb, Beat the Bomb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
     metadata:app,subscription_data:{metadata:{uid,...app},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
-    custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
+    custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $${PRICE/100} a month`:`$${PRICE/100} a month`)+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
 async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)throw new Oops('none',404);
   const S=stripe(),had=(await S.billingPortal.configurations.list({active:true,limit:1})).data[0];

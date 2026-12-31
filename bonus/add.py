@@ -11,7 +11,7 @@ def sub(a,b):
     global s
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
 if 'id="extras"' in s: sys.exit(print('already has it'))
-NAME='Arcade';WILD='Wild Sums';PRICE='$1.99'   # WILD was called Mystery first, and its code name still is
+NAME='Arcade';WILD='Wild Sums';PRICE='$1.99';MONTH='$2.99'   # WILD was called Mystery first, and its code name still is
 MEMBERS=['climb','bomb','rokko']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
 
 s=s.replace('Freestyle','Freeplay')   # the word players see; code names are in small letters
@@ -39,7 +39,7 @@ extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Su
  *[once(k,n,t) if k=='bomb' else row(k,img(k),n,t,ask(k,n)+KEY+f'<a id="go-{k}" class="go pl" href="bonus-{k}.html">Play</a>') for k,n,t in [('climb','Climb','Only three lives'),('bomb','Beat the Bomb','Race a burning fuse'),('rokko','Rokko','Hexagons, 1 to 6')]],
  once('mystery',WILD,'Every diamond differs'),
  once('mines','Minesweeper','Find mines by logic'),
- once('color','Color Dezoito','Colors, not numbers')],f'{PRICE} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button>'+group('Free',[
+ once('color','Color Dezoito','Colors, not numbers')],f'{MONTH} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button>'+group('Free',[
  free('christmas','Christmas','12 pictures to light up'),
  free('swap','Swap','Fix a scrambled board'),
  free('boss','Boss Board','A giant weekly puzzle')])+group('Buy once',[
@@ -74,14 +74,14 @@ $('extras').addEventListener('click',e=>{if(e.target.closest('#b-free')&&!canFre
 let forGame=false;const proName=$('pro').querySelector('h2'),askMember=k=>{proName.textContent=$('un-'+k).dataset.name;lock();forGame=true};$('pro').addEventListener('close',()=>{proName.textContent='Freeplay'});for(const k of MEMBERS)$('un-'+k).onclick=()=>askMember(k);$('un-every').onclick=()=>{proName.textContent='Subscription';lock();forGame=true};
 // On sale once payments/ shows an item's offer: Coming soon turns into the price.
 for(const[k,b]of[['free','pro-buy'],...MEMBERS.map(k=>[k,'pro-buy']),['mines','mines-buy'],['mystery','mystery-buy'],['color','color-buy'],['shapes','shapes-buy']]){const e=$(b),f=()=>{const on=!e.hidden;for(const x of [$('x-'+k),k=='shapes'&&$('shaped')])if(x)x.classList.toggle('sale',on);
-  for(const x of document.querySelectorAll(k=='shapes'?'#un-shapes,#un-all':'#un-'+k))x.setAttribute('aria-label',on?`Unlock ${x.dataset.name} for PRICE${k=='shapes'?'':' a month'}`:x.dataset.name+', coming soon')};new MutationObserver(f).observe(e,{attributes:true});f()}
+  for(const x of document.querySelectorAll(k=='shapes'?'#un-shapes,#un-all':'#un-'+k))x.setAttribute('aria-label',on?`Unlock ${x.dataset.name} for ${k=='shapes'?'PRICE':'MONTH a month'}`:x.dataset.name+', coming soon')};new MutationObserver(f).observe(e,{attributes:true});f()}
 const lockExtra=k=>{$(k+'-m').textContent='';$(k).showModal()};$('un-mines').onclick=()=>lockExtra('mines');$('un-mystery').onclick=()=>lockExtra('mystery');$('un-color').onclick=()=>lockExtra('color');$('un-shapes').onclick=$('un-all').onclick=()=>lockExtra('shapes');
 $('sh-list').onclick=e=>{if(e.target.closest('a')&&!owns('shapes')){e.preventDefault();lockExtra('shapes')}};
 // The free levels send players here for the rest.
 {const k={'#minesweeper':'mines','#mystery':'mystery','#color':'color'}[location.hash]||MEMBERS.find(k=>'#'+k==location.hash);if(k)setTimeout(()=>{history.replaceState(null,'','#extras');page('extras',true);if(MEMBERS.includes(k))opens(k)||askMember(k);else if(!owns(k))lockExtra(k)})}
 for(const w of ['pro','trad','mines','mystery','color','shapes'])$(w+'-f')""")
 sub("if(w=='trad')go(wanted);else if(menu()","if(['mines','mystery','color','shapes'].includes(w))return draw();if(w=='pro'&&view()=='extras'){if(forGame)return draw();page('')}if(w=='trad')go(wanted);else if(menu()")
-sub('for PRICE$',f'for {PRICE}$')
+sub("'PRICE':'MONTH a month'",f"'{PRICE}':'{MONTH} a month'")
 sub('MEMBERS=[]','MEMBERS='+repr(MEMBERS))
 # Boss Board's badges travel with the player's account: they sit in S.at as boss<week>, which every sync joins and keeps.
 # Its page only knows this device's list, so the two are brought together here. Signing out clears the device.
