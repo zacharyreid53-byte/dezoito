@@ -156,7 +156,7 @@ function shops(){plans();codes();lose.hidden=!any();lose.textContent=mine?.apple
 if(HIDE){for(const e of document.querySelectorAll('.price,#un-every'))e.hidden=true;for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
   new MutationObserver(plain).observe($('extras')?.parentNode||document.body,{subtree:true,attributes:true,attributeFilter:['aria-label']});plain()}
 // In the iPhone app they say Apple's price, or only that a game is locked while there is none. The page itself says dollars.
-if(IOS){const ITEM=b=>['b-free','un-climb','un-rokko'].includes(b.id)?'monthly':b.id=='un-all'?'shapes':b.id.slice(3),was=new Map(),tags=()=>{for(const b of document.querySelectorAll('button.un,#b-free')){const p=costs(ITEM(b)),o=b.querySelector('.offer');
+if(IOS){const ITEM=b=>b.id=='un-all'?'shapes':ONCE.includes(b.id.slice(3))?b.id.slice(3):'monthly',was=new Map(),tags=()=>{for(const b of document.querySelectorAll('button.un,#b-free')){const p=costs(ITEM(b)),o=b.querySelector('.offer');
     if(o){if(!was.has(o))was.set(o,o.textContent);const t=p?was.get(o).replace(/\$[\d.]+/,()=>p):'Locked';if(o.textContent!=t)o.textContent=t}
     const a=b.getAttribute('aria-label')||'',g=!/ for /.test(a)&&!/, locked$/.test(a)?a:p?`Unlock ${b.dataset.name} for ${p}${ITEM(b)=='monthly'?' a month':''}`:b.dataset.name+', locked';if(b.classList.contains('un')&&g!=a)b.setAttribute('aria-label',g)}
     // A group's heading says one price for all its games, or none if Apple's differ.
