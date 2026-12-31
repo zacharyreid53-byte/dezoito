@@ -71,7 +71,7 @@ const ASK='dezoito-app-buy',leave=(what,item)=>IOS?viaApple(what,item):act(async
 // If that is cut off, the app keeps the proof, and leftover() sends it the next time.
 const claim=async p=>{const r=await sure(()=>api('applebuy',{jws:p.jws}));await IOS({what:'finish',id:p.id});return r};
 const NOAPPLE=e=>({cancelled:'',pending:'Your purchase is waiting for approval. It opens here once it’s approved.',offline:'The App Store couldn’t be reached. Check your connection, then try again.',
-  owned:'You already have this, so there’s nothing to pay. It’s open now.',otherlogin:'This was bought with another Dezoito account. Sign in to that one to use it.',nothing:'There’s nothing to restore on this Apple account.'})[word(e)]??'That didn’t work. Please try again.';
+  owned:'You already have this, so there’s nothing to pay. It’s open now.',otherlogin:'This was bought with another Dezoito account. Sign in to that one to use it.',nothing:'There’s nothing to restore on this Apple account.'})[word(e)]??`That didn’t work. Please try again. (${word(e).slice(0,60)})`; // the reason, so that a player can tell us
 const viaApple=(what,item)=>act(async()=>{if(what=='buy')item=item||'trad';if(what=='manage'){await IOS({what:'manage'});await later(1500);mine=null;return look()}
   // Bought before, perhaps on another device, and this page didn't know yet: open it now.
   const{owner}=await api('applestart',item?{item}:{}).catch(async e=>{if(e.message=='owned'){mine=null;await look()}throw e}),p=await IOS({what:'buy',id:PRE+(what=='subscribe'?'monthly':item),owner});
@@ -124,7 +124,7 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
 const TRAD='$4.99',EXTRA='$1.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
-says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, Beat the Bomb, a race against a burning fuse, Rokko, which is played on hexagons, the daily leaderboards, every past daily puzzle, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
+says('pro','One subscription opens every Arcade game, endless Freeplay, every past daily puzzle and the daily leaderboards.');
 says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const LOSE='It also ends your subscription at once, and anything you bought is gone for good.',LOSEAPPLE='It doesn’t end the subscription you have through Apple. Cancel that first, in your iPhone’s Settings, under your name, Subscriptions. Everything else you bought locks.';
@@ -172,6 +172,10 @@ if(IOS){const ITEM=b=>b.id=='un-all'?'shapes':ONCE.includes(b.id.slice(3))?b.id.
       e.hidden=!p;if(p)o.textContent=was.get(o).replace(/\$[\d.]+/,()=>p);else o.textContent=''}};
   new MutationObserver(tags).observe($('extras')?.parentNode||document.body,{subtree:true,attributes:true,attributeFilter:['aria-label']});tags();
   for(const k of['pro',...OWNED])$(k+'-f')?.style.setProperty('display','none');
+  // The app paints the strips behind the clock and the home bar. An open window darkens the page by 40% (dialog::backdrop), so they darken along.
+  let strips='';const shade=()=>{const n=document.querySelectorAll('dialog[open]').length,c=getComputedStyle(document.documentElement).getPropertyValue('--edge').trim();if(!/^#[0-9a-f]{6}$/i.test(c))return;
+    const to='#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.6**n).toString(16).padStart(2,'0')).join('');if(to!=strips&&(n||strips)){strips=to;IOS({what:'edge',color:to}).catch(()=>{})}};
+  new MutationObserver(shade).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
   const price=()=>IOS({what:'products'}).then(l=>{goods=new Map(l.map(x=>[x.id,x]))}).catch(e=>console.warn('prices',word(e))).then(()=>{asking=false;tags();draw()});price();
   addEventListener('online',()=>{if(!goods.size)price()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&!goods.size)price()})}
 
