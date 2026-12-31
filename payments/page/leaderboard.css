@@ -6,3 +6,4 @@
 dialog .lb-fine a{color:inherit}
 #lb-plan button{width:100%;min-height:48px;margin-bottom:8px}#lb-plan .lb-m:empty{display:none}
 #lb-codes label{display:block;font-weight:700;margin-bottom:6px}#lb-codes div{display:flex;gap:8px;margin-bottom:10px}#lb-code{flex:1;min-width:0;font:700 16px "Nunito Sans",sans-serif;min-height:48px;padding:0 12px;border:0;border-radius:14px;background:#ffffffe6;color:var(--ink);text-transform:uppercase}#lb-make{width:100%;min-height:48px;margin-bottom:8px}.lb-made:empty,#me-in>.lb-m:empty{display:none}.lb-made{display:grid;gap:6px}.lb-made b{font-size:21px;user-select:all;-webkit-user-select:all}.lb-made button{min-height:48px}
+.lb-again{width:100%;min-height:44px;margin-top:6px;background:none!important;box-shadow:none!important;text-decoration:underline;font-size:15px!important}

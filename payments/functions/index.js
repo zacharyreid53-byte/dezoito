@@ -15,7 +15,8 @@ const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',descrip
   shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Nine games on boards of other shapes',keep:'The games stay'},
   mystery:{price:GONE,name:'Dezoito Wild Sums',description:'Every board and level of Wild Sums',keep:'The game stays'},
   color:{price:GONE,name:'Color Dezoito',description:'Every level of Color Dezoito',keep:'The game stays'}};
-const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!(d[k]||d.gift)])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
+const apple=require('./apple.js');
+const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!(d[k]||d.gift||apple.owns(d,k))])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
 const gplay=require('./play.js')({db,stripe,...(fake?{call:async(url,body)=>{await db.collection('googlecalls').add({url,body});return{status:200,text:''}}}:{})});
@@ -27,10 +28,12 @@ const site=o=>o&&(sites().find(s=>new URL(s).origin==o)||(new RegExp(`^https://$
 // Stripe has a test side and a live side, and nothing carries over between them. What was bought in a test never counts live.
 // Username logins have a made-up address (logins.js), and Stripe must not get one. Stripe's page then asks for an address itself.
 const LIVE=()=>/^(sk|rk)_live_/.test(KEY.value().trim());
-async function sub(uid){const d=(await subs(uid).get()).data();return d&&!!d.live!=LIVE()?{name:d.name,gift:d.gift,maker:d.maker}:d}
+async function sub(uid){const d=(await subs(uid).get()).data();return d&&!!d.live!=LIVE()?{name:d.name,gift:d.gift,maker:d.maker,apple:d.apple}:d}
 // A redeem code opens everything for good, the subscription's part too. member: may use what the subscription opens.
-const member=d=>!!d?.gift||active(d,Date.now());
+const member=d=>!!d?.gift||active(d,Date.now())||apple.active(d,Date.now());
 class Oops extends Error{constructor(code,status=400){super(code);this.status=status}}
+// Purchases made in the iPhone app
+const ios=apple({db,Oops,items:Object.keys(ITEMS),...(fake?{root:process.env.APPLE_TEST_ROOT}:{})});
 const logins=require('./logins.js')({db,getAuth,Oops}),realEmail=logins.realEmail;
 const subs=uid=>db.doc('subs/'+uid),play=(date,uid)=>db.doc(`plays/${date}_${uid}`);
 const key=n=>n.toLowerCase().replace(/[\s_.-]/g,'');
@@ -61,7 +64,8 @@ const field=date=>db.collection('plays').where('date','==',date);
 async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date');
   const[s,n]=await Promise.all([sub(uid),count(field(date).where('score','>=',0))]),d=s||{};
   // paid: there is a real subscription, also for someone who has a code. A code's until only covers visits without a connection.
-  const paid=active(d,Date.now());return{active:member(d),paid,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,Date.now()+30*864e5):d.until||null,ends:!!d.ends,trial:!d.trialUsed,...owned(d),finished:n}}
+  // apple: the same for a subscription through Apple, which only Apple can change.
+  const now=Date.now(),paid=active(d,now),viaApple=apple.view(d,now);return{active:member(d),paid,apple:viaApple,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,now+30*864e5):viaApple?Math.max(viaApple.until,paid?d.until:0):d.until||null,ends:!!d.ends,trial:!d.trialUsed&&!d.apple?.trial,...owned(d),finished:n}}
 
 async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
   const s=(await sub(uid));if(!member(s))throw new Oops('subscribe',402);
@@ -92,10 +96,10 @@ async function listen(){const old=(await conf().get()).data();if(old?.secret){if
   const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id,events:EVENTS.join()})}
 async function customer(uid,email){await listen();const d=(await sub(uid));if(d?.customer)return d.customer;
   const c=await stripe().customers.create({...email?{email}:{},metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,...none},{merge:true});return c.id}
-async function subscribe(uid,b,u,home){const c=await customer(uid,realEmail(u));await refresh(uid,c);const d=(await sub(uid));
+async function subscribe(uid,b,u,home){if(apple.active(await sub(uid),Date.now()))throw new Oops('apple',409);const c=await customer(uid,realEmail(u));await refresh(uid,c);const d=(await sub(uid));
   if(active(d,Date.now()))return manage(uid,b,u,home);
   if(d.gift)throw new Oops('owned',409);
-  const free=!d.trialUsed,app=await inApp(b);
+  const free=!d.trialUsed&&!d.apple?.trial,app=await inApp(b);
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, past daily puzzles, Freeplay, Climb, Beat the Bomb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
     metadata:app,subscription_data:{metadata:{uid,...app},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
@@ -106,7 +110,7 @@ async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)thr
   const cf=had||await S.billingPortal.configurations.create({business_profile:{headline:'Your Dezoito subscription'},features:{subscription_cancel:{enabled:true,mode:'at_period_end'},payment_method_update:{enabled:true},invoice_history:{enabled:true}}});
   return{url:(await S.billingPortal.sessions.create({customer:c,configuration:cf.id,return_url:home+'/'})).url}}
 // One payment opens an item for good. A full refund closes it again.
-async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');const have=await sub(uid);if(have?.[item]||have?.gift)throw new Oops('owned',409);
+async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');const have=await sub(uid);if(have?.[item]||have?.gift||apple.owns(have,item))throw new Oops('owned',409);
   const c=await customer(uid,realEmail(u)),meta={uid,item,...await inApp(b)};
   const s=await stripe().checkout.sessions.create({mode:'payment',customer:c,allowed_payment_method_types:['card'],
     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:it.price.value(),product_data:{name:it.name,description:it.description}}}],
@@ -124,7 +128,7 @@ async function redeem(uid,{code}){if(!/^DZ[A-Z0-9]{12}$/.test(plain(code)))throw
     if(!c.uid)t.update(ref,{uid,used:FieldValue.serverTimestamp()});t.set(subs(uid),{gift:true,...(c.owner?{maker:true}:{})},{merge:true});return{ok:true}})}
 async function makecode(uid){if(!(await sub(uid))?.maker)throw new Oops('notowner',403);
   const c='DZ-'+[0,1,2].map(()=>Array.from({length:4},()=>ABC[randomInt(ABC.length)]).join('')).join('-');await codeDoc(c).create({by:uid,at:FieldValue.serverTimestamp()});return{code:c}}
-async function forget(uid){const d=(await sub(uid));await logins.forget(uid);
+async function forget(uid){const d=(await sub(uid));await logins.forget(uid);await ios.forget(uid);
   if(d?.customer)await stripe().customers.del(d.customer).catch(e=>{if(e.code!='resource_missing')throw e}); // also ends the subscription at once
   if(d?.name)await db.doc('names/'+key(d.name)).delete();await eachPlay(uid,(b,r)=>b.delete(r));await subs(uid).delete();return{ok:true}}
 
@@ -136,11 +140,13 @@ async function hook(q,r){let e;try{e=stripe().webhooks.constructEvent(q.rawBody,
   if(LIVE()||fake){if(e.type=='checkout.session.completed')await gplay.sold(o,e.created);else if(e.type=='invoice.paid')await gplay.renewed(o,e.created);else if(e.type=='charge.refunded')await gplay.refunded(o,e.created)}
   r.send('ok')}
 
-const DO={recovery:logins.recovery,event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
+// Before the iPhone app asks Apple for a payment: item, or nothing for the subscription.
+async function applestart(uid,{item}){const d=(await sub(uid))||{};if(item!=null&&!Object.hasOwn(ITEMS,item))throw new Oops('notforsale');return ios.start(uid,item==null?member(d):owned(d)[item])}
+const DO={recovery:logins.recovery,applestart,applebuy:ios.buy,event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
 // A login can also be deleted outside the game, in Firebase itself.
 exports.gone=require('firebase-functions/v1').runWith({secrets:[KEY],maxInstances:2}).auth.user().onDelete(u=>forget(u.uid));
 exports.api=onRequest({secrets:[KEY],maxInstances:5,region:'us-central1'},async(q,r)=>{try{
-  const what=q.path.replace(/^\/(api\/)?/,'');if(what=='stripe'&&q.method=='POST')return await hook(q,r);
+  const what=q.path.replace(/^\/(api\/)?/,'');if(what=='stripe'&&q.method=='POST')return await hook(q,r);if(what=='apple'&&q.method=='POST'){await ios.notice(q.body||{});return r.send('ok')}
   const o=q.get('origin'),home=site(o);if(home)r.set({'Access-Control-Allow-Origin':o,Vary:'Origin','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Max-Age':'3600'});
   if(q.method=='OPTIONS')return r.status(204).end();if(q.method!='POST'||what!='recover'&&!Object.hasOwn(DO,what))return r.status(404).json({error:'path'});
   if(what=='recover'){let b=q.body;return r.json(await logins.recover(b&&typeof b=='object'?b:{}))} // the player has no login yet

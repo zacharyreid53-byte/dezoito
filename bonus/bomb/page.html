@@ -29,7 +29,7 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 #pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#size{grid-template-columns:1fr 1fr}#lv{grid-template-columns:repeat(4,1fr)}
 #plate{background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),#08244ea6;border:1px solid #ffffff59;border-radius:22px;padding:3px;touch-action:pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #board{display:block;width:100%;-webkit-tap-highlight-color:transparent}
-.cell{cursor:pointer;outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e6f1fd}.cell.lock path{fill:#afbdd4}.cell.lock.alt path{fill:#a3b3cd}
+.cell{outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e6f1fd}.cell.lock path{fill:#afbdd4}.cell.lock.alt path{fill:#a3b3cd}
 .cell.ok path{fill:#aeeccb}.cell.lock.ok path{fill:#7cc49f}
 .cell.near path{fill:#fff3b8}.cell.lock.near path{fill:#dccb82}.cell.pick path,.cell.over path{fill:var(--lemon)!important}.cell.aim path{fill:#ffab7a!important}.cell:focus-visible path{fill:var(--lemon)}
 .cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);pointer-events:none;fill:#1747a0}.cell.lock{cursor:default}.cell.lock text{fill:var(--ink)}
@@ -46,8 +46,8 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 .shake{animation:shake .45s}@keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,4px)}}
 #lives b{color:#ff8fa6;font-weight:700}#lives i{color:#ffffff45;font-style:normal}#lives{letter-spacing:2px;font-size:22px!important}
 #fuse{display:flex;align-items:center;gap:0;height:36px;padding:0 10px 0 4px;background:var(--well);border-radius:14px;box-shadow:inset 0 0 0 1px #ffffff40}#fuse svg{flex:none;width:32px;height:32px}#track{flex:1;margin:0 14px 0 -4px;height:8px}#rope{position:relative;height:8px;border-radius:4px;background:repeating-linear-gradient(110deg,#e9c48a 0 7px,#b98646 7px 11px)}
-#rope::after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:radial-gradient(#fff 15%,#ffd83d 40%,#ff7a59 65%,#ff7a5900 72%)}#secs{width:36px;text-align:right;font:700 26px/1 var(--hand);font-variant-numeric:tabular-nums}.panic #fuse{background:#a3140f}
-#nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#nums button{padding:2px;min-height:48px}#nums [data-n]{background:#ffffffeb;color:#1747a0;font:700 26px/1 var(--hand);box-shadow:none}#nums [data-n]:active{background:var(--lemon)}#nums button:disabled{opacity:.45}
+#rope::after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:radial-gradient(#fff 15%,#ffd83d 40%,#ff7a59 65%,#ff7a5900 72%)}#secs{width:46px;text-align:right;font:700 26px/1 var(--hand);font-variant-numeric:tabular-nums}.panic #fuse{background:#a3140f}
+#nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#nums button{padding:2px;min-height:48px}#nums [data-n]{background:#ffffffeb;color:#1747a0;font:700 26px/1 var(--hand);box-shadow:none}#nums [data-n]:active{background:var(--lemon)}#pause{grid-column:span 2}
 #sound svg{display:block;margin:auto}#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}.tops{display:flex;gap:8px;margin-left:8px}.tops button{width:44px;padding:0}
 #msg{min-height:58px;background:var(--well);border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff2e;padding:7px 12px;margin:0;display:flex;align-items:center;font-size:15px;line-height:1.3}
 .playing #pick,body:not(.playing) #nums{display:none}.bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;padding:0 6px}.bar span{font:700 16px/1.2 var(--hand);font-variant-numeric:tabular-nums;white-space:nowrap}h1{white-space:nowrap;font-size:clamp(17px,calc((100vw - 182px)*.13),27px)}@media(max-width:360px){#msg{font-size:14px;line-height:1.25;padding:5px 10px}.bar span{font-size:14px}}
@@ -67,7 +67,7 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div class="bar"><span id="lives" role="img"></span><span id="hits"></span><span id="togo"></span><span id="time" aria-label="Time"></span></div>
 <div id="fuse"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div id="track"><div id="rope"></div></div><span id="secs" role="timer"></span></div>
 <div id="plate"><svg id="board" role="group" aria-label="Board"></svg><div id="cover"><div class="card"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="-27" r="8" fill="#ffd83d" stroke="#ff7a59" stroke-width="4"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h2 id="c-title"></h2><p id="c-text"></p><button id="c-go"></button><div class="two"><button id="c-again">Restart</button><button id="c-new"></button></div></div></div></div>
-<div id="nums"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button id="erase">Erase</button><button id="pause">Pause</button></div>
+<div id="nums"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button id="pause">Pause</button></div>
 <p id="msg" role="status"></p>
 </main>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
@@ -76,8 +76,8 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div class="ex"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="-27" r="8" fill="#ffd83d" stroke="#ff7a59" stroke-width="4"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><p>A bomb lands on a random cell. Work out its number before the fuse burns down. Then the next bomb lands somewhere else. Fill the whole board to win.</p></div>
 <p><b>The numbers work as in Traditional.</b> Each square has 8 cells with 1 to 8, no repeats. Each diamond has 4 cells that add up to 18. A half-diamond on the edge wraps around to join the one straight across.</p>
 <p><b>A wrong number</b> burns 10 seconds off the fuse. If the bomb goes off, you lose 1 of your 3 lives and the number is filled in.</p>
-<p><b>You can fill in other cells too</b>, and from level 2 you sometimes have to before the bomb makes sense. Those are only checked once the board is full.</p>
-<p>Every bomb can be solved by logic, with no guessing. Fuses get shorter as the board fills.</p>
+<p><b>Every bomb’s number follows from the numbers already on the board</b>, with no guessing. It is the last cell of a diamond, the only number left for its cell, or a number with no other place in a square. On levels 1 and 2, an outline shows where to look.</p>
+<p>The harder a bomb is to work out, the longer its fuse. Fuses get a little shorter as the board fills.</p>
 <button id="how-x">Done</button></dialog>
 <script>{
 /*ENGINE*/

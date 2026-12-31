@@ -125,7 +125,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 /* The page shows either the home screen, which fits the window without scrolling, or How to play. */
 .home #how,.help main,.tips :is(main,#how),html:not(.tips) #tips{display:none}.tips #tips{padding-top:20px}.help #how{padding-top:20px}#how .two{margin-top:16px}
 .home:not(.play) body{padding:0}
-.home:not(.play) main{box-sizing:border-box;height:calc(100vh - 68px - max(8px,env(safe-area-inset-bottom)));height:calc(100dvh - 68px - max(8px,env(safe-area-inset-bottom)));padding-block:12px 8px;display:flex;flex-direction:column;gap:10px}
+.home:not(.play) main{box-sizing:border-box;height:calc(100vh - 68px - max(8px,env(safe-area-inset-bottom)));height:calc(100svh - 68px - max(8px,env(safe-area-inset-bottom)));padding-block:12px 8px;display:flex;flex-direction:column;gap:10px}
 .home:not(.play) main>*{flex:none}
 .home:not(.play) header{padding:12px 14px}
 .home:not(.play) #plate{flex:1 1 0;min-height:176px;min-width:0;max-width:none;aspect-ratio:auto;margin:0}
@@ -149,7 +149,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 @media(max-height:500px) and (max-width:539px){.home:not(.play) h1{font-size:28px!important}.home:not(.play) #plate{min-height:90px}.home:not(.play) :is(#mode,#lv,#nav) button{min-height:40px}.home:not(.play) main{gap:6px}#gate>div{padding:8px}#start{min-height:46px}#again{margin-top:6px}#gate h2{font-size:20px;margin-bottom:6px}}
 @media(orientation:landscape) and (max-height:480px){.home:not(.play) header{padding-block:4px}.home:not(.play) h1{font-size:min(3.9vw,34px)!important}.home:not(.play) main{gap:4px 12px;padding-block:6px 4px}
  .home:not(.play) :is(#mode,#lv,#nav) button{min-height:40px}.home:not(.play) #side:not([inert]){padding:6px 10px;gap:4px 6px}.home:not(.play) #msg span{font-size:14px;line-height:1.25}.home:not(.play) #side button{min-height:36px;padding-block:4px}
- .home:not(.play) main{height:calc(100vh - 54px - max(4px,env(safe-area-inset-bottom)));height:calc(100dvh - 54px - max(4px,env(safe-area-inset-bottom)))}#tabs{padding:3px;bottom:max(4px,env(safe-area-inset-bottom));width:min(620px,calc(100% - 16px))}#tabs button{display:flex;justify-content:center;align-items:center;gap:6px}#b-free.locked .key{position:static}}
+ .home:not(.play) main{height:calc(100vh - 54px - max(4px,env(safe-area-inset-bottom)));height:calc(100svh - 54px - max(4px,env(safe-area-inset-bottom)))}#tabs{padding:3px;bottom:max(4px,env(safe-area-inset-bottom));width:min(620px,calc(100% - 16px))}#tabs button{display:flex;justify-content:center;align-items:center;gap:6px}#b-free.locked .key{position:static}}
 /* Full screen play: the board as large as the screen allows, with its controls below it, or beside it on a wide screen. */
 .play,.play body{overflow:hidden}.play :is(header,#mode,#lv,#nav,#how,#tabs,#board-slot){display:none}.play body{padding:0}
 .play main{position:fixed;inset:0;z-index:5;max-width:none;margin:0;padding:6px 4px;gap:6px;grid-template:none;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);align-content:space-evenly;justify-content:stretch;overflow:auto;--rest:270px;--size:max(min(100vw - 8px,290px),min(100vw - 8px,100vh - var(--rest)))}
@@ -928,7 +928,15 @@ $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
   place=k=>k=='d'?0:past(k)?(day(k.slice(1))-day(today()))/864e5:'jcx'.indexOf(bd(k))*1e4+lkey(k).slice(-1)*1e3+(num(k)||0),tab=()=>[...$('tabs').children].findIndex(b=>b.hasAttribute('aria-current')),
   now=()=>({play:isFull(),view:view()||'',tab:tab(),cur:S.cur,on:[...document.querySelectorAll(ONE)]}),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,
   how={duration:380,easing:'cubic-bezier(.16,.9,.3,1)'},move=(e,x,o)=>e.animate?.([{transform:`translateX(${x}px)`},{transform:'none'}],{...how,...o}),
-  screen=way=>{if(!still())for(const e of document.querySelectorAll(PAGES.join()))if(e.offsetHeight)move(e,way*Math.min(innerWidth,600))};
+  screen=way=>{if(!still())for(const e of document.querySelectorAll(PAGES.join()))if(e.offsetHeight&&e!=old?.e)move(e,way*(old?innerWidth:Math.min(innerWidth,600)))};
+// The screen being left slides out on the other side, so there is never an empty moment. It is held in place, as it looked, until it is
+// gone: the game's own screen as a copy, because the real one may be coming back with another board, and any other as itself.
+let old=null,gone=()=>{};const keep=t=>{gone();old=null;if(isFull()||still()||!t.closest?.('#tabs button,#b-tips,#tips-how,#how-x,#tips-x,#sh-x,#go-shapes'))return;
+    const e=[...document.querySelectorAll(PAGES.join())].find(e=>e.offsetHeight);if(!e?.animate)return;const q=e.getBoundingClientRect();
+    old={e:e.localName=='main'?e.cloneNode(true):e,home:e.localName=='main',at:{display:getComputedStyle(e).display,position:'fixed',left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px',margin:0,'box-sizing':'border-box','max-width':'none','z-index':1}}},
+  leave=way=>{const o=old;if(!o)return;const{e,home,at}=o,root=document.documentElement;for(const k in at)e.style.setProperty(k,at[k],'important');e.inert=true;if(home){e.setAttribute('aria-hidden','true');document.body.append(e);root.classList.add('home')}
+    gone=()=>{gone=()=>{};a.cancel();e.inert=false;if(home){e.remove();if(view())root.classList.remove('home')}else for(const k in at)e.style.removeProperty(k)};
+    const a=e.animate([{transform:'none'},{transform:`translateX(${-way*innerWidth}px)`}],{...how,fill:'forwards'}),mine=gone;a.onfinish=()=>gone==mine&&gone()};
 // Windows open behind a round mask that widens from the button that was pressed.
 let hit=null,hitAt=0;const reveal=e=>{const q=e.getBoundingClientRect(),h=Math.min(q.height,innerHeight-q.top),p=performance.now()-hitAt<3000&&hit,x=p?p.left+p.width/2-q.left:q.width/2,y=p?p.top+p.height/2-q.top:h/2,
   near=Math.hypot(x-Math.min(Math.max(x,0),q.width),y-Math.min(Math.max(y,0),h)),far=Math.hypot(Math.max(x,q.width-x),Math.max(y,h-y))+60;
@@ -949,11 +957,11 @@ let was=now();const compare=t=>{const a=was,b=was=now();if(still())return;
   for(const e of b.on)if(!a.on.includes(e)&&e.offsetWidth){const o=a.on.find(x=>x.parentNode==e.parentNode);if(o)move(e,o.offsetLeft-e.offsetLeft,{pseudoElement:'::before'})}
   if(a.play!=b.play)screen(b.play?1:-1);
   else if(b.view=='help'&&a.view!='help'&&t?.closest?.('#b-how'))reveal($('how').firstElementChild);
-  else if(!b.play&&(a.view!=b.view||a.tab!=b.tab))screen(a.tab>=0&&b.tab>=0&&a.tab!=b.tab?Math.sign(b.tab-a.tab):(DEEP[b.view]||0)>=(DEEP[a.view]||0)&&b.view?1:-1);
+  else if(!b.play&&(a.view!=b.view||a.tab!=b.tab)){const way=a.tab>=0&&b.tab>=0&&a.tab!=b.tab?Math.sign(b.tab-a.tab):(DEEP[b.view]||0)>=(DEEP[a.view]||0)&&b.view?1:-1;screen(way);leave(way)}
   else if(a.cur!=b.cur&&!b.view)move($('plate'),(t?.closest?.('#prev')?-1:t?.closest?.('#next,#random,#msg')?1:Math.sign(place(b.cur)-place(a.cur))||1)*(innerWidth>innerHeight?120:Math.min(innerWidth,600)))};
-addEventListener('click',()=>{was=now()},true);addEventListener('click',e=>compare(e.target));
+addEventListener('click',e=>{was=now();keep(e.target)},true);addEventListener('click',e=>compare(e.target));
 // Back button. A swipe back on a phone already slides by itself.
-addEventListener('popstate',e=>e.hasUAVisualTransition||compare());
+addEventListener('popstate',e=>{gone();old=null});addEventListener('popstate',e=>e.hasUAVisualTransition||compare());
 // Coming back from an Arcade game or the lesson, which are pages of their own and slide in too (bonus/hook.py).
 addEventListener('pageshow',e=>{if(e.persisted||/\/(bonus-\w+|lesson)(\.html)?([?#]|$)/.test(document.referrer)&&performance.getEntriesByType('navigation')[0]?.type=='navigate')screen(-1)})}
 
