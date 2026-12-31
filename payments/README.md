@@ -16,7 +16,7 @@ functions/engine.js is a copy of the game's puzzle generator. If the generator c
 1. Daily, See where you rank, Start my free trial. The leaderboard and Freeplay open. Puzzle 3 stays locked.
 2. Profile icon, Manage subscription, cancel. The profile window shows when it ends.
 3. Puzzle 3, Unlock them all for $4.99. All puzzles open. Refund it in Stripe: they lock again after a reload.
-4. Arcade: Minesweeper, Wild Sums, Shaped Play and Color Dezoito, $1.99 each. Each opens only itself. Refund one: it locks again.
+4. Arcade: Shaped Play, $1.99 once. It opens only itself. Refund it: it locks again. Minesweeper, Wild Sums and Color Dezoito open with the subscription only; they were sold one by one until December 30, 2026 (GONE in functions/index.js refuses new sales), and who bought one keeps it.
 5. Delete the account. The customer is gone in Stripe.
 
 In Stripe, under Developers, Webhooks, every message should show as delivered.
