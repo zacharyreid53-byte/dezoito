@@ -21,4 +21,4 @@ A small app that shows https://dezoito.web.app full screen. The game itself isn'
 
 ## Tests
 
-`.github/workflows/ios.yml` plays the app on a simulated iPhone, including a purchase and offline play. Then it takes the App Store pictures on the largest one (`StorePictures.swift`). The pictures go into a draft release. Without a Mac: `node app/test/ios.test.js` (page), `node payments/test/apple.test.js` (proofs), `payments/test/apple.api.test.js` (server, in the emulators).
+`.github/workflows/ios.yml` plays the app on a simulated iPhone, including a purchase and offline play. Then it takes the App Store pictures on the largest one (`StorePictures.swift`). The pictures go into a draft release. The chosen ones are in `store/`, renamed in the order of the App Store page; the workflow `testflight.yml`, step `pictures`, uploads them. The Arcade's picture is left out on purpose: it shows a price, which Apple doesn't want there (2.3.7). Without a Mac: `node app/test/ios.test.js` (page), `node payments/test/apple.test.js` (proofs), `payments/test/apple.api.test.js` (server, in the emulators).
