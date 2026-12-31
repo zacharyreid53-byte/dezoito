@@ -12,7 +12,7 @@ const GONE={value:()=>0}; // Not sold one by one since December 30, 2026, only w
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
   mines:{price:GONE,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
-  shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Nine games on boards of other shapes',keep:'The games stay'},
+  shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'15 games on boards of other shapes',keep:'The games stay'},
   mystery:{price:GONE,name:'Dezoito Wild Sums',description:'Every board and level of Wild Sums',keep:'The game stays'},
   color:{price:GONE,name:'Color Dezoito',description:'Every level of Color Dezoito',keep:'The game stays'}};
 const apple=require('./apple.js');

@@ -3,7 +3,7 @@
 // node arcade.test.js http://127.0.0.1:8123/ [folder for pictures]
 const {chromium,devices}=require('playwright'),U=process.argv[2]||'http://127.0.0.1:8123/',out=process.argv[3];let bad=0;
 const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,v?'':x===undefined?'':JSON.stringify(x))};
-const KEYS={heart:'heart',fish:'fish',cat:'cat',star:'star',butterfly:'butterfly',dog:'dog',duck:'duck',rocket:'rocket',color:'color',rokko:'hex',octagon:'oct',mystery:'mystery',mines:'mines',swap:'swap',climb:'climb',boss:'boss',bomb:'bomb'};
+const KEYS={heart:'heart',fish:'fish',cat:'cat',star:'star',butterfly:'butterfly',dog:'dog',duck:'duck',rocket:'rocket',turtle:'turtle',whale:'whale',crown:'crown',mushroom:'mushroom',sailboat:'sailboat',rabbit:'rabbit',apple:'apple',color:'color',rokko:'hex',octagon:'oct',mystery:'mystery',mines:'mines',swap:'swap',climb:'climb',boss:'boss',bomb:'bomb'};
 (async()=>{const b=await chromium.launch(),err=[];
 const phone=async(clock=0)=>{const c=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>err.push(p.url()+' '+e.message));p.on('console',m=>{if(/^arcade|sync/.test(m.text()))err.push(m.text())});
   await p.goto(U+'privacy.html');await p.evaluate(()=>{for(const k of['shapes','mines','mystery','color','free'])localStorage.setItem(`dezoito-${k}-open`,'1');localStorage.setItem('dezoito-boss-seen','1');localStorage.setItem('dezoito-settings','{"pro":true}')});return p};

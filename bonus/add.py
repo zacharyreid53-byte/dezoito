@@ -1,7 +1,7 @@
 # Adds the Arcade page to a built page that already has Friends, and puts its games next to it.
 # The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds five things, each with its own unlock, and Swap, which is free:
 # Freeplay (Freestyle's new name; it comes with the monthly subscription), Climb, Beat the Bomb and Rokko (same subscription; Beat the Bomb has a free level), Minesweeper, Wild Sums and Color Dezoito (level 1 is
-# free to try) and Shaped Play (nine games on a page of their own).
+# free to try) and Shaped Play (15 boards on a page of their own).
 # Usage: add.py index.html   (run it before payments/page/add.py)
 # window.DZPAID({free,mines,mystery,color,shapes}) or the unlock code opens them. Locked parts say "Coming soon", with no price, until
 # payments/ shows that item's -buy part (removes its hidden attribute); then they turn into the offer by themselves.
@@ -15,9 +15,9 @@ NAME='Arcade';WILD='Wild Sums';PRICE='$1.99';MONTH='$2.99'   # WILD was called M
 MEMBERS=['climb','bomb','rokko']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
 
 s=s.replace('Freestyle','Freeplay')   # the word players see; code names are in small letters
-SHAPES=[('octagon','Octagon','Totals of 18 and 9 between octagons'),
- ('heart','Heart','Dezoito on a heart-shaped board'),('fish','Fish','A small board for a quick game'),('cat','Cat','The biggest shape, with ears'),
- ('star','Star','Five points and plenty of 9s'),('butterfly','Butterfly','Two wings that meet in the middle'),('dog','Dog','Floppy ears and a long snout'),('duck','Duck','A duck afloat, tail up'),('rocket','Rocket','Tall and narrow, with fins')]
+SHAPES=[('heart','Heart','Dezoito on a heart-shaped board'),('fish','Fish','Swimming left, with a wide tail'),('cat','Cat','Pointed ears and a pink nose'),
+ ('star','Star','Five points and plenty of 9s'),('butterfly','Butterfly','Two wings that meet in the middle'),('dog','Dog','Floppy ears and a long snout'),('duck','Duck','A duck afloat, tail up'),('rocket','Rocket','Tall and narrow, with fins'),
+ ('turtle','Turtle','The smallest board, for a quick game'),('whale','Whale','Tail up, ready to dive'),('crown','Crown','Three points and plenty of 9s'),('mushroom','Mushroom','A wide cap on a sturdy stem'),('sailboat','Sailboat','A sail, a mast and a hull'),('rabbit','Rabbit','The biggest board, with long ears'),('apple','Apple','Round, with a leaf on top')]
 KEY=s[s.index('<svg class="key"'):];KEY=KEY[:KEY.index('</svg>')+6]
 ICON='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
 # Freeplay's button keeps its id and its lock, but moves from the menu into the page.
@@ -43,9 +43,9 @@ extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Su
  free('christmas','Christmas','12 pictures to light up'),
  free('swap','Swap','Fix a scrambled board'),
  free('boss','Boss Board','A giant weekly puzzle')])+group('Buy once',[
- row('shapes',img('heart'),'Shaped Play','Nine other boards',ask('shapes','Shaped Play')+'<button id="go-shapes" class="go"><span class="un">See games</span><span class="pl">Play</span></button>')],PRICE)+'</div></div></section>'
+ row('shapes',img('heart'),'Shaped Play','15 other boards',ask('shapes','Shaped Play')+'<button id="go-shapes" class="go"><span class="un">See games</span><span class="pl">Play</span></button>')],PRICE)+'</div></div></section>'
 games=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in SHAPES)
-shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Nine puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
+shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>15 picture-shaped boards. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
 sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
 # One lock window each, built like the ones for Freeplay and Traditional. payments/ fills and shows the -buy part.
 window=lambda k,name,text:f'''<dialog id="{k}" class="unl" aria-labelledby="{k}-t"><div class="top"><h2 id="{k}-t">{name}</h2><button id="{k}-x" class="x">Done</button></div>
@@ -55,7 +55,7 @@ window=lambda k,name,text:f'''<dialog id="{k}" class="unl" aria-labelledby="{k}-
 sub('<dialog id="fair"',window('mines','Minesweeper','Junior and Classic boards and all four levels, with as many new puzzles as you like. Junior level 1 is always free.')
  +window('mystery',WILD,'Junior, Classic and XL boards and all four levels, with as many new puzzles as you like. Junior level 1 is always free.')
  +window('color','Color Dezoito','All four levels, with as many new puzzles as you like. Level 1 is always free.')
- +window('shapes','Shaped Play','Octagon, Heart, Fish, Cat, Star, Butterfly, Dog, Duck and Rocket, each with four levels and as many new puzzles as you like.')+'<dialog id="fair"')
+ +window('shapes','Shaped Play','Heart, Fish, Cat, Star, Butterfly, Dog, Duck, Rocket, Turtle, Whale, Crown, Mushroom, Sailboat, Rabbit and Apple, each with four levels and as many new puzzles as you like.')+'<dialog id="fair"')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');s=s[:i]+open(d+'/bonus.css').read()+s[i:]
 sub("pals:'#friends'}","pals:'#friends',extras:'#extras',shaped:'#shaped-play'}")
 sub("$('b-pals').onclick=()=>page('pals');","$('b-pals').onclick=()=>page('pals');$('b-extras').onclick=$('sh-x').onclick=()=>page('extras');$('go-shapes').onclick=()=>page('shaped');")
