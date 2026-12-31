@@ -9,6 +9,7 @@ const PRICE=299,WAS=199,TRIAL=7; // The subscription, a month, in cents. Must ma
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
 const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Shaped Play, bought once, in cents. Must match EXTRA in leaderboard.js
 const GONE={value:()=>0}; // Not sold one by one since December 30, 2026, only with the subscription. Who bought one keeps it
+const PLUS=defineInt('PLUS_PRICE',{default:0}); // The tier above the subscription, a month, in cents. 0: not on sale
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
   mines:{price:GONE,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
@@ -35,6 +36,8 @@ class Oops extends Error{constructor(code,status=400){super(code);this.status=st
 // Purchases made in the iPhone app
 const ios=apple({db,Oops,items:Object.keys(ITEMS),...(fake?{root:process.env.APPLE_TEST_ROOT}:{})});
 const logins=require('./logins.js')({db,getAuth,Oops}),realEmail=logins.realEmail;
+// plus.js: the two tiers. plus: may use what only the higher one opens. A redeem code opens that too.
+const tiers=require('./plus.js')({stripe,conf:()=>conf(),Oops,base:PRICE,cents:()=>PLUS.value()}),plus=d=>!!d?.gift||active(d,Date.now())&&!!d.plus;
 const subs=uid=>db.doc('subs/'+uid),play=(date,uid)=>db.doc(`plays/${date}_${uid}`);
 const key=n=>n.toLowerCase().replace(/[\s_.-]/g,'');
 
@@ -66,8 +69,8 @@ async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date')
   // paid: there is a real subscription, also for someone who has a code. A code's until only covers visits without a connection.
   // apple: the same for a subscription through Apple, which only Apple can change.
   const now=Date.now(),paid=active(d,now),viaApple=apple.view(d,now);
-  // cents: what this player's own subscription costs a month
-  return{active:member(d),paid,cents:paid?d.cents||WAS:null,apple:viaApple,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,now+30*864e5):viaApple?Math.max(viaApple.until,paid?d.until:0):d.until||null,ends:!!d.ends,trial:!d.trialUsed&&!d.apple?.trial,...owned(d),finished:n}}
+  // plus: the higher tier. cents: what a renewal costs now. moving: it goes down to the lower tier at the next renewal.
+  return{active:member(d),plus:plus(d),cents:paid?d.cents||WAS:null,moving:paid&&!!d.moving,paid,apple:viaApple,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,now+30*864e5):viaApple?Math.max(viaApple.until,paid?d.until:0):d.until||null,ends:!!d.ends,trial:!d.trialUsed&&!d.apple?.trial,...owned(d),finished:n}}
 
 async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
   const s=(await sub(uid));if(!member(s))throw new Oops('subscribe',402);
@@ -88,29 +91,28 @@ async function eachPlay(uid,f){const all=(await db.collection('plays').where('ui
 // Stripe is the only source for who is subscribed. Its messages can come late or twice, so each one just triggers a fresh look.
 async function refresh(uid,customer){const list=(await stripe().subscriptions.list({customer,status:'all',limit:20})).data;
   const live=list.filter(x=>['trialing','active','past_due'].includes(x.status)).sort((a,b)=>a.created-b.created);
-  for(const x of live.slice(1))await stripe().subscriptions.cancel(x.id); // two checkouts finished at once: keep the first
+  live.sort((a,b)=>tiers.isPlus(b)-tiers.isPlus(a));for(const x of live.slice(1))await stripe().subscriptions.cancel(x.id); // two checkouts finished at once: keep the higher tier, or else the first
   const x=live[0]||list.sort((a,b)=>b.created-a.created)[0];if(!x)return;
-  await subs(uid).set({customer,status:x.status,until:(x.items.data[0]?.current_period_end||x.trial_end||0)*1000,ends:!!(x.cancel_at_period_end||x.cancel_at),cents:x.items.data[0]?.price?.unit_amount??WAS,trialUsed:true},{merge:true})}
+  await subs(uid).set({customer,status:x.status,until:(x.items.data[0]?.current_period_end||x.trial_end||0)*1000,ends:!!(x.cancel_at_period_end||x.cancel_at),plus:tiers.isPlus(x),cents:x.items.data[0]?.price?.unit_amount??WAS,moving:!!x.schedule,trialUsed:true},{merge:true})}
 // Registers this server with Stripe the first time someone goes to pay, so nobody has to do it by hand.
-const EVENTS=['checkout.session.completed','charge.refunded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid'];
+const EVENTS=['checkout.session.completed','charge.refunded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid','subscription_schedule.created','subscription_schedule.released','subscription_schedule.canceled'];
 const conf=()=>db.doc('config/stripe-'+(LIVE()?'live':'test'));
 async function listen(){const old=(await conf().get()).data();if(old?.secret){if(old.events!=EVENTS.join()){await stripe().webhookEndpoints.update(old.id,{enabled_events:EVENTS});await conf().set({events:EVENTS.join()},{merge:true})}return}const url=`https://us-central1-${PROJECT}.cloudfunctions.net/api/stripe`;
   const w=await stripe().webhookEndpoints.create({url,enabled_events:EVENTS,description:'Dezoito'},{idempotencyKey:'hook-'+url});await conf().set({secret:w.secret,id:w.id,events:EVENTS.join()})}
 async function customer(uid,email){await listen();const d=(await sub(uid));if(d?.customer)return d.customer;
   const c=await stripe().customers.create({...email?{email}:{},metadata:{uid}},{idempotencyKey:'customer-'+uid});await subs(uid).set({customer:c.id,live:LIVE(),status:null,until:null,ends:false,trialUsed:false,...none},{merge:true});return c.id}
-async function subscribe(uid,b,u,home){if(apple.active(await sub(uid),Date.now()))throw new Oops('apple',409);const c=await customer(uid,realEmail(u));await refresh(uid,c);const d=(await sub(uid));
-  if(active(d,Date.now()))return manage(uid,b,u,home);
+// tier: 'plus' or 'base'. Someone who already pays for the other tier is asked by Stripe to confirm the change, so nobody pays for both.
+async function subscribe(uid,b,u,home){const tier=b.tier??'base';if(!Object.hasOwn(tiers.TIERS,tier)||tier=='plus'&&!tiers.onSale())throw new Oops('notforsale');if(apple.active(await sub(uid),Date.now()))throw new Oops('apple',409);const c=await customer(uid,realEmail(u));await refresh(uid,c);const d=(await sub(uid));
+  if(active(d,Date.now()))return b.tier&&tiers.onSale()&&(tier=='plus')!=!!d.plus?tiers.move(c,tier,home):manage(uid,b,u,home);
   if(d.gift)throw new Oops('owned',409);
-  const free=!d.trialUsed&&!d.apple?.trial,app=await inApp(b);
+  const free=!d.trialUsed&&!d.apple?.trial,app=await inApp(b),price=tiers.dollars(tiers.amount(tier))+' a month';
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, past daily puzzles, Freeplay, Climb, Beat the Bomb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
+    line_items:[{quantity:1,...tier=='plus'?{price:(await tiers.plans()).plus}:{price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:tiers.TIERS.base}}}],
     metadata:app,subscription_data:{metadata:{uid,...app},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
-    custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $${PRICE/100} a month`:`$${PRICE/100} a month`)+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
+    custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then ${price}`:price)+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
 async function manage(uid,b,u,home){const c=(await sub(uid))?.customer;if(!c)throw new Oops('none',404);
-  const S=stripe(),had=(await S.billingPortal.configurations.list({active:true,limit:1})).data[0];
-  const cf=had||await S.billingPortal.configurations.create({business_profile:{headline:'Your Dezoito subscription'},features:{subscription_cancel:{enabled:true,mode:'at_period_end'},payment_method_update:{enabled:true},invoice_history:{enabled:true}}});
-  return{url:(await S.billingPortal.sessions.create({customer:c,configuration:cf.id,return_url:home+'/'})).url}}
+  return{url:(await stripe().billingPortal.sessions.create({customer:c,configuration:await tiers.portal(),return_url:home+'/'})).url}}
 // One payment opens an item for good. A full refund closes it again.
 async function buy(uid,b,u,home){const item=b.item||'trad',it=Object.hasOwn(ITEMS,item)&&ITEMS[item];if(!it||!(it.price.value()>=50))throw new Oops('notforsale');const have=await sub(uid);if(have?.[item]||have?.gift||apple.owns(have,item))throw new Oops('owned',409);
   const c=await customer(uid,realEmail(u)),meta={uid,item,...await inApp(b)};
@@ -136,7 +138,7 @@ async function forget(uid){const d=(await sub(uid));await logins.forget(uid);awa
 
 async function hook(q,r){let e;try{e=stripe().webhooks.constructEvent(q.rawBody,q.get('stripe-signature'),(await conf().get()).data().secret)}catch{return r.status(400).send('signature')}
   const o=e.data.object;if(e.type=='charge.refunded'||e.type=='checkout.session.completed'&&o.mode=='payment'){if(o.payment_intent)await paid(o.payment_intent)}
-  else if(/^customer\.subscription\./.test(e.type)||e.type=='checkout.session.completed'){
+  else if(/^(customer\.subscription|subscription_schedule)\./.test(e.type)||e.type=='checkout.session.completed'){
     const c=await stripe().customers.retrieve(o.customer);if(!c.deleted&&c.metadata.uid)await refresh(c.metadata.uid,c.id)}
   // Last, so that what a player bought never waits for Google
   if(LIVE()||fake){if(e.type=='checkout.session.completed')await gplay.sold(o,e.created);else if(e.type=='invoice.paid')await gplay.renewed(o,e.created);else if(e.type=='charge.refunded')await gplay.refunded(o,e.created)}

@@ -12,6 +12,9 @@ Open since December 29, 2026. tools/collect.sh adds the page part when the site 
 
 functions/engine.js is a copy of the game's puzzle generator. If the generator changes, copy it here and deploy, or every daily result is refused. The site's address and the $4.99 and $1.99 prices are in functions/.env.dezoito; with a custom domain, put it first in SITES. The prices shown to players are in page/leaderboard.js. The subscription is $2.99 a month (PRICE in functions/index.js, MONTH in page/leaderboard.js and bonus/add.py, index.html, terms.html); who subscribed at $1.99, before December 31, 2026, keeps that price.
 
+## The tier above the subscription
+Dezoito Plus, $4.99 a month, isn't on sale: PLUS_PRICE is 0 in functions/.env.dezoito. Its name, texts and Stripe settings are in functions/plus.js. With PLUS_PRICE=499 the server makes two products, two prices and one portal page in Stripe the first time they are needed. `subscribe` takes tier 'plus' or 'base'; for someone who already subscribes it answers with the Stripe page that confirms the change. Before it goes on sale, try moving up and down in Stripe's test mode: test/plus.api.test.js only uses the stand-in.
+
 ## The private test
 1. Daily, See where you rank, Start my free trial. The leaderboard and Freeplay open. Puzzle 3 stays locked.
 2. Profile icon, Manage subscription, cancel. The profile window shows when it ends.
