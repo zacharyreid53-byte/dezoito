@@ -22,21 +22,28 @@ html:not(.js) :is(#corner,#how-x,#tabs,#mode,#lv,#nav,#side,#time,#full){display
 #board{aspect-ratio:1}
 :root{color-scheme:light;--sea:#1c4fa3;--deep:#ffffff24;--tile:#fdfdf9;--tint:#eef4fb;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--hand:Mali,"Comic Sans MS",cursive}
 *{box-sizing:border-box;min-width:0}
-html{overflow-x:clip}body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d}
+html{overflow-x:clip}body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--edge)}
 /* Each background is four round shapes (light and deep shade) on a gradient, plus the tint of the glass. */
-:root{--a:#ff9d84,#d9583c;--b:#35c4c6,#0b8fa3;--c:#4a86ee,#1f5fe0;--d:#2fb8ae,#0a7f9c;--g:#0d4f9e,#07305f 55%,#052043;--glass:#08244ea6;--well:#041737b3}
-[data-bg=sunset]{--a:#ffc46b,#e8893a;--b:#e8607a,#b83260;--c:#f0805a,#c2492f;--d:#b04a92,#7a2b74;--g:#7d2a5e,#4b1a4c 55%,#2b0f35;--glass:#3a1138b0;--well:#240a28b8}
-[data-bg=forest]{--a:#e8d36a,#b39a2e;--b:#58b878,#23804b;--c:#3f9f8c,#17695c;--d:#7fae4a,#4b7a26;--g:#1b5a41,#0f3a2c 55%,#08231b;--glass:#0a2e23b0;--well:#051c15b8}
-[data-bg=night]{--a:#5c6a86,#39455f;--b:#33405c,#222c44;--c:#3d4b6b,#283451;--d:#2c3850,#1c263b;--g:#171e2e,#0e131f 55%,#080b13;--glass:#0f1624a6;--well:#060a12b3}
-[data-bg=berry]{--a:#ff8fa3,#d8486a;--b:#c04a7c,#8a2456;--c:#5f7de0,#3650b0;--d:#d06a5a,#9c3b34;--g:#7a1f47,#4a1230 55%,#2a0a1d;--glass:#380e28b0;--well:#220818b8}
-[data-bg=stone]{--a:#d8a878,#a87446;--b:#8b9a9e,#5d6d72;--c:#a08f80,#6e5f52;--d:#76898a,#4a5d5f;--g:#4e5a5e,#343d41 55%,#22292c;--glass:#262e32b3;--well:#161c1fb8}
+:root{--a:#ff9d84,#d9583c;--b:#35c4c6,#0b8fa3;--c:#4a86ee,#1f5fe0;--d:#2fb8ae,#0a7f9c;--edge:#07305f;--g:#0d4f9e,#07305f 55%,#052043;--glass:#08244ea6;--well:#041737b3}
+[data-bg=sunset]{--a:#ffc46b,#e8893a;--b:#e8607a,#b83260;--c:#f0805a,#c2492f;--d:#b04a92,#7a2b74;--edge:#4b1a4c;--g:#7d2a5e,#4b1a4c 55%,#2b0f35;--glass:#3a1138b0;--well:#240a28b8}
+[data-bg=forest]{--a:#e8d36a,#b39a2e;--b:#58b878,#23804b;--c:#3f9f8c,#17695c;--d:#7fae4a,#4b7a26;--edge:#0f3a2c;--g:#1b5a41,#0f3a2c 55%,#08231b;--glass:#0a2e23b0;--well:#051c15b8}
+[data-bg=night]{--a:#5c6a86,#39455f;--b:#33405c,#222c44;--c:#3d4b6b,#283451;--d:#2c3850,#1c263b;--edge:#0e131f;--g:#171e2e,#0e131f 55%,#080b13;--glass:#0f1624a6;--well:#060a12b3}
+[data-bg=berry]{--a:#ff8fa3,#d8486a;--b:#c04a7c,#8a2456;--c:#5f7de0,#3650b0;--d:#d06a5a,#9c3b34;--edge:#4a1230;--g:#7a1f47,#4a1230 55%,#2a0a1d;--glass:#380e28b0;--well:#220818b8}
+[data-bg=stone]{--a:#d8a878,#a87446;--b:#8b9a9e,#5d6d72;--c:#a08f80,#6e5f52;--d:#76898a,#4a5d5f;--edge:#343d41;--g:#4e5a5e,#343d41 55%,#22292c;--glass:#262e32b3;--well:#161c1fb8}
 .sky{background:
  radial-gradient(circle at 88% 8%,var(--a) 9vmax,#0000 9.2vmax),
  radial-gradient(circle at 6% 34%,var(--b) 17vmax,#0000 17.2vmax),
  radial-gradient(circle at 97% 62%,var(--c) 21vmax,#0000 21.2vmax),
  radial-gradient(circle at 26% 102%,var(--d) 19vmax,#0000 19.2vmax),
  linear-gradient(155deg,var(--g))}
-#sky{position:fixed;inset:0;height:100lvh;z-index:-1}
+#sky{position:fixed;inset:0;z-index:-1}
+/* Safari paints nothing fixed behind the clock and its own bar, only the page's color. So the background fades into that color at both ends. */
+#sky::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),#0000 56px),linear-gradient(#0000 calc(100% - 96px),var(--edge) calc(100% - 8px))}
+/* On phones and tablets the longer screens scroll inside themselves, so nothing slides under the clock or Safari's bar, and those bars
+   stay put. What scrolls behind the tabs fades out. */
+@media(pointer:coarse){html:not(.home) body{padding-bottom:0}:is(#how,#tips,#pals,#extras,#shaped){height:100vh;height:100svh;overflow:hidden auto;overscroll-behavior:contain;padding-bottom:100px!important}
+ html:not(.home,.play) body::before,html:not(.home,.play) body::after{content:"";position:fixed;z-index:2;inset:0 0 auto;height:18px;pointer-events:none;background:linear-gradient(var(--edge),#0000)}
+ html:not(.home,.play) body::after{inset:auto 0 0;height:104px;background:linear-gradient(#0000,var(--edge) 76%)}}
 header,#plate,#side,#how>div,#tips>div,dialog{background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),var(--glass);border:1px solid #ffffff59;border-radius:24px;
  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff80,0 18px 40px #03132e59}
 header,#side{padding:16px}#plate{padding:10px}@media(max-width:600px){main{padding-inline:12px}#plate{padding:3px}}
@@ -933,8 +940,8 @@ $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
 // gone: the game's own screen as a copy, because the real one may be coming back with another board, and any other as itself.
 let old=null,gone=()=>{};const keep=t=>{gone();old=null;if(isFull()||still()||!t.closest?.('#tabs button,#b-tips,#tips-how,#how-x,#tips-x,#sh-x,#go-shapes'))return;
     const e=[...document.querySelectorAll(PAGES.join())].find(e=>e.offsetHeight);if(!e?.animate)return;const q=e.getBoundingClientRect();
-    old={e:e.localName=='main'?e.cloneNode(true):e,home:e.localName=='main',at:{display:getComputedStyle(e).display,position:'fixed',left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px',margin:0,'box-sizing':'border-box','max-width':'none','z-index':1}}},
-  leave=way=>{const o=old;if(!o)return;const{e,home,at}=o,root=document.documentElement;for(const k in at)e.style.setProperty(k,at[k],'important');e.inert=true;if(home){e.setAttribute('aria-hidden','true');document.body.append(e);root.classList.add('home')}
+    old={e:e.localName=='main'?e.cloneNode(true):e,top:e.scrollTop,home:e.localName=='main',at:{display:getComputedStyle(e).display,position:'fixed',left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px',margin:0,'box-sizing':'border-box','max-width':'none','z-index':1}}},
+  leave=way=>{const o=old;if(!o)return;const{e,home,at}=o,root=document.documentElement;for(const k in at)e.style.setProperty(k,at[k],'important');e.inert=true;if(home){e.setAttribute('aria-hidden','true');document.body.append(e);root.classList.add('home')}else e.scrollTop=o.top;
     gone=()=>{gone=()=>{};a.cancel();e.inert=false;if(home){e.remove();if(view())root.classList.remove('home')}else for(const k in at)e.style.removeProperty(k)};
     const a=e.animate([{transform:'none'},{transform:`translateX(${-way*innerWidth}px)`}],{...how,fill:'forwards'}),mine=gone;a.onfinish=()=>gone==mine&&gone()};
 // Windows open behind a round mask that widens from the button that was pressed.

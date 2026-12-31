@@ -9,10 +9,14 @@ new MutationObserver(l=>{for(const e of new Set(l.map(m=>m.target))){if(e.localN
 const q=e.getBoundingClientRect(),p=hit?.isConnected&&hit.offsetWidth&&hit.getBoundingClientRect(),x=p?p.left+p.width/2-q.left:q.width/2,y=p?p.top+p.height/2-q.top:q.height/2,
 near=Math.hypot(x-Math.min(Math.max(x,0),q.width),y-Math.min(Math.max(y,0),q.height)),far=Math.hypot(Math.max(x,q.width-x),Math.max(y,q.height-y))+60;
 e.animate([{clipPath:`circle(${near}px at ${x}px ${y}px)`},{clipPath:`circle(${far}px at ${x}px ${y}px)`}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)'})}}).observe(document,{subtree:true,attributeFilter:['open']})}</script>'''
+# Safari paints only the page's color behind the clock and its own bar, so the background fades into that color, like #sky::after in head.html.
+def edges(s):
+    c=re.search(r'\nbody\{[^}]*background:(#[0-9a-f]{6})',s)[1];assert 'body::before{content:"";position:fixed' in s and 'body::after' not in s
+    return '<style>body::before{height:auto!important}body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(%s,#0000 56px),linear-gradient(#0000 calc(100%% - 72px),%s)}</style>'%(c,c)
 SLIDE='<style>html{overflow-x:clip}@media(prefers-reduced-motion:no-preference){@keyframes dz-in{from{transform:translateX(min(100vw,600px))}}main{animation:dz-in .38s cubic-bezier(.16,.9,.3,1)}}</style>'+REVEAL
 for f in glob.glob(d+'/bonus-*.html')+glob.glob(d+'/lesson.html'):
     s=open(f).read()
-    if 'dz-in' not in s:assert s.count('</head>')==1,f;open(f,'w').write(s.replace('</head>',SLIDE+'</head>'))
+    if 'dz-in' not in s:assert s.count('</head>')==1,f;open(f,'w').write(s.replace('</head>',SLIDE+edges(s)+'</head>'))
 A="localStorage.setItem(KEY,JSON.stringify(S))}catch{}}";B="write(KEY,g);"
 for f in sorted(glob.glob(d+'/bonus-*.html')):
     n=os.path.basename(f)[6:-5];s=open(f).read()
