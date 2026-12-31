@@ -1,6 +1,6 @@
 # Adds the Arcade page to a built page that already has Friends, and puts its games next to it.
 # The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds five things, each with its own unlock, and Swap, which is free:
-# Freeplay (Freestyle's new name; it comes with the monthly subscription), Climb and Rokko (same subscription), Minesweeper, Wild Sums and Color Dezoito (level 1 is
+# Freeplay (Freestyle's new name; it comes with the monthly subscription), Climb, Beat the Bomb and Rokko (same subscription; Beat the Bomb has a free level), Minesweeper, Wild Sums and Color Dezoito (level 1 is
 # free to try) and Shaped Play (nine games on a page of their own).
 # Usage: add.py index.html   (run it before payments/page/add.py)
 # window.DZPAID({free,mines,mystery,color,shapes}) or the unlock code opens them. Locked parts say "Coming soon", with no price, until
@@ -12,7 +12,7 @@ def sub(a,b):
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
 if 'id="extras"' in s: sys.exit(print('already has it'))
 NAME='Arcade';WILD='Wild Sums';PRICE='$1.99'   # WILD was called Mystery first, and its code name still is
-MEMBERS=['climb','rokko']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
+MEMBERS=['climb','bomb','rokko']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
 
 s=s.replace('Freestyle','Freeplay')   # the word players see; code names are in small letters
 SHAPES=[('octagon','Octagon','Totals of 18 and 9 between octagons'),
@@ -42,7 +42,7 @@ extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Fr
  once('mines','Minesweeper','Find mines by logic'),
  row('shapes',img('heart'),'Shaped Play','Nine other boards',ask('shapes','Shaped Play')+'<button id="go-shapes" class="go"><span class="un">See games</span><span class="pl">Play</span></button>')],f'{PRICE} each')+group('Subscription',[
  row('free',SHUFFLE,'Freeplay','Endless new puzzles',f'<button id="b-free">{KEY}<span class="pl">Play</span></button>'),
- *[row(k,img(k),n,t,ask(k,n)+KEY+f'<a id="go-{k}" class="go pl" href="bonus-{k}.html">Play</a>') for k,n,t in [('climb','Climb','Only three lives'),('rokko','Rokko','Hexagons, 1 to 6')]]],f'{PRICE} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button></div></div></section>'
+ *[once(k,n,t) if k=='bomb' else row(k,img(k),n,t,ask(k,n)+KEY+f'<a id="go-{k}" class="go pl" href="bonus-{k}.html">Play</a>') for k,n,t in [('climb','Climb','Only three lives'),('bomb','Beat the Bomb','Race a burning fuse'),('rokko','Rokko','Hexagons, 1 to 6')]]],f'{PRICE} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button></div></div></section>'
 games=''.join(f'<li><a href="bonus-{k}.html"><img src="bonus-{k}.svg" alt="" loading="lazy"><b>{n}</b><span>{t}</span>{KEY}</a></li>' for k,n,t in SHAPES)
 shaped=f'<section id="shaped" class="locked"><div><div class="hd"><button id="sh-x" aria-label="Back to {NAME}">{ICON}<path d="M15 5l-7 7 7 7"/></svg></button><h2>Shaped Play</h2></div><p>Nine puzzles from the Dezoito family. Every one can be solved without guessing.</p>{unlock("un-all","Shaped Play","for ")}<ul id="sh-list">{games}</ul></div></section>'
 sub('<nav id="tabs"',extras+shaped+'<nav id="tabs"')
@@ -89,12 +89,12 @@ if(window.DZ){const W='dezoito-boss-badges',join=()=>{try{const had=localStorage
 # The Arcade in Your stats. arcade.js, in the top folder, keeps the games' record; hook.py lets the game pages use it.
 sub("""const games=()=>{const L=Object.values(S.log||{}).sort(""","""const arcRow=r=>r[0].includes('/'),games=()=>{const L=[...Object.values(S.log||{}),...Object.values(window.ARC?.log()||{})].sort(""")
 sub("""['Longest streak',many(top,'day')]""","""['Arcade games won',won.filter(arcRow).length],['Longest streak',many(top,'day')]""")
-sub("""const k=r[0],d=k[0]=='d',help=[[3,'hint'],[4,'check'],[5,'undo']]""","""const k=r[0],arc=arcRow(r),d=!arc&&k[0]=='d',mines=k.startsWith('mines/'),climb=k.startsWith('climb/'),help=(mines?[[6,'mine'],[3,'hint']]:climb?[[5,'undo']]:[[3,'hint'],[4,'check'],[5,'undo']])""")
+sub("""const k=r[0],d=k[0]=='d',help=[[3,'hint'],[4,'check'],[5,'undo']]""","""const k=r[0],arc=arcRow(r),d=!arc&&k[0]=='d',mines=k.startsWith('mines/'),climb=k.startsWith('climb/'),help=(mines?[[6,'mine'],[3,'hint']]:k.startsWith('bomb/')?[[6,'explosion']]:climb?[[5,'undo']]:[[3,'hint'],[4,'check'],[5,'undo']])""")
 sub("""const name=d?'Daily, '""","""const name=arc?arcName(k):d?'Daily, '""")
 sub("""${r[8]?mmss(r[2]):'Not finished'}</b>""","""${r[8]?climb?'Cleared':mmss(r[2]):'Not finished'}</b>""")
 sub(""":', won':`, ${mmss(r[2])} played`}""",""":', won':climb?'':`, ${mmss(r[2])} played`}""")
 sub("""function more(L=games()){""","""// An Arcade game's row starts with its name and level, like 'heart/2' or 'mystery/c3' (arcade.js writes them).
-const ARCADE={mines:'Minesweeper',mystery:'WILD',color:'Color Dezoito',swap:'Swap',boss:'Boss Board',climb:'Climb'};
+const ARCADE={mines:'Minesweeper',mystery:'WILD',color:'Color Dezoito',swap:'Swap',boss:'Boss Board',climb:'Climb',bomb:'Beat the Bomb'};
 function arcName(k){const[g,l]=k.split('/'),n=ARCADE[g]||g[0].toUpperCase()+g.slice(1);if(g=='climb')return`${n}, board ${l}`;if(g=='boss')return`${n}, week of ${day(l).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const b={s:'Small',l:'Large',j:'Junior',c:'Classic',x:'XL'}[l[0]];return`${n}, ${b?b+' Level':'Level'} ${l.at(-1)}`}
 function more(L=games()){""".replace('WILD',WILD))
