@@ -34,10 +34,17 @@ final class Shop {
     }
 
     /// owner: the number the server gave this Dezoito account. Apple signs it into the purchase, so it can't be moved to another account.
-    func buy(_ id: String, owner: UUID) async throws -> [String: Any] {
+    func buy(_ id: String, owner: UUID, in scene: UIWindowScene?) async throws -> [String: Any] {
         if loaded[id] == nil { _ = try await products() }
         guard let product = loaded[id] else { throw Problem.failed }
-        switch try await product.purchase(options: [.appAccountToken(owner)]) {
+        // Apple's payment sheet needs to know the window. From iOS 27 on, a purchase that doesn't say so can fail before the sheet shows.
+        let result: Product.PurchaseResult
+        if #available(iOS 17, *), let scene {
+            result = try await product.purchase(confirmIn: scene, options: [.appAccountToken(owner)])
+        } else {
+            result = try await product.purchase(options: [.appAccountToken(owner)])
+        }
+        switch result {
         case .success(let result): return proof(result)
         case .userCancelled: throw Problem.cancelled
         case .pending: throw Problem.pending
