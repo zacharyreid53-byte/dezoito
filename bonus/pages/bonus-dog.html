@@ -65,9 +65,9 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 
 header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header{padding:12px 14px!important}h1{font-size:clamp(26px,7vw,40px)!important}
 #new{flex:none;min-height:46px!important;font-size:17px!important;padding-inline:14px!important}
-#tools{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}#tools button{padding:8px 0;font-size:14px}
+#tools{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}#tools button{padding:8px 0;font-size:14px}
 @media(max-width:899px){main{gap:8px!important;padding-top:10px!important}#side{padding:8px!important;gap:8px!important}#pad{gap:4px!important}#pad button{min-height:46px!important}.bar{min-height:0}#info{min-height:112px!important}}
-@media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools #restart{grid-column:1/-1}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
+@media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
 #old{margin:0;padding:8px 14px;border-radius:14px;background:#0005;font-size:15px;line-height:1.35}
 @media(max-width:899px){main{gap:6px!important;padding-top:6px!important;grid-template-columns:minmax(0,1fr) auto}main>*{grid-column:1/-1}
  header{flex-wrap:wrap;gap:4px 0!important;padding:7px 10px!important;border-radius:20px}.name{display:contents}header p{order:3;flex:0 0 100%!important;margin:0!important;font-size:14px;line-height:1.3;text-align:center}
@@ -85,7 +85,7 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button></div>
 <div id="msg" role="status"></div>
 <div id="info"><p id="sum"></p><p id="need"></p></div>
 
@@ -291,7 +291,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')}
   $('name').textContent='Level '+S.cur;for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==S.cur);$('notes').setAttribute('aria-pressed',S.notes);
-  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+  $('undo').disabled=!H().u.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
 function select(i,focus){S.sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
@@ -344,7 +344,7 @@ $('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
 $('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
-$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;
 
 // Asks first, since it stands beside Hint and an hour of work can be on the board. A solved puzzle just starts again.

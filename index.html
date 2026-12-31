@@ -69,7 +69,7 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 #side{display:grid;gap:12px;align-content:start}
 #pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 #pad button{background:#ffffffe6;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:54px}#pad button:hover{background:var(--lemon)}
-#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#tools:has(#check[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}#tools:has(#check[hidden]) button{padding-inline:4px}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}[hidden]{display:none!important}#tools:has(#check[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#tools:has(#check[hidden]) button{padding-inline:4px}
 header>div:first-child{flex:1}#corner{flex:none;display:flex;gap:6px}#corner button{width:44px;padding:0;display:grid;place-items:center}
 @media(max-width:600px){#corner{gap:4px}#corner button{width:40px}}@media(max-width:400px),(orientation:landscape) and (max-width:700px){#corner{gap:2px}#corner button{width:36px}#corner svg{width:22px}}
 /* A fifth icon, the leaderboard's: everything in the row gets a little smaller. */
@@ -131,7 +131,6 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 #again{width:100%;margin-top:10px}
 /* While playing, Start over is one of the tools; the button in #games is for the home screen. */
 .play #games{display:none}
-@media(orientation:landscape){#over{grid-column:1/-1}@media(max-height:560px){.play #tools:not(:has(#check[hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}#over{grid-column:auto}}}
 /* The page shows either the home screen, which fits the window without scrolling, or How to play. */
 .home #how,.help main,.tips :is(main,#how),html:not(.tips) #tips{display:none}.tips #tips{padding-top:20px}.help #how{padding-top:20px}#how .two{margin-top:16px}
 .home:not(.play) body{padding:0}
@@ -166,7 +165,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 @supports(height:100dvh){.play main{--size:max(min(100vw - 8px,290px),min(100vw - 8px,100dvh - var(--rest)))}}
 .play #plate{grid-area:auto;width:var(--size);max-width:none;min-width:0;padding:2px;border-radius:18px}.play .bar{order:-1;margin-inline:4px;padding-right:4px;gap:8px}.play .bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}.play #time{order:1}.play #pause{order:2}.play #full{order:3;background:var(--lemon);color:var(--ink)}
 @media(orientation:portrait){.play #side{padding:0 4px;gap:6px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;width:100%;max-width:680px;margin:auto}.play #games{display:none}
- .play #pad{grid-template-columns:repeat(8,minmax(0,1fr))}.play #pad button{min-height:52px}.play #tools{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.play #tools:has(#check[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}.play #tools button{padding:0;font-size:clamp(12.5px,3.6vw,15px)}#over{line-height:1.1}
+ .play #pad{grid-template-columns:repeat(8,minmax(0,1fr))}.play #pad button{min-height:52px}.play #tools{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.play #tools:has(#check[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}.play #tools button{padding:0;font-size:clamp(12.5px,3.6vw,15px)}#over{line-height:1.1}
  .play :is(#info,#msg){height:88px;min-height:0;overflow:auto}.play #info{padding:8px 12px}.play #sum{font-size:18px}.play #need{font-size:15px;line-height:1.35;margin:0!important}
  .play #msg{flex-wrap:nowrap;background:var(--well);border-radius:16px;padding:8px 12px;font-size:15px;line-height:1.35}.play #msg span{flex:1}.play #msg button{flex:none;max-width:45%}.play #msg:empty,.play #info:has(+#msg:not(:empty)){display:none}}
 @media(max-width:380px){#tabs button{font-size:13px}@media(max-width:340px){#tabs{gap:0}#tabs button{font-size:12px;padding-inline:0}}.play .bar{padding-left:10px;gap:8px}.play .bar b{font-size:15px}}
@@ -249,7 +248,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"><button id="d1" data-n="1">1</button><button id="d2" data-n="2">2</button><button id="d3" data-n="3">3</button><button id="d4" data-n="4">4</button><button id="d5" data-n="5">5</button><button id="d6" data-n="6">6</button><button id="d7" data-n="7">7</button><button id="d8" data-n="8">8</button></div>
 <div id="games"><button id="restart">Start over</button></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button><button id="over">Start over</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="over">Start over</button></div>
 <div id="info"><p id="sum"></p><p id="need"></p></div>
 <div id="msg" role="status"></div>
 <button id="share" hidden>Share</button>
@@ -267,7 +266,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 <p><b>Freeplay gameplay.</b> Random puzzles, made fresh each time for any size and level. This is a premium feature.</p>
 <p><b>Community.</b> Sign in and pick a nickname. Then find other players in the list, or swap friend codes, to compare streaks, puzzles solved and best times. Only friends you accept can see yours, and you can stay out of the list. Press the three dots beside a player to remove, block or report them. You can also invite a friend to a competition: you both get the same new puzzle, and the faster time wins.</p>
 <p><b>Playing.</b> Once your puzzle type and level are selected, press the Start button. After a three second countdown, the puzzle is visible and the timer begins. Use the Pause button to come back and finish later, or the Exit button to leave and return to the home screen. Except in the daily and in competitions, both stop the timer, and Resume brings your game back.</p>
-<p><b>Filling in cells.</b> Tap any triangular cell to see the squares and the diamond it belongs to. The squares turn yellow and the diamond is outlined in red. Use the 1 to 8 buttons to enter a number for that cell. The buttons below let you erase, undo or redo any number choice.</p>
+<p><b>Filling in cells.</b> Tap any triangular cell to see the squares and the diamond it belongs to. The squares turn yellow and the diamond is outlined in red. Use the 1 to 8 buttons to enter a number for that cell. The buttons below let you erase or undo any number choice.</p>
 <p><b>Notes.</b> With Notes turned on, you can enter up to six numbers in a cell, shown in smaller text, that you think <i>may</i> be the correct value. The game can’t be complete while any notes are left, because each cell must have one number.</p>
 <p><b>If you get stuck.</b> Press Check to highlight any incorrect numbers in red, or Hint to fill in one correct cell. The daily and competitions have neither. Otherwise mistakes stay hidden until the board is full. Every puzzle has one answer that can be solved by logic, and no random guesses are required.</p>
 <p><b>Finishing.</b> The game ends when all cells are filled with the correct numbers, and your time is recorded. Your games, stats and solved puzzles are kept in this browser. Sign in to have them on all your devices.</p>
@@ -711,7 +710,7 @@ function draw(){const g=G();if(!seen.has(g))seen.set(g,sig(g));const v=g.val,sel
   for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));for(const b of ['trad','d','free'])$('b-'+b).toggleAttribute('aria-current',!helping()&&b==menu());$('b-pals').toggleAttribute('aria-current',view()=='pals');showExtras();$('board-slot').hidden=!isDaily();$('mode').hidden=$('lv').hidden=inDays();$('past').hidden=!inDays();$('past').classList.toggle('locked',!canFree());$('past').setAttribute('aria-label','Past daily puzzles'+(canFree()?'':', premium, locked'));
   const n=num(S.cur);$('choose').textContent=`Puzzle ${n} of ${SETS[lkey(S.cur)].length}`;$('prev').hidden=$('choose').hidden=$('next').hidden=!n;$('random').hidden=!!n||inDays();$('random').textContent=`New ${label(S.cur)} puzzle`;
   $('b-free').classList.toggle('locked',!canFree());$('b-free').setAttribute('aria-label',canFree()?'Freeplay':'Freeplay, premium, locked');$('notes').setAttribute('aria-pressed',S.notes);
-  const over=(isDaily()||isRace(S.cur))&&G().done,shut=gated();$('undo').disabled=over||!H().u.length||isRace(S.cur)&&(G().undos||0)>=undoMax();const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);$('redo').disabled=over||!H().r.length;clock();
+  const over=(isDaily()||isRace(S.cur))&&G().done,shut=gated();$('undo').disabled=over||!H().u.length||isRace(S.cur)&&(G().undos||0)>=undoMax();const free=G().done?Infinity:Math.max(0,undoMax()-(G().undos||0));$('undo').textContent=free==Infinity?'Undo':`Undo ${free}`;$('undo').setAttribute('aria-label',free==Infinity?'Undo':`Undo, ${free} left`);clock();
   $('restart').hidden=$('over').hidden=isDaily()||isRace(S.cur);$('gate').hidden=!shut;$('plate').classList.toggle('gated',shut);const held=paused();$('gate').classList.toggle('plain',!isDaily()&&!(held&&isFull()));
   document.documentElement.classList.toggle('live',live&&!G().done);$('start').textContent=held?'Resume':'Start';$('learn').hidden=!shut||held||isDaily()||isRace(S.cur)||!newcomer();$('again').hidden=!held||isDaily()||isRace(S.cur);
   $('pause').hidden=$('check').hidden=$('hint').hidden=isDaily()||isRace(S.cur);$('share').hidden=!over;
@@ -830,7 +829,7 @@ $('check').onclick=()=>{if(!gated()&&helps())check()};
 function check(){G().checks=(G().checks||0)+1;const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')}
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
-$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};
 // Full screen play. The page fills the window itself, because iPhones don't let a web page take the whole screen;
 // where the browser does allow it, its own bars go too.

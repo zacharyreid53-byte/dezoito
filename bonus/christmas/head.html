@@ -49,13 +49,13 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 #side{display:grid;gap:8px;align-content:start}
 #pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 #pad button{-webkit-tap-highlight-color:transparent;background:#fff;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:46px}@media(hover:hover){#pad button:enabled:hover{background:var(--lemon)}}
-#tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#tools button{padding:8px 0;font-size:14px}
+#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tools button{padding:8px 0;font-size:14px}
 #notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
 #info{padding:12px 16px;border-radius:16px;min-height:104px}#info p{margin:0}#sum{font:700 22px/1.3 var(--hand)}#need{margin-top:4px!important}
 #msg:empty{display:none}#msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}#msg button{background:var(--lemon);color:var(--ink)}
 @media(max-width:899px){#tools #restart{line-height:1.1;padding-inline:0}#tools button{font-size:clamp(12.5px,3.6vw,14px)!important}}
 @media(min-width:900px){#play{grid-template-columns:minmax(0,680px) minmax(0,360px);justify-content:center;grid-template-rows:auto 1fr;padding-top:22px}.bar{grid-column:2}#plate{grid-column:1;grid-row:1/3;width:100%;max-width:min(680px,(100vh - 90px)*var(--ar))}
- #side{gap:14px;margin-top:8px}#pad{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#pad button{min-height:62px}#tools #restart{grid-column:1/-1}#tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tools button{font-size:16px}#info{min-height:132px}}
+ #side{gap:14px;margin-top:8px}#pad{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#pad button{min-height:62px}#tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tools button{font-size:16px}#info{min-height:132px}}
 #how{margin:28px 0 0;padding:clamp(18px,3vw,32px)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px 48px;margin-top:20px}
 .rule{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center}.rule svg{width:110px}.rule text{text-anchor:middle;dominant-baseline:central;font:700 30px var(--hand);fill:var(--ink)}
@@ -82,7 +82,7 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 <div id="plate"><svg id="board" role="group"></svg></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button></div>
 <div id="msg" role="status"></div>
 <div id="info" class="panel"><p id="sum"></p><p id="need"></p></div>
 </div>

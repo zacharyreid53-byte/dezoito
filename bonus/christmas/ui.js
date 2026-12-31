@@ -56,7 +56,7 @@ function draw(){const g=G(),v=g.val,near=new Set(sel<0?[]:PEER[sel]);
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')}
   $('notes').setAttribute('aria-pressed',S.notes);
   for(const b of['notes','erase','check','hint'])$(b).disabled=g.done;
-  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+  $('undo').disabled=!H().u.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
 function select(i,focus){sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
@@ -111,7 +111,7 @@ $('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
 $('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
-$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('back').onclick=()=>{location.hash='puzzles'};
 const startOver=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
 $('restart').onclick=()=>{const g=G();if(g.done)return startOver();if(g.val.every((x,i)=>x==g.given[i])&&!g.notes.some(x=>x))return say('There’s nothing to erase yet.');say('Erase all your entries and start over?','Start over',startOver)};
