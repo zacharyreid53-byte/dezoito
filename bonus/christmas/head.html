@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Christmas Dezoito</title>
+<meta name="claude:search" content="Christmas Dezoito, a set of 12 number logic puzzles like sudoku, each on a board shaped like a Christmas picture: tree, candle, candy cane, snowman, gingerbread man, ornament, stocking, bell, wreath, reindeer, snowflake and gift. Fill the cells so every square holds 1 to 8 once and every diamond adds up to 18. Solving a puzzle lights up its picture. Snowy night look, with notes, hints, undo and a timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--pine:#0b3d38;--night:#062824;--line:#ffffff47;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--night)}
+#sky{position:fixed;inset:0;height:100lvh;width:100%;z-index:-1;background:linear-gradient(#0d4a45,#0a3531 55%,#07302c)}
+.flake{fill:#fff}@keyframes fall{to{transform:translateY(100lvh)}}#snow{animation:fall 60s linear infinite}
+main{max-width:1120px;margin:auto;padding:22px 16px 32px}
+h1,h2,h3{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:clamp(32px,8.6vw,54px)}h2{font-size:28px}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:#ffffff24;box-shadow:inset 0 0 0 1px var(--line);padding:8px 14px;touch-action:manipulation}
+@media(hover:hover){button:enabled:hover{background:#ffffff40}}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.panel{background:#0a3732e6;border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 34px #02151366}
+/* The 12 pictures */
+#home header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 24px;margin-bottom:18px}
+#home header p{margin:8px 0 0;font-size:17px;max-width:44ch;text-wrap:pretty}#count{font:700 20px var(--hand);color:var(--lemon)}
+#doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#doors a{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:6px;padding:12px 8px 10px;border-radius:20px;color:#fff;text-decoration:none;touch-action:manipulation;transition:transform .15s}
+@media(hover:hover){#doors a:hover{background:#12534c;transform:translateY(-2px)}}#doors svg{width:100%;aspect-ratio:1;display:block}
+#doors b{font:700 clamp(14px,3.7vw,19px)/1.15 var(--hand);min-height:2.3em;display:grid;place-items:center}#doors span{font-size:14px;line-height:1.25;color:#d3e7e3}
+#doors a.done{background:#7d1720;border-color:#ffffff66}@media(hover:hover){#doors a.done:hover{background:#94202a}}#doors a.done span{color:#ffe58a;font-weight:700}
+@media(min-width:640px){#doors{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#doors a{padding:18px 16px 14px}#doors b{min-height:0}#doors span{font-size:15px}}
+@media(min-width:1000px){#doors{grid-template-columns:repeat(6,minmax(0,1fr))}#doors b{min-height:2.3em}}
+/* A puzzle */
+#play{display:grid;gap:8px 32px;grid-template-columns:minmax(0,1fr);padding-top:10px}
+.bar{display:flex;align-items:center;gap:10px}.bar h2{font-size:clamp(19px,5.4vw,28px)}.bar div{flex:1}.bar p{margin:2px 0 0;font-size:14px;line-height:1.2;color:#d3e7e3}
+#time{font:700 20px var(--hand);font-variant-numeric:tabular-nums}#back{font-size:15px;padding:8px 12px}
+#plate{width:min(100%,(100dvh - 330px)*var(--ar));min-width:min(100%,290px);max-width:680px;margin:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board{display:block;width:100%;overflow:visible}
+.cell{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}.cell path{fill:var(--c)}
+.cell.near path{fill:#fff3a0}.cell.near.alt path{fill:#ffeb70}.cell.sel path{fill:#ffcf0d!important}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:var(--mine);pointer-events:none}
+.cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell.bad:not(.sel) path{fill:#fff!important}
+.cell .n{font-family:"Nunito Sans",sans-serif;fill:#2f4577}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:4}
+.dot{fill:var(--ink);pointer-events:none}.tot{fill:#fff!important;font:700 22px var(--hand)!important;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.box{fill:var(--ink);pointer-events:none}.face{pointer-events:none}
+#ring{stroke:#d6002f;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+/* Solved: the picture takes its full colors and every box becomes a light. */
+.cell path{transition:fill .5s calc(var(--d)*70ms)}.cell.near path,.cell.sel path,.live .cell path{transition:none}
+.won .cell{cursor:default}.won .cell path{fill:var(--f)}.won .cell text{fill:var(--t);opacity:.8}
+.won .lines{stroke:#00000059;stroke-width:3}
+.won .box{fill:var(--l);rx:12px;animation:glow 1.8s var(--w) ease-in-out infinite alternate}@keyframes glow{from{opacity:.55}to{opacity:1}}
+.won .halo{opacity:.45}.halo{opacity:0;fill:var(--l);pointer-events:none;transition:opacity 1s .6s}
+#side{display:grid;gap:8px;align-content:start}
+#pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#pad button{-webkit-tap-highlight-color:transparent;background:#fff;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:46px}@media(hover:hover){#pad button:enabled:hover{background:var(--lemon)}}
+#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tools button{padding:8px 0;font-size:14px}
+#notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+#info{padding:12px 16px;border-radius:16px;min-height:104px}#info p{margin:0}#sum{font:700 22px/1.3 var(--hand)}#need{margin-top:4px!important}
+#msg:empty{display:none}#msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}#msg button{background:var(--lemon);color:var(--ink)}
+#restart{justify-self:start}
+@media(min-width:900px){#play{grid-template-columns:minmax(0,680px) minmax(0,360px);justify-content:center;grid-template-rows:auto 1fr;padding-top:22px}.bar{grid-column:2}#plate{grid-column:1;grid-row:1/3;width:100%;max-width:min(680px,(100vh - 90px)*var(--ar))}
+ #side{gap:14px;margin-top:8px}#pad{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#pad button{min-height:62px}#tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tools button{font-size:16px}#info{min-height:132px}}
+#how{margin:28px 0 0;padding:clamp(18px,3vw,32px)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px 48px;margin-top:20px}
+.rule{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center}.rule svg{width:110px}.rule text{text-anchor:middle;dominant-baseline:central;font:700 30px var(--hand);fill:var(--ink)}
+#how p{margin:0;max-width:64ch}#how b{font:700 20px/1.25 var(--hand);display:block;margin-bottom:4px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg id="sky" aria-hidden="true"><g id="snow"></g></svg>
+<main id="home">
+<header><div><h1>Christmas Dezoito</h1><p>12 puzzles, each in the shape of a Christmas picture. Solve one and its picture lights up.</p></div><div id="count"></div></header>
+<nav id="doors" aria-label="Puzzles"></nav>
+<section id="how" class="panel"><h2>How to play</h2><div class="two">
+<div class="rule"><svg id="ex1" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>Squares overlap. Each one has 8 cells around a small dark box, or around an eye or a nose.</p></div>
+<div class="rule"><svg id="ex2" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each diamond has 4 cells inside dashed lines. Numbers may repeat, as in 3 + 7 + 4 + 4, if they are in different squares.</p></div>
+<div class="rule"><svg id="ex3" aria-hidden="true"></svg><p><b>Half-diamonds: 9</b>On a flat edge only a half-diamond fits, so its 2 cells add up to half of 18. Those are marked with a 9.</p></div>
+<p><b>The edge</b>Some cells on the slanted edges are in no square, only in their diamond. Nothing wraps around.</p>
+<p><b>No guessing</b>Every puzzle has one answer, and you can reach it by logic. Levels go from 1 to 4. You can play the 12 puzzles in any order.</p>
+<p><b>Mistakes</b>They stay hidden until the board is full, unless you press Check.</p>
+<p><b>Keys</b>1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. Each puzzle keeps your progress on this device.</p>
+</div></section>
+</main>
+<main id="play" hidden>
+<div class="bar"><button id="back">All puzzles</button><div><h2 id="name"></h2><p id="lv"></p></div><span id="time" aria-label="Time"></span></div>
+<div id="plate"><svg id="board" role="group"></svg></div>
+<div id="side">
+<div id="pad" role="group" aria-label="Numbers"></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="msg" role="status"></div>
+<div id="info" class="panel"><p id="sum"></p><p id="need"></p></div>
+<button id="restart">Restart</button>
+</div>
+</main>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<script>{
