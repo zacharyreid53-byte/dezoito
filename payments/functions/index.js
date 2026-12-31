@@ -100,7 +100,7 @@ async function subscribe(uid,b,u,home){if(apple.active(await sub(uid),Date.now()
   if(d.gift)throw new Oops('owned',409);
   const free=!d.trialUsed&&!d.apple?.trial,app=await inApp(b);
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, past daily puzzles, Freeplay, Climb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, past daily puzzles, Freeplay, Climb, Beat the Bomb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
     metadata:app,subscription_data:{metadata:{uid,...app},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}
