@@ -1,4 +1,5 @@
 import UIKit
+import StoreKit
 import WebKit
 
 /// What the page can ask the app for: `await webkit.messageHandlers.dezoito.postMessage({what:'products'})`.
@@ -24,8 +25,23 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         Task {
             do { replyHandler(try await answer(what, body), nil) }
             catch let problem as Problem { replyHandler(nil, problem.rawValue) }
-            catch { replyHandler(nil, (error as? URLError) == nil ? "failed" : "offline") }
+            catch { replyHandler(nil, Self.word(for: error)) }
         }
+    }
+
+    /// "offline", or "failed" with Apple's own reason behind it, which the page shows so that a player can tell us.
+    private static func word(for error: Error) -> String {
+        var reason = error
+        switch error as? StoreKitError {
+        case .networkError?: return "offline"
+        case .userCancelled?: return Problem.cancelled.rawValue
+        case .systemError(let inner)?: reason = inner
+        case let other?: return "failed: StoreKit \(other)"
+        case nil: break
+        }
+        if reason is URLError { return "offline" }
+        if let refused = reason as? Product.PurchaseError { return "failed: purchase \(refused)" }
+        return "failed: \((reason as NSError).domain) \((reason as NSError).code)"
     }
 
     /// The page keeps clear of the clock and the home bar. Its background fades into one color at the edges, and the app fills
@@ -44,7 +60,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         case "products": return try await shop.products()
         case "buy":
             guard let id = body["id"] as? String, let owner = (body["owner"] as? String).flatMap(UUID.init) else { throw Problem.refused }
-            return try await shop.buy(id, owner: owner)
+            return try await shop.buy(id, owner: owner, in: screen?.view.window?.windowScene)
         case "finish":
             guard let id = body["id"] as? String, let number = UInt64(id) else { throw Problem.refused }
             await shop.finish(number)
