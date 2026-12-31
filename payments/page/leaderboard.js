@@ -23,9 +23,9 @@ async function sure(f){for(let n=0;;n++)try{return await f()}catch(e){if(e.statu
 function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;known=true;mine=data=null;if(!u){member(null);put(DONE,null)}look()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
 // The Arcade games' names, as players see them. The server has its own in ITEMS, and terms.html names them too.
-const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad'],OWNED=[...ONCE,...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||OWNED.some(k=>mine[k]));
-// ONCE: what is sold as a one-time purchase. OWNED: what a player may own, because until December 30, 2026 the Arcade games were sold one by one
-// too. Those players keep them. For everyone else the subscription opens them, while it runs.
+const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad','shapes'],OWNED=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||OWNED.some(k=>mine[k]));
+// ONCE: what is sold as a one-time purchase. OWNED: what a player may own, because until December 30, 2026 the other Arcade games were sold one by
+// one too. Those players keep them. For everyone else the subscription opens them, while it runs.
 function member(m){put(MEM,m);const on=m?.until>Date.now();window.DZPAID?.({free:on,...Object.fromEntries(OWNED.map(k=>[k,!!m?.[k]||on&&k in GAMES]))})}
 member(get(MEM));
 
@@ -49,7 +49,7 @@ async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=
 // A daily finished without internet waits in DONE, and goes out as soon as there is a connection.
 addEventListener('online',()=>{if(signed())join().then(()=>user&&(flush(),look())).catch(()=>{})});
 const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;if(!navigator.onLine){note='You’re offline. Connect to the internet, then try again.';return draw()}busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
-const checkout=async(what,item,play)=>{const{url}=await api(what,{...item?{item}:{},...play?{play}:{}});try{sessionStorage.setItem('dezoito-from',JSON.stringify({what,tab:document.querySelector('#tabs [aria-current]')?.id,at:location.hash}))}catch{}location.href=url;await later(8e3)};
+const checkout=async(what,item,play)=>{const{url}=await api(what,{...item?{item}:{},...play?{play}:{}});try{sessionStorage.setItem('dezoito-from',JSON.stringify({what,tab:document.querySelector('#tabs [aria-current]')?.id,at:location.hash,past:window.DZPAST?.asked()}))}catch{}location.href=url;await later(8e3)};
 // In the app Google shows its own notice first. The app does that (BuyActivity), then opens the game again with a token for the
 // sale, or with the reason why not. Only an answer to a purchase begun here in the last 10 minutes counts.
 const ASK='dezoito-app-buy',leave=(what,item)=>act(async()=>{if(!APP||what=='manage')return checkout(what,item);
@@ -66,7 +66,7 @@ function offer(){const w=wins.last,first=mine?mine.trial:true,won=!!w&&w.date==d
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
-    el('p',{textContent:'You’ll also unlock Freeplay, Climb, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
+    el('p',{textContent:'You’ll also unlock past daily puzzles, Freeplay, Climb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
     ...HIDE?instead():[btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':' You’ll sign in first.'))]]}
 const WHY={casual:'You used help or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
@@ -92,9 +92,9 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
   const a=box.querySelectorAll('.lb-a');if(a.length){a[0].setAttribute('aria-label','Day before');a[1].setAttribute('aria-label','Day after');a[1].disabled=!data||data.date>=day}}
 
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
-const TRAD='$4.99';
+const TRAD='$4.99',EXTRA='$1.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
-says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, Rokko, which is played on hexagons, the daily leaderboards, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
+says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, Beat the Bomb, a race against a burning fuse, Rokko, which is played on hexagons, the daily leaderboards, every past daily puzzle, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
 says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const lose=el('p',{id:'lb-lose',hidden:true,textContent:'It also ends your subscription at once, and anything you bought is gone for good.'});$('me-sure')?.querySelector('p')?.after(lose);
@@ -126,7 +126,7 @@ function codes(){codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!
 function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...HIDE?instead():k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
   const sell=()=>[btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra)];set('pro-buy',...sell());
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One-time purchase, not a subscription.'+extra));
-  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',el('p',{textContent:`${t} comes with the subscription, like every other game in the Arcade and the daily leaderboards.`}),...sell())}
+  for(const[k,t]of Object.entries(GAMES))if(ONCE.includes(k))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One-time purchase, yours for good. The subscription opens it too, while you subscribe.'+extra));else set(k+'-buy',el('p',{textContent:`${t} comes with the subscription, like every other game in the Arcade and the daily leaderboards.`}),...sell())}
 
 // The Arcade says its prices; in the app it only says that a game is locked.
 if(HIDE){for(const e of document.querySelectorAll('.price,#un-every'))e.hidden=true;for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
@@ -137,7 +137,8 @@ const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),go
 const wait=async f=>{await join();for(let n=0;n<8&&!f();n++){await later(1500);mine=null;await look()}return f()};
 const thanks=(id,k,yes,soon)=>wait(()=>mine?.[k]).then(on=>{const d=$(id);if(!d)return;for(const e of d.querySelectorAll(':scope>:not(.top)'))e.style.display='none';d.append(el('p',{id:'lb-thanks',textContent:on?yes:soon}));if(!d.open)d.showModal()}).catch(e=>console.warn('leaderboard',e.message));
 const land=tab=>{if(location.search)history.replaceState(null,'',location.pathname);const b=$(tab);if(b&&!b.hasAttribute('aria-current'))b.click();if(from?.at&&from.tab==tab&&location.hash!=from.at)location.hash=from.at};
-if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! The daily leaderboards and every Arcade game are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
+if(back!=null&&from?.past){land('b-d');window.DZPAST.show(from.past);if(back=='1')thanks('pro','active','You’re in! Every past daily puzzle is open, and so are the leaderboards and every Arcade game.','Your subscription is on its way. Reload in a minute if it hasn’t opened.');else if(signed())join().then(flush).catch(()=>{})}
+else if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! The daily leaderboards and every Arcade game are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
   else{open();if(back=='1')wait(()=>mine?.active).then(on=>{note=on?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}}
 else if(got!=null){const game=Object.hasOwn(GAMES,got)?GAMES[got]:null;land(from?.tab||(game?'b-extras':'b-trad'));if(game)thanks(got,got,`Thank you! ${game} is unlocked, for good.`,`Thank you! ${game} is on its way. Reload in a minute if it hasn’t opened.`);
   else if(got=='1')thanks('trad','trad','Thank you! All 576 puzzles are unlocked, on every board and level, for good.','Thank you! Your puzzles are on their way. Reload in a minute if they haven’t opened.')}

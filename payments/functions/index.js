@@ -7,13 +7,14 @@ initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=7;
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
-const EXTRA=defineInt('EXTRA_PRICE',{default:0}); // Minesweeper, Shaped Play, Wild Sums (mystery) and Color. 0: no longer sold one by one since December 30, 2026. Who bought one keeps it
+const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Shaped Play, bought once, in cents. Must match EXTRA in leaderboard.js
+const GONE={value:()=>0}; // Not sold one by one since December 30, 2026, only with the subscription. Who bought one keeps it
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
-  mines:{price:EXTRA,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
+  mines:{price:GONE,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
   shapes:{price:EXTRA,name:'Dezoito Shaped Play',description:'Nine games on boards of other shapes',keep:'The games stay'},
-  mystery:{price:EXTRA,name:'Dezoito Wild Sums',description:'Every board and level of Wild Sums',keep:'The game stays'},
-  color:{price:EXTRA,name:'Color Dezoito',description:'Every level of Color Dezoito',keep:'The game stays'}};
+  mystery:{price:GONE,name:'Dezoito Wild Sums',description:'Every board and level of Wild Sums',keep:'The game stays'},
+  color:{price:GONE,name:'Color Dezoito',description:'Every level of Color Dezoito',keep:'The game stays'}};
 const owned=d=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,!!(d[k]||d.gift)])),none=Object.fromEntries(Object.keys(ITEMS).flatMap(k=>[[k,false],[k+'Pay',null]]));
 const fake=process.env.FUNCTIONS_EMULATOR&&process.env.STRIPE_FAKE_PORT; // tests only: a stand-in for Stripe on this machine
 let st;const stripe=()=>st=st||new Stripe(KEY.value().trim(),fake?{host:'127.0.0.1',port:+fake,protocol:'http'}:{});
@@ -96,7 +97,7 @@ async function subscribe(uid,b,u,home){const c=await customer(uid,realEmail(u));
   if(d.gift)throw new Oops('owned',409);
   const free=!d.trialUsed,app=await inApp(b);
   const s=await stripe().checkout.sessions.create({mode:'subscription',customer:c,allowed_payment_method_types:['card'],
-    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, Freeplay, Climb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
+    line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:PRICE,recurring:{interval:'month'},product_data:{name:'Dezoito subscription',description:'Daily leaderboards, past daily puzzles, Freeplay, Climb, Beat the Bomb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito'}}}],
     metadata:app,subscription_data:{metadata:{uid,...app},...(free?{trial_period_days:TRIAL}:{})},payment_method_collection:'always',
     custom_text:{submit:{message:(free?`Free for ${TRIAL} days, then $1.99 a month`:'$1.99 a month')+' until you cancel. Cancel any time in Dezoito, under your profile icon, Manage subscription.'}},
     success_url:home+'/?subscribed=1',cancel_url:home+'/?subscribed=0'});return{url:s.url}}

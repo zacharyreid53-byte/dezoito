@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Beat the Bomb | Dezoito</title>
+<meta name="description" content="Beat the Bomb, a Dezoito puzzle against the clock: solve the cell with the bomb before its fuse burns down.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4f9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4f9e'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:10px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff40}.back+h1{flex:1}
+.name{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.name p{flex:0 0 100%!important;margin-top:8px!important}
+:root{color-scheme:light;--ink:#13213f;--lemon:#ffd83d;--red:#c9201c;--well:#041737b3;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:#fff;font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#06264d;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background:
+ radial-gradient(circle at 88% 8%,#ff9d84 0,#d9583c 9vmax,#d9583c00 9.2vmax),
+ radial-gradient(circle at 6% 34%,#35c4c6 0,#0b8fa3 17vmax,#0b8fa300 17.2vmax),
+ radial-gradient(circle at 97% 62%,#4a86ee 0,#1f5fe0 21vmax,#1f5fe000 21.2vmax),
+ radial-gradient(circle at 26% 102%,#2fb8ae 0,#0a7f9c 19vmax,#0a7f9c00 19.2vmax),
+ linear-gradient(155deg,#0d4f9e,#07305f 55%,#052043)}
+main{max-width:460px;margin:auto;padding:8px 12px 10px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between}h1,h2{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:32px}h2{font-size:26px}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:#08244ea6;box-shadow:inset 0 0 0 1px #ffffff59;padding:6px 14px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#b-how{width:44px;padding:0;font:700 22px var(--hand)}
+.seg{display:grid;gap:3px;padding:3px;border-radius:17px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}
+.seg button{background:none;box-shadow:none;padding:4px 2px}.seg button[aria-pressed=true]{background:#ffffffeb;color:var(--ink)}
+#pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#size{grid-template-columns:1fr 1fr}#lv{grid-template-columns:repeat(4,1fr)}
+#plate{background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),#08244ea6;border:1px solid #ffffff59;border-radius:22px;padding:3px;touch-action:pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#board{display:block;width:100%;-webkit-tap-highlight-color:transparent}
+.cell{cursor:pointer;outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e6f1fd}.cell.lock path{fill:#afbdd4}.cell.lock.alt path{fill:#a3b3cd}
+.cell.ok path{fill:#aeeccb}.cell.lock.ok path{fill:#7cc49f}
+.cell.near path{fill:#fff3b8}.cell.lock.near path{fill:#dccb82}.cell.pick path,.cell.over path{fill:var(--lemon)!important}.cell.aim path{fill:#ffab7a!important}.cell:focus-visible path{fill:var(--lemon)}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);pointer-events:none;fill:#1747a0}.cell.lock{cursor:default}.cell.lock text{fill:var(--ink)}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}#ring{stroke:#e0245e;stroke-width:10}
+.box{cursor:pointer}.box rect{fill:var(--ink)}.box path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}.box.ok rect{fill:#0b7a55}.box.ok path{visibility:visible}.box.look rect{fill:#e0245e}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}#board{overflow:visible}.box{fill:var(--ink);pointer-events:none}.cell.ok path{fill:#aeeccb}.cell.burnt path{fill:#f3b3a4}.cell.burnt text{fill:#8c1512}.cell.hot path{fill:#ffab7a!important}.cell.hot.no path{fill:#ff5b4a!important}
+#plate{position:relative}.veiled #board{filter:blur(5px)}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;border-radius:22px}#cover>*{flex:none}
+#cover .card{background:#062a5cf2;border-radius:22px;padding:18px 20px;width:min(290px,100%);display:grid;gap:10px;box-shadow:0 10px 30px #03132e99,inset 0 0 0 1px #ffffff40}#cover p{margin:0}#cover svg{width:74px;height:74px;margin:-6px auto -8px}
+#cover button{background:#ffffff24}#cover #c-go{background:var(--lemon);color:var(--ink);box-shadow:none;font-size:18px;min-height:50px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+#bomb,#burst{pointer-events:none}#bomb circle{fill:#13213f;stroke:#fff;stroke-width:4}#bomb .wick{fill:none;stroke:#8a5a2b;stroke-width:6;stroke-linecap:round}#bomb .shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.8}#bomb .spark{fill:#ffd83d;stroke:#e0245e;stroke-width:4}
+#bomb>g{animation:drop .3s ease-in both,throb 1s .3s infinite}.panic #bomb>g{animation-duration:.3s,.35s}@keyframes drop{0%{transform:scale(3.5);opacity:0}}@keyframes throb{50%{transform:scale(1.14)}}
+#burst path{animation:fly .7s ease-out both}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
+.shake{animation:shake .45s}@keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,4px)}}
+#lives b{color:#ff8fa6;font-weight:700}#lives i{color:#ffffff45;font-style:normal}#lives{letter-spacing:2px;font-size:22px!important}
+#fuse{display:flex;align-items:center;gap:0;height:36px;padding:0 10px 0 4px;background:var(--well);border-radius:14px;box-shadow:inset 0 0 0 1px #ffffff40}#fuse svg{flex:none;width:32px;height:32px}#track{flex:1;margin:0 14px 0 -4px;height:8px}#rope{position:relative;height:8px;border-radius:4px;background:repeating-linear-gradient(110deg,#e9c48a 0 7px,#b98646 7px 11px)}
+#rope::after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:radial-gradient(#fff 15%,#ffd83d 40%,#ff7a59 65%,#ff7a5900 72%)}#secs{width:36px;text-align:right;font:700 26px/1 var(--hand);font-variant-numeric:tabular-nums}.panic #fuse{background:#a3140f}
+#nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#nums button{padding:2px;min-height:48px}#nums [data-n]{background:#ffffffeb;color:#1747a0;font:700 26px/1 var(--hand);box-shadow:none}#nums [data-n]:active{background:var(--lemon)}#nums button:disabled{opacity:.45}
+#sound svg{display:block;margin:auto}#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}.tops{display:flex;gap:8px;margin-left:8px}.tops button{width:44px;padding:0}
+#msg{min-height:58px;background:var(--well);border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff2e;padding:7px 12px;margin:0;display:flex;align-items:center;font-size:15px;line-height:1.3}
+.playing #pick,body:not(.playing) #nums{display:none}.bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;padding:0 6px}.bar span{font:700 16px/1.2 var(--hand);font-variant-numeric:tabular-nums;white-space:nowrap}h1{white-space:nowrap;font-size:clamp(17px,calc((100vw - 182px)*.13),27px)}@media(max-width:360px){#msg{font-size:14px;line-height:1.25;padding:5px 10px}.bar span{font-size:14px}}
+@media(max-width:899px){#plate{width:min(100%,100dvh - 324px);min-width:min(100%,230px);justify-self:center}#how{padding:16px 18px}#how p{margin:8px 0;line-height:1.35}#how svg{width:88px}}
+@media(max-height:600px) and (max-width:899px){#cover .card{padding:10px 14px;gap:6px}#cover svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#burst{display:none}}
+dialog{border:0;border-radius:22px;background:#fdfdf9;color:var(--ink);max-width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#03132eb3}
+dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14px;align-items:center}dialog button{background:var(--lemon);box-shadow:none;width:100%}
+@media(min-width:900px){main{max-width:1060px;grid-template-columns:minmax(0,660px) minmax(0,340px);gap:12px 28px;padding:24px 16px;grid-template-rows:repeat(6,auto) 1fr;justify-content:center}#plate{grid-column:1;grid-row:1/8;max-width:calc(100vh - 48px);width:100%;align-self:start;justify-self:end}h1{font-size:24px}#msg{align-self:start}}
+.trial :is(#b-c,#b-x,#l2,#l3,#l4)::after{content:"";display:inline-block;width:12px;height:12px;margin-left:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 7h10v7H3z' fill='%23ffd93b'/%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23ffd93b' stroke-width='2'/%3E%3C/svg%3E")}
+@media(max-width:360px){.trial :is(#b-c,#l2,#l3,#l4)::after{margin-left:2px;width:10px;height:10px}#size button{padding-inline:6px}}#trial .quiet{background:none;box-shadow:inset 0 0 0 2px #13213f40;margin-top:10px}
+</style></head><body>
+<main>
+<header><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Beat the Bomb</h1><div class="tops"><button id="sound" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><button id="b-how" aria-label="How to play">?</button></div></header>
+<div id="pick"><div id="size" class="seg" role="group" aria-label="Board"><button id="b-j">Junior</button><button id="b-c">Classic</button></div>
+<div id="lv" class="seg" role="group" aria-label="Level"><button id="l1" aria-label="Level 1">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4">4</button></div></div>
+<div class="bar"><span id="lives" role="img"></span><span id="hits"></span><span id="togo"></span><span id="time" aria-label="Time"></span></div>
+<div id="fuse"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div id="track"><div id="rope"></div></div><span id="secs" role="timer"></span></div>
+<div id="plate"><svg id="board" role="group" aria-label="Board"></svg><div id="cover"><div class="card"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="-27" r="8" fill="#ffd83d" stroke="#ff7a59" stroke-width="4"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h2 id="c-title"></h2><p id="c-text"></p><button id="c-go"></button><div class="two"><button id="c-again">Restart</button><button id="c-new"></button></div></div></div></div>
+<div id="nums"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button id="erase">Erase</button><button id="pause">Pause</button></div>
+<p id="msg" role="status"></p>
+</main>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<dialog id="trial" aria-labelledby="trial-t"><h2 id="trial-t">That one is locked</h2><p>Junior level 1 is free, with as many new puzzles as you like. The Classic board and levels 2 to 4 come with the subscription.</p><button id="trial-go">Find out more</button><button id="trial-x" class="quiet">Keep playing</button></dialog>
+<dialog id="how" aria-labelledby="how-t"><h2 id="how-t" tabindex="-1" autofocus>How to play</h2>
+<div class="ex"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="-27" r="8" fill="#ffd83d" stroke="#ff7a59" stroke-width="4"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><p>A bomb lands on a random cell. Work out its number before the fuse burns down. Then the next bomb lands somewhere else. Fill the whole board to win.</p></div>
+<p><b>The numbers work as in Traditional.</b> Each square has 8 cells with 1 to 8, no repeats. Each diamond has 4 cells that add up to 18. A half-diamond on the edge wraps around to join the one straight across.</p>
+<p><b>A wrong number</b> burns 10 seconds off the fuse. If the bomb goes off, you lose 1 of your 3 lives and the number is filled in.</p>
+<p><b>You can fill in other cells too</b>, and from level 2 you sometimes have to before the bomb makes sense. Those are only checked once the board is full.</p>
+<p>Every bomb can be solved by logic, with no guessing. Fuses get shorter as the board fills.</p>
+<button id="how-x">Done</button></dialog>
+<script>{
+/*ENGINE*/
+/*GAME*/
+}</script></body></html>
