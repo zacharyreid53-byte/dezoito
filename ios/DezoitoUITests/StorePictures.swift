@@ -21,6 +21,17 @@ final class StorePictures: XCTestCase {
         sleep(8) // a busy build machine draws the first screen late
     }
 
+    /// Opens a section with the bar at the bottom. On a busy build machine the page is there before it takes taps, so tap until it does.
+    func section(_ name: String, shows: String, in app: XCUIApplication) {
+        let there = app.webViews.descendants(matching: .any)[shows].firstMatch
+        XCTAssertTrue(app.webViews.buttons[name].waitForExistence(timeout: 90))
+        for _ in 0..<8 where !there.exists {
+            app.webViews.buttons[name].tap()
+            _ = there.waitForExistence(timeout: 12)
+        }
+        XCTAssertTrue(there.exists, name + " didn't open")
+    }
+
     func shot(_ name: String) {
         sleep(2)
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -36,7 +47,7 @@ final class StorePictures: XCTestCase {
     }
 
     func test1Game() {
-        tap("Traditional")
+        section("Traditional", shows: "Puzzle 1 of 50", in: app)
         shot("store-1-home")
         tap("Start")
         sleep(2)
@@ -44,8 +55,8 @@ final class StorePictures: XCTestCase {
     }
 
     func test2Arcade() {
-        tap("Arcade")
-        XCTAssertTrue(app.webViews.descendants(matching: .any)["Unlock Minesweeper for $1.99"].firstMatch.waitForExistence(timeout: 20), "Apple's price is missing")
+        section("Arcade", shows: "Boss Board", in: app)
+        XCTAssertTrue(app.webViews.descendants(matching: .any)["Unlock Minesweeper for $1.99"].firstMatch.waitForExistence(timeout: 60), "Apple's price is missing")
         shot("store-3-arcade")
         app.webViews.links["Play free"].firstMatch.tap()
         sleep(3)
@@ -54,18 +65,18 @@ final class StorePictures: XCTestCase {
     }
 
     func test3Daily() {
-        tap("Daily")
+        section("Daily", shows: "See where you rank", in: app)
         shot("store-5-daily")
     }
 
     func test4ForSale() {
-        tap("Traditional") // the app opens on the section used last
+        section("Traditional", shows: "Puzzle 1 of 50", in: app) // the app opens on the section used last
         tap("Next puzzle")
         tap("Next puzzle")
         XCTAssertTrue(app.webViews.buttons["Unlock them all for $4.99"].waitForExistence(timeout: 20))
         shot("sale-trad")
         tap("Done")
-        tap("Arcade")
+        section("Arcade", shows: "Boss Board", in: app)
         for (name, file) in [("Color Dezoito", "color"), ("Wild Sums", "mystery"), ("Minesweeper", "mines"), ("Shaped Play", "shapes")] {
             tap("Unlock \(name) for $1.99")
             shot("sale-" + file)

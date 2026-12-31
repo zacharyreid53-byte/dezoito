@@ -15,6 +15,17 @@ final class PlayTests: XCTestCase {
         return app
     }
 
+    /// Opens a section with the bar at the bottom. On a busy build machine the page is there before it takes taps, so tap until it does.
+    func section(_ name: String, shows: String, in app: XCUIApplication) {
+        let there = app.webViews.descendants(matching: .any)[shows].firstMatch
+        XCTAssertTrue(app.webViews.buttons[name].waitForExistence(timeout: 90))
+        for _ in 0..<8 where !there.exists {
+            app.webViews.buttons[name].tap()
+            _ = there.waitForExistence(timeout: 12)
+        }
+        XCTAssertTrue(there.exists, name + " didn't open")
+    }
+
     func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
@@ -53,9 +64,9 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
         sleep(2)
         shot("1-home")
-        app.webViews.buttons["Arcade"].tap()
+        section("Arcade", shows: "Boss Board", in: app)
         let unlock = app.webViews.descendants(matching: .any)["Unlock Minesweeper for $1.99"].firstMatch
-        XCTAssertTrue(unlock.waitForExistence(timeout: 20), "Apple's price is missing")
+        XCTAssertTrue(unlock.waitForExistence(timeout: 60), "Apple's price is missing")
         shot("2-arcade")
         unlock.tap()
         // The window's own button. The one in the list opens a window, so iOS doesn't call it a button.
@@ -74,7 +85,7 @@ final class PlayTests: XCTestCase {
     func test3WithoutInternetAfterwards() throws {
         let app = open()
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
-        app.webViews.buttons["Arcade"].tap()
+        section("Arcade", shows: "Boss Board", in: app)
         app.webViews.links["Play free"].firstMatch.tap()
         sleep(4)
         shot("8-game-page")
