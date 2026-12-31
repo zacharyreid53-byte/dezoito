@@ -23,7 +23,7 @@
    "internalID": "D2000102",
    "localizations": [
     {
-     "description": "Nine games on boards of other shapes",
+     "description": "Puzzles shaped like a heart, a fish and more",
      "displayName": "Shaped Play",
      "locale": "en_US"
     }
@@ -58,7 +58,7 @@
      },
      "localizations": [
       {
-       "description": "Leaderboards and every Arcade game",
+       "description": "Leaderboards, past dailies and every Arcade game",
        "displayName": "Dezoito monthly",
        "locale": "en_US"
       }
