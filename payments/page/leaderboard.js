@@ -54,7 +54,7 @@ async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=
 // A daily finished without internet waits in DONE, and goes out as soon as there is a connection.
 addEventListener('online',()=>{if(signed())join().then(()=>user&&(flush(),look())).catch(()=>{})});
 const act=(f,wrong='That didn’t work. Please try again.')=>async()=>{if(busy)return;if(!navigator.onLine){note='You’re offline. Connect to the internet, then try again.';return draw()}busy=true;note='';draw();try{await f()}catch(e){console.warn('leaderboard',e.message);note=typeof wrong=='function'?wrong(e):wrong}busy=false;draw()};
-const checkout=async(what,item,play)=>{const{url}=await api(what,{...item?{item}:{},...play?{play}:{}});try{sessionStorage.setItem('dezoito-from',JSON.stringify({what,tab:document.querySelector('#tabs [aria-current]')?.id,at:location.hash}))}catch{}location.href=url;await later(8e3)};
+const checkout=async(what,item,play)=>{const{url}=await api(what,{...item?{item}:{},...play?{play}:{}});try{sessionStorage.setItem('dezoito-from',JSON.stringify({what,tab:document.querySelector('#tabs [aria-current]')?.id,at:location.hash,past:window.DZPAST?.asked()}))}catch{}location.href=url;await later(8e3)};
 // In the app Google shows its own notice first. The app does that (BuyActivity), then opens the game again with a token for the
 // sale, or with the reason why not. Only an answer to a purchase begun here in the last 10 minutes counts.
 const ASK='dezoito-app-buy',leave=(what,item)=>IOS?viaApple(what,item):act(async()=>{if(!APP||what=='manage')return checkout(what,item);
@@ -68,7 +68,7 @@ const NOAPPLE=e=>({cancelled:'',pending:'Your purchase is waiting for approval. 
 const viaApple=(what,item)=>act(async()=>{if(what=='manage'){await IOS({what:'manage'});await later(1500);mine=null;return look()}
   const{owner}=await api('applestart',item?{item}:{}),p=await IOS({what:'buy',id:PRE+(what=='subscribe'?'monthly':item||'trad'),owner});
   await claim(p);mine=null;await look();
-  if(what=='subscribe'&&$('lb').open)note='You’re in. Welcome to the leaderboard!';else if(what=='subscribe')say('pro','You’re in! The daily leaderboards and every Arcade game are open.');
+  if(what=='subscribe'&&$('lb').open)note='You’re in. Welcome to the leaderboard!';else if(what=='subscribe')say('pro','You’re in! The daily leaderboards, every past daily puzzle and every Arcade game are open.');
   else say(item||'trad',item?`Thank you! ${GAMES[item]} is unlocked, for good.`:'Thank you! All 576 puzzles are unlocked, on every board and level, for good.')},NOAPPLE);
 const restore=()=>act(async()=>{const all=await IOS({what:'restore'});if(!all.length)throw Error('nothing');let wrong=null,n=0;for(const p of all)try{await claim(p);n++}catch(e){wrong=e}mine=null;await look();if(!n)throw wrong;note='Your purchases are restored.'},NOAPPLE);
 let sending=false;
@@ -88,7 +88,7 @@ function offer(){const w=wins.last,first=trial(),won=!!w&&w.date==day&&!w.casual
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
-    el('p',{textContent:'You’ll also unlock Freeplay, Climb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
+    el('p',{textContent:'You’ll also unlock past daily puzzles, Freeplay, Climb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
     ...shut('monthly')?instead():[btn(first?'Start my free trial':`Subscribe for ${costs('monthly','$1.99')} a month`,need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':signfirst())),again()]]}
 const WHY={casual:'You used help or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
@@ -116,7 +116,7 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
 const TRAD='$4.99',EXTRA='$1.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
-says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, Rokko, which is played on hexagons, the daily leaderboards, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
+says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, Rokko, which is played on hexagons, the daily leaderboards, every past daily puzzle, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
 says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
 // Deleting the account ends what was paid for, so its window says so first.
 const LOSE='It also ends your subscription at once, and anything you bought is gone for good.',LOSEAPPLE='It doesn’t end the subscription you have through Apple. Cancel that first, in your iPhone’s Settings, under your name, Subscriptions. Everything else you bought locks.';
@@ -174,7 +174,8 @@ const asked=new URLSearchParams(location.search),back=asked.get('subscribed'),go
 const wait=async f=>{await join();for(let n=0;n<8&&!f();n++){await later(1500);mine=null;await look()}return f()};
 const thanks=(id,k,yes,soon)=>wait(()=>mine?.[k]).then(on=>say(id,on?yes:soon)).catch(e=>console.warn('leaderboard',e.message));
 const land=tab=>{if(location.search)history.replaceState(null,'',location.pathname);const b=$(tab);if(b&&!b.hasAttribute('aria-current'))b.click();if(from?.at&&from.tab==tab&&location.hash!=from.at)location.hash=from.at};
-if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! The daily leaderboards and every Arcade game are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
+if(back!=null&&from?.past){land('b-d');window.DZPAST.show(from.past);if(back=='1')thanks('pro','active','You’re in! Every past daily puzzle is open, and so are the leaderboards and every Arcade game.','Your subscription is on its way. Reload in a minute if it hasn’t opened.');else if(signed())join().then(flush).catch(()=>{})}
+else if(back!=null){const x=from?.tab=='b-extras';land(x?'b-extras':'b-d');if(x){if(back=='1')thanks('pro','active','You’re in! The daily leaderboards and every Arcade game are open.','Your subscription is on its way. Reload in a minute if it hasn’t opened.')}
   else{open();if(back=='1')wait(()=>mine?.active).then(on=>{note=on?'You’re in. Welcome to the leaderboard!':'Your subscription is on its way. Reload in a minute if it hasn’t opened.';draw()}).catch(()=>{})}}
 else if(got!=null){const game=Object.hasOwn(GAMES,got)?GAMES[got]:null;land(from?.tab||(game?'b-extras':'b-trad'));if(game)thanks(got,got,`Thank you! ${game} is unlocked, for good.`,`Thank you! ${game} is on its way. Reload in a minute if it hasn’t opened.`);
   else if(got=='1')thanks('trad','trad','Thank you! All 576 puzzles are unlocked, on every board and level, for good.','Thank you! Your puzzles are on their way. Reload in a minute if they haven’t opened.')}
