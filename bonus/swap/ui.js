@@ -51,7 +51,7 @@ function tapBox(k){const s=SQ[k];if(G().done)return;tip=null;sent=[];sel=-1;look
   if(!look)return intro();const m=missing(s);say(m.length?`This square has more than one ${list(twice(s))} and is missing ${list(m)}.`:'This square has 1 to 8, with no repeats.')}
 $('hint').onclick=()=>{const g=G(),h=findHint(g);if(!h)return;clear();tip=h;g.hints++;g.moved=true;draw();save();say(`${h.why} Swap yellow and orange.`,['Swap them',()=>swap(h.i,h.j)],['Not now',()=>{clear();draw();intro()}])};
 $('undo').onclick=()=>{const g=G(),p=g.log.pop();if(!p)return;clear();[g.val[p[0]],g.val[p[1]]]=[g.val[p[1]],g.val[p[0]]];sent=p;draw();say('That swap is undone, but it still counts.');save()};
-$('new').onclick=()=>{const g=G();g.done||!g.used?newBoard():say('Leave this puzzle and get a new one?',['New puzzle',newBoard],['Restart this one',again],['Keep playing',intro])};
+$('new').onclick=()=>{const g=G();g.done||!g.used?newBoard():say('Leave this puzzle and get a new one?',['New puzzle',newBoard],['Start this one over',again],['Keep playing',intro])};
 for(const b of 'jc')$('b-'+b).onclick=()=>go(b+S.cur[1]);for(const l of '1234')$('l'+l).onclick=()=>go(S.cur[0]+l);
 // A press that moves is a drag, any other is a tap. A second finger is a pinch and cancels it.
 let press=null;const svg=$('board'),ghost=$('ghost');

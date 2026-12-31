@@ -93,8 +93,10 @@ $('b-badges').onclick=()=>{const L=Object.keys(wins).sort().reverse(),n=streak()
   $('shelf').innerHTML=L.map(w=>{const[s,q]=String(wins[w]).split(':');return `<li><svg viewBox="0 0 140 140" role="img" aria-label="${+q?'With a gold star':'Badge'}">${badge(w,+q)}</svg><b>${boss(w)[0]}</b>${when(w)}<br>${mmss(+s||0)}</li>`}).join('');$('badges').showModal()};
 for(const k of['how','badges','won'])$(k+'-x').onclick=()=>$(k).close();
 $('won').addEventListener('close',()=>draw());
-$('b-how').onclick=()=>{$('restart').hidden=g.done||g.val.every((x,i)=>x==g.given[i]);$('how').showModal()};
-$('restart').onclick=()=>{$('how').close();change(()=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});say('Board cleared. Undo brings it back.')};
+$('b-how').onclick=()=>$('how').showModal();
+// Clears every entry and note. The time goes on, and Undo still brings the board back.
+$('restart').onclick=()=>{if(g.done)return;if(g.val.every((x,i)=>x==g.given[i])&&!g.notes.some(x=>x))return say('There’s nothing to erase yet.');
+  say('Erase all your entries and start over? The time keeps counting.','Start over',()=>{change(()=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});say('Board cleared. Undo brings it back.')})};
 {const s=SQ[0],d=DI.find(d=>!d.wrap),tri=(i,x,y,n)=>{const t=T[i];return `<path d="M${P(t.x-x,t.y-y)}L${P(t.x+t.dx-x,t.y-y)}L${P(t.x-x,t.y+t.dy-y)}Z" fill="${t.x%2?'#ffffff':'#a5e9ea'}" stroke="#13213f" stroke-width="4"/><text x="${(t.x+t.dx*.31-x)*100}" y="${(t.y+t.dy*.32-y)*100}">${n}</text>`};
  $('ex1').innerHTML=s.m.map((i,q)=>tri(i,s.x-1,s.y-1,[6,5,8,3,2,7,4,1][q])).join('')+'<rect x="88" y="88" width="24" height="24" fill="#13213f"/>';$('ex2').innerHTML=d.m.map((i,q)=>tri(i,d.x-1,d.y-1,[3,4,4,7][q])).join('')}
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();back()}return}if(e.altKey)return;
@@ -108,4 +110,4 @@ setInterval(()=>{if(document.hidden||document.querySelector('dialog[open]'))retu
   if(!g.done){g.sec++;if(g.sec%5==0)save();if(sel<0&&!said)tell()}},1000);
 addEventListener('pagehide',save);addEventListener('resize',fit);
 use(FIELD);build();open();fit();document.fonts?.ready.then(fit);
-if(!read('dezoito-boss-seen')){write('dezoito-boss-seen',1);$('restart').hidden=true;$('how').showModal()}
+if(!read('dezoito-boss-seen')){write('dezoito-boss-seen',1);$('how').showModal()}
