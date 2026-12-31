@@ -28,7 +28,8 @@ jobs:
         run: |
           [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ] || { echo "::error::The three App Store Connect secrets aren't all there."; exit 1; }
           (umask 077; printf '%s\n' "$KEY" > "$KEY_FILE")
-          echo "TEAM=$(node ios/apple.js "$STEP")" >> "$GITHUB_ENV"
+          TEAM=$(node ios/apple.js "$STEP") # on its own line, so that a failure stops the run
+          echo "TEAM=$TEAM" >> "$GITHUB_ENV"
       - name: Build
         if: inputs.step == 'upload'
         run: |
