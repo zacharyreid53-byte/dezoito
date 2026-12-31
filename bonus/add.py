@@ -1,6 +1,6 @@
 # Adds the Arcade page to a built page that already has Friends, and puts its games next to it.
 # The tab's name is NAME below; the code calls it extras. It takes the place of Freestyle in the menu and holds five things, each with its own unlock, and Swap, which is free:
-# Freeplay (Freestyle's new name; it comes with the monthly subscription), Climb, Beat the Bomb and Rokko (same subscription; Beat the Bomb has a free level), Minesweeper, Wild Sums and Color Dezoito (level 1 is
+# Freeplay (Freestyle's new name; it comes with the monthly subscription), Climb and Beat the Bomb (same subscription; Beat the Bomb has a free level), Minesweeper, Wild Sums and Color Dezoito (level 1 is
 # free to try) and Shaped Play (15 boards on a page of their own).
 # Usage: add.py index.html   (run it before payments/page/add.py)
 # window.DZPAID({free,mines,mystery,color,shapes}) or the unlock code opens them. Locked parts say "Coming soon", with no price, until
@@ -12,7 +12,7 @@ def sub(a,b):
     assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
 if 'id="extras"' in s: sys.exit(print('already has it'))
 NAME='Arcade';WILD='Wild Sums';PRICE='$1.99';MONTH='$2.99'   # WILD was called Mystery first, and its code name still is
-MEMBERS=['climb','bomb','rokko']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
+MEMBERS=['climb','bomb']   # games that come with the subscription: card x-<name>, buttons go-<name> and un-<name>, address #<name>
 
 s=s.replace('Freestyle','Freeplay')   # the word players see; code names are in small letters
 SHAPES=[('heart','Heart','Dezoito on a heart-shaped board'),('fish','Fish','Swimming left, with a wide tail'),('cat','Cat','Pointed ears and a pink nose'),
@@ -36,7 +36,7 @@ once=lambda k,name,text:row(k,img(k),name,text,ask(k,name)+f'<a id="go-{k}" clas
 group=lambda name,rows,price='':f'<div class="g"><h3>{name}</h3>'+(f'<small class="price"><span class="wait">Coming soon</span><span class="offer">{price}</span></small>' if price else '')+'</div><ul>'+''.join(rows)+'</ul>'
 extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Subscription',[
  row('free',SHUFFLE,'Freeplay','Endless new puzzles',f'<button id="b-free">{KEY}<span class="pl">Play</span></button>'),
- *[once(k,n,t) if k=='bomb' else row(k,img(k),n,t,ask(k,n)+KEY+f'<a id="go-{k}" class="go pl" href="bonus-{k}.html">Play</a>') for k,n,t in [('climb','Climb','Only three lives'),('bomb','Beat the Bomb','Race a burning fuse'),('rokko','Rokko','Hexagons, 1 to 6')]],
+ *[once(k,n,t) if k=='bomb' else row(k,img(k),n,t,ask(k,n)+KEY+f'<a id="go-{k}" class="go pl" href="bonus-{k}.html">Play</a>') for k,n,t in [('climb','Climb','Only three lives'),('bomb','Beat the Bomb','Race a burning fuse')]],
  once('mystery',WILD,'Every diamond differs'),
  once('mines','Minesweeper','Find mines by logic'),
  once('color','Color Dezoito','Colors, not numbers')],f'{MONTH} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button>'+group('Free',[
@@ -60,7 +60,7 @@ i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');
 sub("pals:'#friends'}","pals:'#friends',extras:'#extras',shaped:'#shaped-play'}")
 sub("$('b-pals').onclick=()=>page('pals');","$('b-pals').onclick=()=>page('pals');$('b-extras').onclick=$('sh-x').onclick=()=>page('extras');$('go-shapes').onclick=()=>page('shaped');")
 # What is open: noted for the game pages, which are pages of their own.
-sub("let paid={free:false,trad:false};","""let paid={free:false,trad:false,mines:false,mystery:false,color:false,shapes:false};const MEMBERS=[],owns=k=>!!(O.pro||paid[k]),opens=k=>canFree()||k=='rokko'&&owns('shapes'),noted={};   // Rokko was part of Shaped Play until 2026-12-30, so who bought that keeps it
+sub("let paid={free:false,trad:false};","""let paid={free:false,trad:false,mines:false,mystery:false,color:false,shapes:false};const MEMBERS=[],owns=k=>!!(O.pro||paid[k]),opens=k=>canFree(),noted={};
 function showExtras(){$('b-extras').toggleAttribute('aria-current',view()=='extras'||view()=='shaped'||!view()&&menu()=='free');for(const k of ['free',...MEMBERS])$('x-'+k).classList.toggle('locked',!opens(k));
   for(const k of ['free','mines','mystery','color','shapes']){const on=owns(k);if(on===noted[k])continue;noted[k]=on;if(k!='free')$('x-'+k).classList.toggle('locked',!on);try{on?localStorage.setItem(`dezoito-${k}-open`,'1'):localStorage.removeItem(`dezoito-${k}-open`)}catch{}
     if(k=='shapes'){$('shaped').classList.toggle('locked',!on);for(const a of $('sh-list').querySelectorAll('a'))a.setAttribute('aria-label',a.querySelector('b').textContent+(on?'':', locked'))}}}

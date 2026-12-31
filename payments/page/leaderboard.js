@@ -96,7 +96,7 @@ function offer(){const w=wins.last,first=trial(),won=!!w&&w.date==day&&!w.casual
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
-    el('p',{textContent:'You’ll also unlock past daily puzzles, Freeplay, Climb, Beat the Bomb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
+    el('p',{textContent:'You’ll also unlock past daily puzzles, Freeplay, Climb, Beat the Bomb, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
     ...shut('monthly')?instead():[btn(first?'Start my free trial':`Subscribe for ${costs('monthly',MONTH)} a month`,need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':signfirst())),again()]]}
 const WHY={casual:'You used help or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
