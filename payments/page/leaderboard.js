@@ -88,7 +88,7 @@ function offer(){const w=wins.last,first=trial(),won=!!w&&w.date==day&&!w.casual
   return[el('h3',{textContent:won?`${clock(w.sec)}. Is that the time to beat?`:'One puzzle. Everyone playing. Where do you land?'}),
     el('p',{textContent:won?'Everyone gets the same puzzle today, and the leaderboard knows exactly where you finished. Find out who you beat, and who you’re chasing tomorrow.':'Everyone gets the same puzzle each day, against the same clock. Solve it, see your rank the moment you finish, find out who you beat, and come back tomorrow to climb.'}),
     n>1?el('p',{className:'lb-n',textContent:`${n} players are on today’s leaderboard${mine&&won&&wins[day]?.ranked?', and you’re one of them':''}.`}):null,
-    el('p',{textContent:'You’ll also unlock Freeplay, Climb, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
+    el('p',{textContent:'You’ll also unlock Freeplay, Climb, Rokko, Minesweeper, Wild Sums, Shaped Play and Color Dezoito for as long as you subscribe.'}),
     ...shut('monthly')?instead():[btn(first?'Start my free trial':`Subscribe for ${costs('monthly','$1.99')} a month`,need('subscribe'),'lb-go'),
     fine(TERMS(first)+(user?'':signfirst())),again()]]}
 const WHY={casual:'You used help or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
@@ -156,7 +156,7 @@ function shops(){plans();codes();lose.hidden=!any();lose.textContent=mine?.apple
 if(HIDE){for(const e of document.querySelectorAll('.price,#un-every'))e.hidden=true;for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};
   new MutationObserver(plain).observe($('extras')?.parentNode||document.body,{subtree:true,attributes:true,attributeFilter:['aria-label']});plain()}
 // In the iPhone app they say Apple's price, or only that a game is locked while there is none. The page itself says dollars.
-if(IOS){const ITEM=b=>b.id=='b-free'||b.id=='un-climb'?'monthly':b.id=='un-all'?'shapes':b.id.slice(3),was=new Map(),tags=()=>{for(const b of document.querySelectorAll('button.un,#b-free')){const p=costs(ITEM(b)),o=b.querySelector('.offer');
+if(IOS){const ITEM=b=>['b-free','un-climb','un-rokko'].includes(b.id)?'monthly':b.id=='un-all'?'shapes':b.id.slice(3),was=new Map(),tags=()=>{for(const b of document.querySelectorAll('button.un,#b-free')){const p=costs(ITEM(b)),o=b.querySelector('.offer');
     if(o){if(!was.has(o))was.set(o,o.textContent);const t=p?was.get(o).replace(/\$[\d.]+/,()=>p):'Locked';if(o.textContent!=t)o.textContent=t}
     const a=b.getAttribute('aria-label')||'',g=!/ for /.test(a)&&!/, locked$/.test(a)?a:p?`Unlock ${b.dataset.name} for ${p}${ITEM(b)=='monthly'?' a month':''}`:b.dataset.name+', locked';if(b.classList.contains('un')&&g!=a)b.setAttribute('aria-label',g)}
     // A group's heading says one price for all its games, or none if Apple's differ.
