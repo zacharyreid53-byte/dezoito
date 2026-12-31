@@ -32,6 +32,24 @@ final class StorePictures: XCTestCase {
         XCTAssertTrue(there.exists, name + " didn't open")
     }
 
+    /// Scrolls until the thing is clear of the bar at the bottom, then taps it.
+    func press(_ thing: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where !thing.isHittable {
+            if thing.frame.midY > app.frame.midY { app.swipeUp(velocity: .slow) } else { app.swipeDown(velocity: .slow) }
+            sleep(1)
+        }
+        thing.tap()
+    }
+
+    /// The free games in the Arcade all say Play free, so look for the one beside the name.
+    func playFree(_ game: String, in app: XCUIApplication) {
+        let name = app.webViews.staticTexts[game].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 20), game + " is missing")
+        let links = app.webViews.links.matching(identifier: "Play free")
+        guard let link = links.allElementsBoundByIndex.first(where: { abs($0.frame.midY - name.frame.midY) < 30 }) else { return XCTFail("no Play free beside " + game) }
+        press(link, in: app)
+    }
+
     func shot(_ name: String) {
         sleep(2)
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -43,7 +61,7 @@ final class StorePictures: XCTestCase {
     func tap(_ label: String) {
         let thing = app.webViews.descendants(matching: .any)[label].firstMatch
         XCTAssertTrue(thing.waitForExistence(timeout: 20), label + " is missing")
-        thing.tap()
+        press(thing, in: app)
     }
 
     func test1Game() {
@@ -58,7 +76,7 @@ final class StorePictures: XCTestCase {
         section("Arcade", shows: "Boss Board", in: app)
         XCTAssertTrue(app.webViews.descendants(matching: .any)["Unlock Shaped Play for $1.99"].firstMatch.waitForExistence(timeout: 60), "Apple's price is missing")
         shot("store-3-arcade")
-        app.webViews.links["Play free"].firstMatch.tap()
+        playFree("Swap", in: app)
         sleep(3)
         tap("Done") // the rules, shown the first time
         shot("store-4-swap")
