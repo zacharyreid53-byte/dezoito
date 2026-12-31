@@ -10,7 +10,7 @@ Open since December 29, 2026. tools/collect.sh adds the page part when the site 
 - update.sh: puts a changed server online with the key it already has.
 - codes.sh: allows one owner's redeem code. The owner's account then makes codes for others in the game. A code works once and opens everything; the database only holds its scrambled form.
 
-functions/engine.js is a copy of the game's puzzle generator. If the generator changes, copy it here and deploy, or every daily result is refused. The site's address and the $4.99 and $1.99 prices are in functions/.env.dezoito; with a custom domain, put it first in SITES. The prices shown to players are in page/leaderboard.js.
+functions/engine.js is a copy of the game's puzzle generator. If the generator changes, copy it here and deploy, or every daily result is refused. The site's address and the $4.99 and $1.99 prices are in functions/.env.dezoito; with a custom domain, put it first in SITES. The prices shown to players are in page/leaderboard.js. The subscription is $2.99 a month (PRICE in functions/index.js, MONTH in page/leaderboard.js and bonus/add.py, index.html, terms.html); who subscribed at $1.99, before December 31, 2026, keeps that price.
 
 ## The private test
 1. Daily, See where you rank, Start my free trial. The leaderboard and Freeplay open. Puzzle 3 stays locked.
