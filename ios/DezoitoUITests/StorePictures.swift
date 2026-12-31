@@ -96,6 +96,7 @@ final class StorePictures: XCTestCase {
         tap("Done")
         section("Arcade", shows: "Boss Board", in: app)
         tap("Unlock Shaped Play for $1.99")
+        XCTAssertTrue(app.webViews.buttons["Done"].waitForExistence(timeout: 20), "the window didn't open") // a busy build machine draws it late
         shot("sale-shapes")
         tap("Done")
         tap("Unlock every game")
