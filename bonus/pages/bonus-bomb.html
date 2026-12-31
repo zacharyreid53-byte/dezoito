@@ -29,7 +29,7 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 #pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#size{grid-template-columns:1fr 1fr}#lv{grid-template-columns:repeat(4,1fr)}
 #plate{background:linear-gradient(140deg,#ffffff24,#ffffff0d 45%,#ffffff14),#08244ea6;border:1px solid #ffffff59;border-radius:22px;padding:3px;touch-action:pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #board{display:block;width:100%;-webkit-tap-highlight-color:transparent}
-.cell{cursor:pointer;outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e6f1fd}.cell.lock path{fill:#afbdd4}.cell.lock.alt path{fill:#a3b3cd}
+.cell{outline:0}.cell path{fill:#ffffff}.cell.alt path{fill:#e6f1fd}.cell.lock path{fill:#afbdd4}.cell.lock.alt path{fill:#a3b3cd}
 .cell.ok path{fill:#aeeccb}.cell.lock.ok path{fill:#7cc49f}
 .cell.near path{fill:#fff3b8}.cell.lock.near path{fill:#dccb82}.cell.pick path,.cell.over path{fill:var(--lemon)!important}.cell.aim path{fill:#ffab7a!important}.cell:focus-visible path{fill:var(--lemon)}
 .cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);pointer-events:none;fill:#1747a0}.cell.lock{cursor:default}.cell.lock text{fill:var(--ink)}
@@ -46,8 +46,8 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 .shake{animation:shake .45s}@keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,4px)}}
 #lives b{color:#ff8fa6;font-weight:700}#lives i{color:#ffffff45;font-style:normal}#lives{letter-spacing:2px;font-size:22px!important}
 #fuse{display:flex;align-items:center;gap:0;height:36px;padding:0 10px 0 4px;background:var(--well);border-radius:14px;box-shadow:inset 0 0 0 1px #ffffff40}#fuse svg{flex:none;width:32px;height:32px}#track{flex:1;margin:0 14px 0 -4px;height:8px}#rope{position:relative;height:8px;border-radius:4px;background:repeating-linear-gradient(110deg,#e9c48a 0 7px,#b98646 7px 11px)}
-#rope::after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:radial-gradient(#fff 15%,#ffd83d 40%,#ff7a59 65%,#ff7a5900 72%)}#secs{width:36px;text-align:right;font:700 26px/1 var(--hand);font-variant-numeric:tabular-nums}.panic #fuse{background:#a3140f}
-#nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#nums button{padding:2px;min-height:48px}#nums [data-n]{background:#ffffffeb;color:#1747a0;font:700 26px/1 var(--hand);box-shadow:none}#nums [data-n]:active{background:var(--lemon)}#nums button:disabled{opacity:.45}
+#rope::after{content:"";position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:radial-gradient(#fff 15%,#ffd83d 40%,#ff7a59 65%,#ff7a5900 72%)}#secs{width:46px;text-align:right;font:700 26px/1 var(--hand);font-variant-numeric:tabular-nums}.panic #fuse{background:#a3140f}
+#nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#nums button{padding:2px;min-height:48px}#nums [data-n]{background:#ffffffeb;color:#1747a0;font:700 26px/1 var(--hand);box-shadow:none}#nums [data-n]:active{background:var(--lemon)}#pause{grid-column:span 2}
 #sound svg{display:block;margin:auto}#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}.tops{display:flex;gap:8px;margin-left:8px}.tops button{width:44px;padding:0}
 #msg{min-height:58px;background:var(--well);border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff2e;padding:7px 12px;margin:0;display:flex;align-items:center;font-size:15px;line-height:1.3}
 .playing #pick,body:not(.playing) #nums{display:none}.bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;padding:0 6px}.bar span{font:700 16px/1.2 var(--hand);font-variant-numeric:tabular-nums;white-space:nowrap}h1{white-space:nowrap;font-size:clamp(17px,calc((100vw - 182px)*.13),27px)}@media(max-width:360px){#msg{font-size:14px;line-height:1.25;padding:5px 10px}.bar span{font-size:14px}}
@@ -67,7 +67,7 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div class="bar"><span id="lives" role="img"></span><span id="hits"></span><span id="togo"></span><span id="time" aria-label="Time"></span></div>
 <div id="fuse"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div id="track"><div id="rope"></div></div><span id="secs" role="timer"></span></div>
 <div id="plate"><svg id="board" role="group" aria-label="Board"></svg><div id="cover"><div class="card"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="-27" r="8" fill="#ffd83d" stroke="#ff7a59" stroke-width="4"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h2 id="c-title"></h2><p id="c-text"></p><button id="c-go"></button><div class="two"><button id="c-again">Restart</button><button id="c-new"></button></div></div></div></div>
-<div id="nums"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button id="erase">Erase</button><button id="pause">Pause</button></div>
+<div id="nums"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button id="pause">Pause</button></div>
 <p id="msg" role="status"></p>
 </main>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
@@ -76,8 +76,8 @@ dialog p{margin:12px 0}dialog svg{width:112px;flex:none}.ex{display:flex;gap:14p
 <div class="ex"><svg class="b" viewBox="-34 -42 76 72" aria-hidden="true"><path d="M9 -17Q14 -31 25 -27" fill="none" stroke="#b98646" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="-27" r="8" fill="#ffd83d" stroke="#ff7a59" stroke-width="4"/><circle r="24" fill="#13213f" stroke="#fff" stroke-width="4"/><path d="M-14 -5A15 15 0 0 1 -4 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><p>A bomb lands on a random cell. Work out its number before the fuse burns down. Then the next bomb lands somewhere else. Fill the whole board to win.</p></div>
 <p><b>The numbers work as in Traditional.</b> Each square has 8 cells with 1 to 8, no repeats. Each diamond has 4 cells that add up to 18. A half-diamond on the edge wraps around to join the one straight across.</p>
 <p><b>A wrong number</b> burns 10 seconds off the fuse. If the bomb goes off, you lose 1 of your 3 lives and the number is filled in.</p>
-<p><b>You can fill in other cells too</b>, and from level 2 you sometimes have to before the bomb makes sense. Those are only checked once the board is full.</p>
-<p>Every bomb can be solved by logic, with no guessing. Fuses get shorter as the board fills.</p>
+<p><b>Every bomb’s number follows from the numbers already on the board</b>, with no guessing. It is the last cell of a diamond, the only number left for its cell, or a number with no other place in a square. On levels 1 and 2, an outline shows where to look.</p>
+<p>The harder a bomb is to work out, the longer its fuse. Fuses get a little shorter as the board fills.</p>
 <button id="how-x">Done</button></dialog>
 <script>{
 // Board geometry. Unit cells (c,r) on a 2h x 2h grid with the corners cut off (h=3 junior, h=4 classic and XL).
@@ -166,30 +166,30 @@ function generate(level){const[lo,hi,cap]=LV[level];for(let tries=0;;tries++){
   for(const i of cells){if(n<=goal&&(n<=lo||!easy()))break;take(i)}
   if(n>=lo&&n<=hi&&(tries>3||!easy()))return{level,given:g,sol}}}
 
-// Beat the Bomb: a normal Dezoito puzzle where one random empty cell at a time holds a bomb.
-// REACH is how many steps of logic away a bomb may land. FUSE is [seconds for one step, extra for each further step].
-const REACH=[,1,2,3,4],FUSE=[,[40,20],[40,20],[35,20],[30,15]],CUT=10,LIVES=3;
+// Beat the Bomb: a normal Dezoito puzzle where one random empty cell at a time holds a bomb. Only the bomb's cell can be filled,
+// so every number on the board is right, and a bomb lands only where its number follows in one step from what is there to see.
+// GIVEN: fewest and most numbers at the start, by board and level. TIME: seconds by the kind of step (see ready), the hardest
+// longest. PACE: what is left of that on each level.
+const GIVEN={j:[,[32,34],[29,31],[26,28],[23,25]],c:[,[43,46],[40,42],[37,39],[34,36]]},TIME=[,50,70,100],PACE=[,1,1,.9,.8],CUT=10,LIVES=3;
 const sum=(v,d)=>d.m.reduce((a,i)=>a+v[i],0);
-// Every number that follows in one step from the known ones (0 is unknown): Map of cell -> {n,why}.
-function ready(v){const o=new Map(),C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,255)),add=(i,n,why)=>{if(!o.has(i))o.set(i,{n,why})};
-  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const s=sum(v,d);add(e[0],18-s,`The rest of its diamond adds up to ${s}, and ${18-s} more makes 18.`)}}
-  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)add(w[0],n,`It was the only place left for a ${n} in one of its squares.`)}
-  C.forEach((m,i)=>{if(!v[i]&&bits(m)==1)add(i,low(m),'Its squares already had every other number.')});
+// Every number that follows in one step from the ones on the board (0 is empty): Map of cell -> {n,k,why,in}. in: the squares or the diamond that show it.
+// k, the kind of step: 1 the last cell of a diamond, 2 every other number is in its squares already, 3 the only place for a number in a square.
+function ready(v){const o=new Map(),C=v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,255)),add=(i,x)=>{if(!o.has(i))o.set(i,x)};
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const s=sum(v,d);add(e[0],{n:18-s,k:1,in:[d],why:`The rest of its diamond adds up to ${s}, and ${18-s} more makes 18.`})}}
+  C.forEach((m,i)=>{if(!v[i]&&bits(m)==1){const q=T[i].sq.map(s=>SQ[s]);add(i,{n:low(m),k:2,in:q,why:q.length>1?'Its squares already had every other number.':'Its square already had every other number.'})}});
+  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)add(w[0],{n,k:3,in:[s],why:`In the outlined square, no other cell could be a ${n}.`})}
   return o}
-// How many steps of logic each empty cell is from the known numbers, and the number logic gives there.
-// When nothing follows in one step, the diamond totals, pairs and triples come in, and that counts as two.
-function steps(known,tier){const v=known.slice(),out=new Map();
-  for(let d=1;v.includes(0);d++){let r=ready(v);
-    if(!r.size){d++;const C=masks(v);r=new Map();
-      for(let t=0;t<200&&!r.size;t++){let k=singles(C);if(!k)k=sums(C);if(!k&&tier>2)k=subsets(C);C.forEach((m,i)=>{if(!v[i]&&bits(m)==1)r.set(i,{n:low(m)})});if(k<=0)break}
-      if(!r.size)return out}
-    r.forEach((s,i)=>{v[i]=s.n;out.set(i,{n:s.n,d})})}
-  return out}
-// A random empty cell within the level's reach, or the nearest one if none is. Only right numbers count as known.
-function aim(g,level){const s=steps(g.val.map((n,i)=>n==g.sol[i]?n:0),TIER[level]),e=[...s].filter(([i])=>!g.val[i]);if(!e.length)return null;
-  const m=Math.max(REACH[level],Math.min(...e.map(([,x])=>x.d))),c=e.filter(([,x])=>x.d<=m),[i,x]=c[rnd()*c.length|0];return{i,d:x.d,n:x.n}}
-// Fuses get shorter as the board fills, down to 65% for the last bomb.
-const fuse=(level,d,part)=>Math.round((FUSE[level][0]+FUSE[level][1]*(d-1))*(1-.35*part));
+// Where a bomb may land: anywhere a step works, and on level 1 only with the two easier kinds.
+const spots=(v,level)=>[...ready(v)].filter(([,x])=>level>1||x.k<3);
+// Whether the board can be filled to the end one such step at a time.
+function open(v,level){v=v.slice();for(;;){const r=spots(v,level);if(!r.length)return!v.includes(0);for(const[i,x]of r)v[i]=x.n}}
+function bombPuzzle(board,level){const[lo,hi]=GIVEN[board][level];for(;;){const sol=randomSolution(),g=sol.slice(),goal=lo+(rnd()*(hi-lo+1)|0);let n=g.length;
+  for(const i of shuffle(sol.map((_,i)=>i))){if(n<=goal)break;g[i]=0;if(open(g,level))n--;else g[i]=sol[i]}
+  if(n<=hi)return{given:g,sol}}}
+// A random cell for the next bomb. Null only for a puzzle made before 2026-12-31, which could need more than one step.
+function aim(v,level){let c=spots(v,level);if(!c.length)c=[...ready(v)];if(!c.length)return null;const[i,x]=c[rnd()*c.length|0];return{i,...x}}
+// Fuses get shorter as the board fills, down to 80% for the last bomb.
+const fuse=(level,k,part)=>Math.round(TIME[k]*PACE[level]*(1-.2*part));
 // Winning confetti: triangles, diamonds and strips in the game's colours, fired from both sides, then gone.
 let party=0;
 function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
@@ -207,22 +207,25 @@ function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getCon
   party=requestAnimationFrame(frame)}
 function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
 const $=id=>document.getElementById(id),KEY='dezoito-bomb-v1',KEY2='dezoito-bomb-best';
-// One game per board and level. at: 0 yours to fill, 1 given, 2 defused, 3 exploded. stage: ready, play, pause, won, over.
+// One game per board and level. at: 0 empty, 1 given, 2 defused, 3 exploded. stage: ready, play, pause, won, over.
 // The records and the sound switch have a key of their own, because the Arcade record replaces S when a game comes from the player's account.
-let S={cur:'j1',seen:false,games:{}},M={sound:true,best:{}},sel=-1,wait=0,bad=-1;
+let S={cur:'j1',seen:false,games:{}},M={sound:true,best:{}},wait=0,bad=-1,shown=[];   // shown: what gave the number of the bomb that just went off
+
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.games)S=o;const m=JSON.parse(localStorage.getItem(KEY2));if(m&&m.best)M=m}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},keep=()=>{try{localStorage.setItem(KEY2,JSON.stringify(M))}catch{}},G=()=>S.games[S.cur],lv=()=>+S.cur[1];
-function deal(){const p=generate(lv());S.games[S.cur]={given:p.given,sol:p.sol};fresh()}
-function fresh(){const g=G();Object.assign(g,{val:g.given.slice(),at:g.given.map(n=>n?1:0),bomb:-1,left:0,max:1,lives:LIVES,hits:0,ms:0,sec:0,moved:false,done:false,stage:'ready'})}
+function deal(){const p=bombPuzzle(S.cur[0],lv());S.games[S.cur]={given:p.given,sol:p.sol};fresh()}
+function fresh(){const g=G();Object.assign(g,{val:g.given.slice(),at:g.given.map(n=>n?1:0),bomb:-1,left:0,max:1,lives:LIVES,hits:0,ms:0,sec:0,moved:false,done:false,v:2,stage:'ready'})}
+// Games from before 2026-12-31 (no v): players could fill in other cells, and bombs could need those. Those numbers come off and a new bomb lands.
+function mend(g){if(g.v==2)return;g.v=2;g.val=g.val.map((n,i)=>g.at[i]?n:0);if(!over(g)){g.bomb=-1;g.left=0}}
 // Only Junior level 1 is free. The rest comes with the subscription; the main page notes here whether it is open.
 let OWNED;try{OWNED=localStorage.getItem('dezoito-free-open')=='1'}catch{}document.documentElement.classList.toggle('trial',!OWNED);
 $('trial-x').onclick=()=>$('trial').close();$('trial-go').onclick=()=>{location.href='./#bomb'};
-function go(k){if(!OWNED&&k!='j1')return $('trial').showModal();S.cur=k;use(k[0]=='j'?JUNIOR:CLASSIC);if(!G())deal();if(G().stage=='play')G().stage='pause';reset()}
-function reset(){sel=G().bomb;wait=0;bad=-1;calm();build();draw();intro();save()}
+function go(k){if(!OWNED&&k!='j1')return $('trial').showModal();S.cur=k;use(k[0]=='j'?JUNIOR:CLASSIC);if(!G())deal();mend(G());if(G().stage=='play')G().stage='pause';reset()}
+function reset(){wait=0;shown=[];bad=-1;calm();build();draw();intro();save()}
 const P=(x,y)=>x*100+' '+y*100,tri=t=>`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z`,mid=t=>[(t.x+t.dx*.31)*100,(t.y+t.dy*.32)*100];
 let cells=[];
 function build(){const N=HALF*200;$('board').setAttribute('viewBox',`-8 -8 ${N+16} ${N+16}`);
-  $('board').innerHTML=T.map((t,i)=>`<g class="cell${t.x%2?' alt':''}" data-i="${i}" role="button" tabindex="${i?-1:0}"><path d="${tri(t)}"/><text x="${mid(t)[0]}" y="${mid(t)[1]}"></text></g>`).join('')
+  $('board').innerHTML=T.map((t,i)=>`<g class="cell${t.x%2?' alt':''}" data-i="${i}" role="img"><path d="${tri(t)}"/><text x="${mid(t)[0]}" y="${mid(t)[1]}"></text></g>`).join('')
    +`<path class="lines" d="${T.map(tri).join('')}"/><path id="ring" class="lines"/>`+SQ.map(s=>`<rect class="box" x="${s.x*100-17}" y="${s.y*100-17}" width="34" height="34" rx="4"/>`).join('')
    +'<g id="bomb" hidden><g><path class="wick" d="M15 -9Q24 -17 34 -13"/><circle class="spark" cx="36" cy="-13" r="6"/><circle r="20"/><path class="shine" d="M-12 -4A13 13 0 0 1 -4 -12"/></g></g><g id="burst"></g>';
   cells=[...$('board').querySelectorAll('.cell')]}
@@ -230,16 +233,16 @@ function build(){const N=HALF*200;$('board').setAttribute('viewBox',`-8 -8 ${N+1
 const diamond=d=>d.m.map(i=>{const t=T[i],e=2*HALF;return`M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`+(t.y%e?'':`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}`)+(t.x%e?'':`M${P(t.x,t.y)}L${P(t.x,t.y+t.dy)}`)}).join('');
 const clock=s=>{return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const over=g=>g.stage=='won'||g.stage=='over';
-function draw(){const g=G(),live=g.stage=='play',show=live||over(g),near=live&&sel>=0?DI[T[sel].di]:null;
+function draw(){const g=G(),live=g.stage=='play',show=live||over(g),near=!live?[]:g.bomb>=0?lv()<3?ready(g.val).get(g.bomb)?.in||[]:[DI[T[g.bomb].di],...T[g.bomb].sq.map(s=>SQ[s])]:shown,ring=live&&(g.bomb<0||lv()<3)?near:[],lit=new Set(near.flatMap(x=>x.m));
   document.body.classList.toggle('playing',live);$('plate').classList.toggle('veiled',!show);
-  cells.forEach((e,i)=>{const c=e.classList,t=T[i],b=live&&i==g.bomb;c.toggle('lock',g.at[i]==1);c.toggle('ok',g.at[i]==2);c.toggle('burnt',g.at[i]==3);c.toggle('near',!!near&&near.m.includes(i));c.toggle('pick',live&&i==sel);c.toggle('hot',b);c.toggle('no',i==bad);
+  cells.forEach((e,i)=>{const c=e.classList,t=T[i],b=live&&i==g.bomb;c.toggle('lock',g.at[i]==1);c.toggle('ok',g.at[i]==2);c.toggle('burnt',g.at[i]==3);c.toggle('near',lit.has(i));c.toggle('hot',b);c.toggle('no',i==bad);
     e.lastChild.textContent=show&&g.val[i]||'';e.setAttribute('aria-label',`${b?'Bomb':show?g.val[i]||'Empty':'Hidden'}${g.at[i]==2?', defused':g.at[i]==3?', exploded':''}, row ${t.r+1}, column ${t.c+1}`)});
-  $('ring').setAttribute('d',near?diamond(near):'');
+  $('ring').setAttribute('d',ring.map(x=>'wrap'in x?diamond(x):`M${P(x.x-1,x.y-1)}h200v200h-200Z`).join(''));
   const b=$('bomb'),on=live&&g.bomb>=0;b.toggleAttribute('hidden',!on);if(on){const t=T[g.bomb];b.setAttribute('transform',`translate(${(t.x+t.dx*.28)*100} ${(t.y+t.dy*.28)*100}) scale(${t.dx} ${t.dy})`)}
   $('lives').innerHTML='<b>'+'♥'.repeat(g.lives)+'</b><i>'+'♥'.repeat(LIVES-g.lives)+'</i>';$('lives').setAttribute('aria-label',`${g.lives} of ${LIVES} lives left`);
   $('hits').textContent=`Defused: ${g.hits}`;$('togo').textContent=`To fill: ${g.val.filter(n=>!n).length}`;
   for(const x of 'jc')$('b-'+x).setAttribute('aria-pressed',x==S.cur[0]);for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==S.cur[1]);
-  $('sound').setAttribute('aria-pressed',M.sound);$('sound').setAttribute('aria-label','Sound '+(M.sound?'on':'off'));$('erase').disabled=!(live&&sel>=0&&sel!=g.bomb&&!g.at[sel]&&g.val[sel]);
+  $('sound').setAttribute('aria-pressed',M.sound);$('sound').setAttribute('aria-label','Sound '+(M.sound?'on':'off'));
   cover();tick()}
 function tick(){const g=G(),s=Math.ceil(g.left/1000),on=g.stage=='play'&&g.bomb>=0;$('secs').textContent=on?s:'';$('rope').style.width=(on||g.stage=='pause'&&g.bomb>=0?Math.max(0,g.left/g.max*100):g.stage=='ready'?100:0)+'%';
   document.body.classList.toggle('panic',on&&s<=10);$('time').textContent=clock(g.sec)}
@@ -253,34 +256,27 @@ function cover(){const g=G(),b=M.best[S.cur],c=$('cover');c.hidden=g.stage=='pla
 function intro(){const g=G();say(g.stage=='ready'?'Solve the cell with the bomb before its fuse burns down. Then the next one lands.':g.stage=='pause'?'The numbers stay hidden while the clock is stopped.':g.stage=='won'?'The whole board is right.':g.stage=='over'?'Trying again puts the same puzzle back, with bombs in new places.':'')}
 // Sound: short beeps made in the page. Browsers allow them only after a tap, and Start is one.
 let au=null;function beep(f,len=.08,type='square',vol=.05,to=f){if(!M.sound)return;try{au=au||new(window.AudioContext||window.webkitAudioContext)();au.resume();const o=au.createOscillator(),v=au.createGain(),t=au.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(v).connect(au.destination);o.start(t);o.stop(t+len)}catch{}}
-// The next bomb. With the board full, wrong numbers finally show: they come off and get the bombs. None wrong is a win.
-function land(){const g=G();
-  if(!g.val.includes(0)){const w=g.val.map((n,i)=>i).filter(i=>g.val[i]!=g.sol[i]);if(!w.length)return win();for(const i of w)g.val[i]=0;say(`The board is full, but ${w.length==1?'1 of your numbers was wrong. It’s':w.length+' of your numbers were wrong. They’re'} off the board, and here comes the bomb.`)}
-  const a=aim(g,lv()),all=g.given.filter(n=>!n).length;g.bomb=a.i;g.max=g.left=1000*fuse(lv(),a.d,1-g.val.filter(n=>!n).length/all);sel=a.i;bad=-1;beep(330,.12,'triangle',.12,660);draw();save()}
-function win(){const g=G(),b=M.best[S.cur];g.stage='won';g.done=true;g.record=!b||g.lives>b.lives||g.lives==b.lives&&g.sec<b.sec;if(g.record)M.best[S.cur]={lives:g.lives,sec:g.sec};keep();sel=-1;draw();intro();confetti();[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.18,'triangle',.14),k*110));save()}
+// The next bomb. An old puzzle can have no fair place for one: then the game fills in a cell itself until it does.
+function land(){const g=G();let a;if(!g.val.includes(0))return win();
+  while(!(a=aim(g.val,lv()))){const e=g.val.map((n,i)=>i).filter(i=>!g.val[i]),i=e[Math.random()*e.length|0];g.val[i]=g.sol[i];g.at[i]=1;if(e.length<2)return win()}
+  const all=g.given.filter(n=>!n).length;g.bomb=a.i;g.max=g.left=1000*fuse(lv(),a.k,1-g.val.filter(n=>!n).length/all);shown=[];bad=-1;beep(330,.12,'triangle',.12,660);draw();save()}
+function win(){const g=G(),b=M.best[S.cur];g.stage='won';g.done=true;g.record=!b||g.lives>b.lives||g.lives==b.lives&&g.sec<b.sec;if(g.record)M.best[S.cur]={lives:g.lives,sec:g.sec};keep();draw();intro();confetti();[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.18,'triangle',.14),k*110));save()}
 function flash(i,boom){const t=T[i],[x,y]=mid(t),n=boom?14:8,r=boom?190:80;$('burst').innerHTML=Array.from({length:n},(_,k)=>{const a=k/n*6.283+.2,d=r*(k%2?1:.65);return`<path d="M-9 8L9 8L0 -10Z" fill="${boom?['#ffd83d','#ff7a59','#e0245e'][k%3]:['#ffd83d','#0b7a55'][k%2]}" style="transform:translate(${x}px,${y}px);--x:${x+Math.cos(a)*d}px;--y:${y+Math.sin(a)*d}px"/>`}).join('');
   if(boom){const p=$('plate');p.classList.remove('shake');p.getBoundingClientRect();p.classList.add('shake')}}
-function boom(){const g=G(),i=g.bomb,k=ready(g.val.map((n,j)=>n==g.sol[j]?n:0)).get(i);g.val[i]=g.sol[i];g.at[i]=3;g.lives--;g.bomb=-1;g.left=0;sel=-1;bad=-1;beep(160,.7,'sawtooth',.22,30);flash(i,true);
+function boom(){const g=G(),i=g.bomb,k=ready(g.val).get(i);shown=k?.in||[];g.val[i]=g.sol[i];g.at[i]=3;g.lives--;g.bomb=-1;g.left=0;bad=-1;beep(160,.7,'sawtooth',.22,30);flash(i,true);
   if(!g.lives){g.stage='over';draw();intro();return save()}
-  say(`Boom! It was ${g.sol[i]}. ${k&&k.why||'It needed another number near it first.'}`);wait=3200;draw();save()}
-function put(n){const g=G();if(g.stage!='play')return;if(sel<0)return say('Tap an empty cell first.');const i=sel;if(g.at[i])return;
-  if(i!=g.bomb){g.val[i]=g.val[i]==n?0:n;beep(440,.04,'triangle',.06);if(!g.val.includes(0))land();else draw();return save()}
-  if(n==g.sol[i]){g.val[i]=n;g.at[i]=2;g.hits++;g.bomb=-1;sel=-1;wait=650;beep(700,.16,'triangle',.14,1200);flash(i);say(`Defused with ${many(Math.ceil(g.left/1000),'second')} to spare.`);g.left=0;draw();return save()}
+  say(`Boom! It was ${g.sol[i]}. ${k?.why||''}`);wait=4200;draw();save()}
+function put(n){const g=G(),i=g.bomb;if(g.stage!='play'||i<0)return;
+  if(n==g.sol[i]){g.val[i]=n;g.at[i]=2;g.hits++;g.bomb=-1;wait=650;beep(700,.16,'triangle',.14,1200);flash(i);say(`Defused with ${many(Math.ceil(g.left/1000),'second')} to spare.`);g.left=0;draw();return save()}
   g.left-=CUT*1000;beep(120,.2,'sawtooth',.12);if(g.left<=0)return boom();bad=i;say(`Not ${n}. That burned ${CUT} seconds off the fuse.`);draw();setTimeout(()=>{if(bad==i){bad=-1;cells[i]?.classList.remove('no')}},450);save()}
-function tap(i){const g=G();if(g.stage!='play')return;sel=g.at[i]?(g.bomb>=0?g.bomb:-1):i;draw()}
 function start(){const g=G();if(g.stage=='won'){deal();return reset()}if(g.stage=='over'){fresh();calm()}
-  g.stage='play';g.moved=true;last=performance.now();sel=g.bomb;say(lv()==1?'Work out the bomb’s number and tap it.':'If the bomb isn’t clear yet, fill in other cells first.');if(g.bomb<0)land();else draw();save()}
+  g.stage='play';g.moved=true;last=performance.now();say(lv()<3?'Work out the bomb’s number and tap it. The outline shows where to look.':'Work out the bomb’s number and tap it. Its diamond and squares are yellow.');if(g.bomb<0)land();else draw();save()}
 function pause(){if(G().stage!='play')return;G().stage='pause';draw();intro();save()}
 $('c-go').onclick=start;$('c-new').onclick=()=>{deal();reset()};$('c-again').onclick=()=>{fresh();reset()};$('pause').onclick=pause;
-$('erase').onclick=()=>{const g=G();if(g.stage=='play'&&sel>=0&&sel!=g.bomb&&!g.at[sel]){g.val[sel]=0;draw();save()}};
 $('sound').onclick=()=>{M.sound=!M.sound;draw();keep();beep(660,.08,'triangle',.12)};
 $('nums').onclick=e=>{const b=e.target.closest('[data-n]');if(b)put(+b.dataset.n)};
 for(const b of 'jc')$('b-'+b).onclick=()=>go(b+S.cur[1]);for(const l of '1234')$('l'+l).onclick=()=>go(S.cur[0]+l);
-$('board').onclick=e=>{const c=e.target.closest('.cell');if(c)tap(+c.dataset.i)};
-addEventListener('keydown',e=>{if($('how').open||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.target.closest?.('.cell'),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-  if(/^[1-8]$/.test(e.key))put(+e.key);else if(e.key=='Backspace'||e.key=='Delete')$('erase').click();else if(e.key=='Escape')pause();
-  else if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();tap(+c.dataset.i)}
-  else if(d&&G().stage=='play'&&(c||e.target==document.body)){e.preventDefault();const i=c?+c.dataset.i:Math.max(sel,0),[x,y]=mid(T[i]);let w=-1,b=1e9;T.forEach((t,j)=>{const[a,q]=mid(t),f=(a-x)*d[0]+(q-y)*d[1],o=Math.abs((a-x)*d[1])+Math.abs((q-y)*d[0]);if(f>15&&f+2*o<b){b=f+2*o;w=j}});if(w>=0){cells[i].tabIndex=-1;cells[w].tabIndex=0;cells[w].focus();if(!G().at[w])tap(w)}}});
+addEventListener('keydown',e=>{if($('how').open||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-8]$/.test(e.key))put(+e.key);else if(e.key=='Escape')pause()});
 // The clock. It stops when the game is paused, hidden or left; the fuse also rests between bombs.
 let last=performance.now(),beat=0;
 setInterval(()=>{const now=performance.now(),d=Math.min(now-last,1000);last=now;const g=G();if(g.stage!='play'||$('how').open)return;g.ms+=d;g.sec=g.ms/1000|0;
