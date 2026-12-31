@@ -2,11 +2,12 @@
 # Needs three repository secrets from an App Store Connect key with the Admin role: ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY (the whole .p8 file).
 #   step "register": the first time, before the app exists in App Store Connect. It only registers app.web.dezoito with Apple.
 #   step "upload": builds the app and sends it.
+#   step "pictures": puts the pictures in ios/store on the App Store page and on each thing for sale.
 name: TestFlight
 on:
   workflow_dispatch:
     inputs:
-      step: { type: choice, options: [upload, register], default: upload }
+      step: { type: choice, options: [upload, pictures, register], default: upload }
 permissions:
   contents: read
 concurrency: testflight
@@ -30,6 +31,9 @@ jobs:
           (umask 077; printf '%s\n' "$KEY" > "$KEY_FILE")
           TEAM=$(node ios/apple.js "$STEP") # on its own line, so that a failure stops the run
           echo "TEAM=$TEAM" >> "$GITHUB_ENV"
+      - name: Pictures
+        if: inputs.step == 'pictures'
+        run: node ios/pictures.js
       - name: Build
         if: inputs.step == 'upload'
         run: |
