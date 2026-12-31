@@ -23,9 +23,10 @@ async function sure(f){for(let n=0;;n++)try{return await f()}catch(e){if(e.statu
 function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;known=true;mine=data=null;if(!u){member(null);put(DONE,null)}look()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
 // The Arcade games' names, as players see them. The server has its own in ITEMS, and terms.html names them too.
-const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||ONCE.some(k=>mine[k]));
-// The subscription opens the Arcade games too, while it runs; puzzles 3 to 50 are always a purchase of their own.
-function member(m){put(MEM,m);const on=m?.until>Date.now();window.DZPAID?.({free:on,...Object.fromEntries(ONCE.map(k=>[k,!!m?.[k]||on&&k in GAMES]))})}
+const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad'],OWNED=[...ONCE,...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||OWNED.some(k=>mine[k]));
+// ONCE: what is sold as a one-time purchase. OWNED: what a player may own, because until December 30, 2026 the Arcade games were sold one by one
+// too. Those players keep them. For everyone else the subscription opens them, while it runs.
+function member(m){put(MEM,m);const on=m?.until>Date.now();window.DZPAID?.({free:on,...Object.fromEntries(OWNED.map(k=>[k,!!m?.[k]||on&&k in GAMES]))})}
 member(get(MEM));
 
 // Timing the daily
@@ -43,7 +44,7 @@ const signed=()=>{try{return!!(user||!known&&localStorage.getItem('dezoito-accou
 
 // What the Daily section shows
 async function look(){const me=++turn;if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
-  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day||new Date().toISOString().slice(0,10)}),day};if(me!=turn)return;member(any()?{until:mine.active?mine.until:0,...Object.fromEntries(ONCE.map(k=>[k,mine[k]]))}:null);if(mine.active&&day){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
+  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day||new Date().toISOString().slice(0,10)}),day};if(me!=turn)return;member(any()?{until:mine.active?mine.until:0,...Object.fromEntries(OWNED.map(k=>[k,mine[k]]))}:null);if(mine.active&&day){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
   catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
 // A daily finished without internet waits in DONE, and goes out as soon as there is a connection.
 addEventListener('online',()=>{if(signed())join().then(()=>user&&(flush(),look())).catch(()=>{})});
@@ -91,7 +92,7 @@ function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb
   const a=box.querySelectorAll('.lb-a');if(a.length){a[0].setAttribute('aria-label','Day before');a[1].setAttribute('aria-label','Day after');a[1].disabled=!data||data.date>=day}}
 
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
-const TRAD='$4.99',EXTRA='$1.99';
+const TRAD='$4.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};
 says('pro','One subscription opens Freeplay, with endless new puzzles on every board and level, Climb, where the boards get harder and you have three lives, Rokko, which is played on hexagons, the daily leaderboards, and Minesweeper, Wild Sums, Shaped Play and Color Dezoito.');
 says('trad','The first 2 puzzles of every level are free, and there are 576 more waiting: puzzles 3 to 50 on every board and level, from Junior to XL. Pay once and they’re yours for good.');
@@ -123,9 +124,9 @@ makeB.onclick=async()=>{makeB.disabled=true;madeM.textContent='';try{const{code}
 function codes(){codeF.hidden=!user||!!mine?.gift;makeB.hidden=!mine?.maker;if(!mine?.maker)madeM.replaceChildren();
   let c=null;try{c=sessionStorage.getItem(CODE)}catch{}if(c&&user){try{sessionStorage.removeItem(CODE)}catch{}redeem(c,codeM)}}
 function shops(){plans();codes();lose.hidden=!any();const first=mine?mine.trial:true,extra=user?'':' You’ll sign in first.',set=(id,...k)=>{const e=$(id);if(e){e.replaceChildren(...HIDE?instead():k,el('p',{className:'lb-m',textContent:note}));e.hidden=false}};
-  set('pro-buy',btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra));
+  const sell=()=>[btn(first?'Start my free trial':'Subscribe for $1.99 a month',need('subscribe'),'lb-go'),fine(TERMS(first)+extra)];set('pro-buy',...sell());
   set('trad-buy',btn(`Unlock them all for ${TRAD}`,need('buy'),'lb-go'),fine('One-time purchase, not a subscription.'+extra));
-  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',btn(`Unlock ${t} for ${EXTRA}`,need('buy',k),'lb-go'),fine('One-time purchase, yours for good. The subscription opens it too, while you subscribe.'+extra))}
+  for(const[k,t]of Object.entries(GAMES))set(k+'-buy',el('p',{textContent:`${t} comes with the subscription, like every other game in the Arcade and the daily leaderboards.`}),...sell())}
 
 // The Arcade says its prices; in the app it only says that a game is locked.
 if(HIDE){for(const e of document.querySelectorAll('.price,#un-every'))e.hidden=true;for(const e of document.querySelectorAll('.un .offer,#b-free .offer'))e.textContent='Locked';const plain=()=>{for(const e of document.querySelectorAll('.un[aria-label*="$"]'))e.setAttribute('aria-label',e.dataset.name+', locked')};

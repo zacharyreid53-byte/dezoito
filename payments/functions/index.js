@@ -7,7 +7,7 @@ initializeApp();const db=getFirestore(),KEY=defineSecret('STRIPE_KEY');
 const SITES=defineString('SITES'); // where the game runs, comma-separated. Private test addresses (Firebase preview channels) are let in as well.
 const PRICE=199,TRIAL=7;
 const TRAD=defineInt('TRAD_PRICE',{default:499}); // Traditional 3 to 50, bought once, in cents. Must match TRAD in leaderboard.js
-const EXTRA=defineInt('EXTRA_PRICE',{default:199}); // Minesweeper, Shaped Play, Wild Sums (mystery) and Color, each bought once, in cents. Must match EXTRA in leaderboard.js
+const EXTRA=defineInt('EXTRA_PRICE',{default:0}); // Minesweeper, Shaped Play, Wild Sums (mystery) and Color. 0: no longer sold one by one since December 30, 2026. Who bought one keeps it
 // What can be bought once and kept. Each has its own yes or no on the player's record, under the same name.
 const ITEMS={trad:{price:TRAD,name:'Dezoito Traditional puzzles 3 to 50',description:'Every board and level: 576 more puzzles',keep:'The puzzles stay'},
   mines:{price:EXTRA,name:'Dezoito Minesweeper',description:'Every board and level of Minesweeper',keep:'The game stays'},
