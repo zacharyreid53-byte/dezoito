@@ -66,9 +66,10 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 
 header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header{padding:12px 14px!important}h1{font-size:clamp(26px,7vw,40px)!important}
 #new{flex:none;min-height:46px!important;font-size:17px!important;padding-inline:14px!important}
-#tools{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}#tools button{padding:8px 0;font-size:14px}
+#tools{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}#tools button{padding:8px 0;font-size:14px}
 @media(max-width:899px){main{gap:8px!important;padding-top:10px!important}#side{padding:8px!important;gap:8px!important}#pad{gap:4px!important}#pad button{min-height:46px!important}.bar{min-height:0}#info{min-height:112px!important}}
-@media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
+@media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools #restart{grid-column:1/-1}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
+@media(max-width:899px){#tools #restart{line-height:1.1;padding-inline:0}#tools button{font-size:clamp(12.5px,3.6vw,14px)!important}}
 </style></head><body>
 <main>
 <header><div class="name"><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Color Dezoito</h1><p>Squares hold all 8 colors. Diamonds add up to 18.</p></div><button id="new" aria-label="New puzzle">New</button></header>
@@ -77,10 +78,9 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 <div class="bar"><b id="name"></b><button id="nums" aria-pressed="false">Show numbers</button><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Colors"></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button></div>
 <div id="msg" role="status"></div>
 <div id="info"><p id="sum"></p><p id="need"></p></div>
-<div id="games"><button id="restart">Restart</button></div>
 
 </div>
 </main>
@@ -291,7 +291,9 @@ $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
 $('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;$('nums').onclick=()=>{S.nums=!S.nums;draw();save()};
 
-$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+// Asks first, since it stands beside Hint and an hour of work can be on the board. A solved puzzle just starts again.
+const startOver=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+$('restart').onclick=()=>{const g=G();if(g.done)return startOver();if(g.val.every((x,i)=>x==g.given[i])&&!g.notes.some(x=>x))return say('There’s nothing to erase yet.');say('Erase all your entries and start over?','Start over',startOver)};
 for(const l of '1234')$('l'+l).onclick=()=>go(l);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
