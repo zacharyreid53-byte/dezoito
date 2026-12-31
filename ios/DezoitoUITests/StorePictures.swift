@@ -56,7 +56,7 @@ final class StorePictures: XCTestCase {
 
     func test2Arcade() {
         section("Arcade", shows: "Boss Board", in: app)
-        XCTAssertTrue(app.webViews.descendants(matching: .any)["Unlock Minesweeper for $1.99"].firstMatch.waitForExistence(timeout: 60), "Apple's price is missing")
+        XCTAssertTrue(app.webViews.descendants(matching: .any)["Unlock Shaped Play for $1.99"].firstMatch.waitForExistence(timeout: 60), "Apple's price is missing")
         shot("store-3-arcade")
         app.webViews.links["Play free"].firstMatch.tap()
         sleep(3)
@@ -77,11 +77,9 @@ final class StorePictures: XCTestCase {
         shot("sale-trad")
         tap("Done")
         section("Arcade", shows: "Boss Board", in: app)
-        for (name, file) in [("Color Dezoito", "color"), ("Wild Sums", "mystery"), ("Minesweeper", "mines"), ("Shaped Play", "shapes")] {
-            tap("Unlock \(name) for $1.99")
-            shot("sale-" + file)
-            tap("Done")
-        }
+        tap("Unlock Shaped Play for $1.99")
+        shot("sale-shapes")
+        tap("Done")
         tap("Unlock every game")
         XCTAssertTrue(app.webViews.buttons["Start my free trial"].waitForExistence(timeout: 20))
         shot("sale-monthly")

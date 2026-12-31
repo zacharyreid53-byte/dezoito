@@ -65,21 +65,21 @@ final class PlayTests: XCTestCase {
         sleep(2)
         shot("1-home")
         section("Arcade", shows: "Boss Board", in: app)
-        let unlock = app.webViews.descendants(matching: .any)["Unlock Minesweeper for $1.99"].firstMatch
+        let unlock = app.webViews.descendants(matching: .any)["Unlock Shaped Play for $1.99"].firstMatch
         XCTAssertTrue(unlock.waitForExistence(timeout: 60), "Apple's price is missing")
         shot("2-arcade")
         unlock.tap()
         // The window's own button. The one in the list opens a window, so iOS doesn't call it a button.
-        let pay = app.webViews.buttons["Unlock Minesweeper for $1.99"].firstMatch
+        let pay = app.webViews.buttons["Unlock Shaped Play for $1.99"].firstMatch
         XCTAssertTrue(pay.waitForExistence(timeout: 10))
         shot("3-buy")
         pay.tap()
         // The simulated App Store can take long to answer on a busy build machine; the button stays dimmed until then.
-        XCTAssertTrue(app.webViews.staticTexts["Thank you! Minesweeper is unlocked, for good."].waitForExistence(timeout: 120), "the purchase didn't finish")
+        XCTAssertTrue(app.webViews.staticTexts["Thank you! Shaped Play is unlocked, for good."].waitForExistence(timeout: 120), "the purchase didn't finish")
         shot("4-bought")
         // The proof carries the player's number and the right product, and nothing is left waiting at Apple.
         let sent = try ask("test/proof")
-        XCTAssertTrue(sent.contains("app.web.dezoito.mines") && sent.lowercased().contains("b35f5578-6f2f-5df5-87fb-49a597de4053"), sent)
+        XCTAssertTrue(sent.contains("app.web.dezoito.shapes") && sent.lowercased().contains("b35f5578-6f2f-5df5-87fb-49a597de4053"), sent)
     }
 
     func test3WithoutInternetAfterwards() throws {
