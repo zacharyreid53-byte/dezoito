@@ -40,6 +40,7 @@ extras='<section id="extras"><div><h2>'+NAME+'</h2><div id="ex-list">'+group('Su
  once('mystery',WILD,'Every diamond differs'),
  once('mines','Minesweeper','Find mines by logic'),
  once('color','Color Dezoito','Colors, not numbers')],f'{PRICE} a month')+f'<button id="un-every" aria-haspopup="dialog">{KEY}Unlock every game</button>'+group('Free',[
+ free('christmas','Christmas','12 pictures to light up'),
  free('swap','Swap','Fix a scrambled board'),
  free('boss','Boss Board','A giant weekly puzzle')])+group('Buy once',[
  row('shapes',img('heart'),'Shaped Play','Nine other boards',ask('shapes','Shaped Play')+'<button id="go-shapes" class="go"><span class="un">See games</span><span class="pl">Play</span></button>')],PRICE)+'</div></div></section>'
@@ -65,7 +66,9 @@ function showExtras(){$('b-extras').toggleAttribute('aria-current',view()=='extr
     if(k=='shapes'){$('shaped').classList.toggle('locked',!on);for(const a of $('sh-list').querySelectorAll('a'))a.setAttribute('aria-label',a.querySelector('b').textContent+(on?'':', locked'))}}}
 """)
 sub("$('b-pals').toggleAttribute('aria-current',view()=='pals');","$('b-pals').toggleAttribute('aria-current',view()=='pals');showExtras();")
-sub("for(const w of ['pro','trad'])$(w+'-f')","""// A locked Freeplay opens its window right here; an open one goes home to its puzzle.
+sub("for(const w of ['pro','trad'])$(w+'-f')","""// Christmas shows in the Arcade from December 1 to January 6, on the player's own calendar.
+{const d=new Date(),m=d.getMonth();$('x-christmas').hidden=!(m==11||m==0&&d.getDate()<7)}
+// A locked Freeplay opens its window right here; an open one goes home to its puzzle.
 $('extras').addEventListener('click',e=>{if(e.target.closest('#b-free')&&!canFree()&&!begun()){e.stopPropagation();forGame=false;freestyle(lastLevel())}},true);
 // The members' games come with the subscription too, so they share Freeplay's window.
 let forGame=false;const proName=$('pro').querySelector('h2'),askMember=k=>{proName.textContent=$('un-'+k).dataset.name;lock();forGame=true};$('pro').addEventListener('close',()=>{proName.textContent='Freeplay'});for(const k of MEMBERS)$('un-'+k).onclick=()=>askMember(k);$('un-every').onclick=()=>{proName.textContent='Subscription';lock();forGame=true};
@@ -94,8 +97,8 @@ sub("""const name=d?'Daily, '""","""const name=arc?arcName(k):d?'Daily, '""")
 sub("""${r[8]?mmss(r[2]):'Not finished'}</b>""","""${r[8]?climb?'Cleared':mmss(r[2]):'Not finished'}</b>""")
 sub(""":', won':`, ${mmss(r[2])} played`}""",""":', won':climb?'':`, ${mmss(r[2])} played`}""")
 sub("""function more(L=games()){""","""// An Arcade game's row starts with its name and level, like 'heart/2' or 'mystery/c3' (arcade.js writes them).
-const ARCADE={mines:'Minesweeper',mystery:'WILD',color:'Color Dezoito',swap:'Swap',boss:'Boss Board',climb:'Climb',bomb:'Beat the Bomb'};
-function arcName(k){const[g,l]=k.split('/'),n=ARCADE[g]||g[0].toUpperCase()+g.slice(1);if(g=='climb')return`${n}, board ${l}`;if(g=='boss')return`${n}, week of ${day(l).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+const ARCADE={mines:'Minesweeper',mystery:'WILD',color:'Color Dezoito',swap:'Swap',boss:'Boss Board',climb:'Climb',bomb:'Beat the Bomb',christmas:'Christmas'};
+function arcName(k){const[g,l]=k.split('/'),n=ARCADE[g]||g[0].toUpperCase()+g.slice(1);if(g=='climb')return`${n}, board ${l}`;if(g=='christmas')return`${n}, ${l.replace('-',' ')}`;if(g=='boss')return`${n}, week of ${day(l).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   const b={s:'Small',l:'Large',j:'Junior',c:'Classic',x:'XL'}[l[0]];return`${n}, ${b?b+' Level':'Level'} ${l.at(-1)}`}
 function more(L=games()){""".replace('WILD',WILD))
 i=s.index('<dialog id="shapes"');i=s.index('<script>',i);s=s[:i]+'<script src="arcade.js"></script>'+s[i:]

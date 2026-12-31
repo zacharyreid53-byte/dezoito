@@ -1,4 +1,4 @@
-# Arcade: Freeplay, Climb, Beat the Bomb, Rokko, Boss Board, Minesweeper, Wild Sums, Color Dezoito and Shaped Play
+# Arcade: Christmas, Freeplay, Climb, Beat the Bomb, Rokko, Boss Board, Minesweeper, Wild Sums, Color Dezoito and Shaped Play
 
 One tab (named in `NAME` in add.py; the code calls it `extras`) with things that each have their own lock (Climb, Beat the Bomb and Rokko share Freeplay’s), and one free game:
 
@@ -11,6 +11,7 @@ One tab (named in `NAME` in add.py; the code calls it `extras`) with things that
 - **Wild Sums** (called Mystery at first, and still `mystery` in the code; its name is `WILD` in add.py) comes with the subscription. Junior, level 1 is free to try. A Classic level 1 game begun while that was the free one can still be finished.
 - **Color Dezoito** comes with the subscription. Level 1 is free to try. pages/bonus-color.html is its source: edit it directly.
 - **Shaped Play** comes with the subscription, and is also a one-time purchase of $1.99: Octagon, Heart, Fish, Cat, Star, Butterfly, Dog, Duck and Rocket.
+- **Christmas** is free for now (Zach, 2026-12-30): 12 fixed puzzles in the shape of Christmas pictures. Its row shows only from December 1 to January 6 (`x-christmas` in index.html and add.py); its page always works. Parts are in `christmas/`: `cd bonus/christmas; python3 mk.py` builds the page and `node thumb.js ../pages/bonus-christmas.svg` its picture. `puzzles.json` holds the puzzles: don't make them again with gen.js, players' progress depends on them. Checks: `python3 verify.py check.json` (one answer each), `node ui.test.js` (plays the built draft), `node site.test.js <address of the site>` (row, saves, stats, season).
 - **Swap** is free for everyone: no lock and nothing for sale. Its parts are in `swap/`; `python3 bonus/swap/mk.py payments/functions/engine.js bonus/pages/bonus-swap.html` builds the page. Tests: `node bonus/swap/verify.js payments/functions/engine.js` checks the puzzles, `node bonus/swap/ui.test.js <address of bonus-swap.html>` plays it.
 
 `python3 bonus/add.py index.html` adds the pages to a built page that already has Friends, and copies `pages/` next to it. Run it **before** `payments/page/add.py`. It does nothing if the page already has the tab. The built files are committed at the top of the repo, which is what publishes them.

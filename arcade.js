@@ -16,6 +16,7 @@ const GAMES=Object.fromEntries([
   ['rokko',['dezoito-hex-v1',by({s:42,l:114}),/^[sl][1-4]$/,V]],['octagon',['dezoito-oct-v1',by({s:72,l:128}),/^[sl][1-4]$/,V]],
   ['mystery',['dezoito-mystery-v1',by({j:56,c:92,x:112}),/^[jcx][1-4]$/,V]],
   ['mines',['dezoito-mines-v1',by({j:56,c:92}),/^[jc][1-4]$/,['mine','K']]],['bomb',['dezoito-bomb-v1',by({j:56,c:92}),/^[jc][1-4]$/,['val','sol','given','at']]],['swap',['dezoito-swap-v1',by({j:56,c:92}),/^[jc][1-4]$/,['val','sol','start','lock']]],
+  ['christmas',['dezoito-christmas-v1',k=>({tree:96,candle:58,'candy-cane':64,snowman:88,gingerbread:90,ornament:100,stocking:114,bell:114,wreath:118,reindeer:106,snowflake:136,gift:142})[k],/^[a-z-]+$/,V]],
   ['climb',['dezoito-climb-v1',()=>0,/^run$/,V]],['boss',['dezoito-boss-v1',L(188),/^\d{4}-\d\d-\d\d$/,V]]]);
 const inGames=n=>n=='mines'||n=='swap'||n=='bomb';
 const list=(n,S)=>!S||typeof S!='object'?[]:n=='climb'?S.run?[['run',S.run]]:[]:n=='boss'?S.week?[[S.week,S]]:[]:Object.entries((inGames(n)?S.games:S.slots)||{});
