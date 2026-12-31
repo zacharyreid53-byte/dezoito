@@ -24,6 +24,7 @@ final class PlayTests: XCTestCase {
                 if b.exists { b.tap(); sleep(2); shot("\(v)-4-\(name)") }
             }
             safari.open(URL(string: "http://localhost:8150/\(v)/bonus-swap.html")!); sleep(5); shot("\(v)-5-swap")
+            safari.open(URL(string: "http://localhost:8150/\(v)/bonus-christmas.html")!); sleep(5); shot("\(v)-7-christmas")
             safari.open(URL(string: "http://localhost:8150/\(v)/lesson.html")!); sleep(5); shot("\(v)-6-lesson")
         }
     }
