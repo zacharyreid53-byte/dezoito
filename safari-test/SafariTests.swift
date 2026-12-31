@@ -1,6 +1,7 @@
 import XCTest
 
 /// Pictures of the website in the simulated iPhone's own Safari. Each folder v/NAME is one way to draw the page.
+@available(iOS 16.4, *)
 final class PlayTests: XCTestCase {
     func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
