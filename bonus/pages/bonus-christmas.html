@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Christmas Dezoito</title>
+<meta name="description" content="12 Dezoito puzzles in the shape of Christmas pictures.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4a45">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d4a45'/%3E%3Cpath d='M32 8L56 32L32 56L8 32Z' fill='%23fff'/%3E%3Cpath d='M32 8L56 32H32Z' fill='%23ffd83d'/%3E%3Cpath d='M32 8V56M8 32H56' stroke='%2313213f' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Mali;font-weight:500 700;font-display:swap;src:url(mali.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400 700;font-display:swap;src:url(nunito.woff2) format("woff2")}
+.back{display:inline-grid;place-items:center;width:44px;height:44px;margin-bottom:12px;border-radius:14px;color:#fff;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff47}
+:root{color-scheme:light;--ink:#13213f;--mine:#1747a0;--lemon:#ffd83d;--red:#c9201c;--pine:#0b3d38;--night:#062824;--line:#ffffff47;--hand:Mali,"Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--night)}
+#sky{position:fixed;inset:0;height:100lvh;width:100%;z-index:-1;background:linear-gradient(#0d4a45,#0a3531 55%,#07302c)}
+.flake{fill:#fff}@keyframes fall{to{transform:translateY(100lvh)}}#snow{animation:fall 60s linear infinite}
+main{max-width:1120px;margin:auto;padding:22px 16px 32px}
+h1,h2,h3{font-family:var(--hand);line-height:1.05;margin:0}h1{font-size:clamp(32px,8.6vw,54px)}h2{font-size:28px}
+button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:#ffffff24;box-shadow:inset 0 0 0 1px var(--line);padding:8px 14px;touch-action:manipulation}
+@media(hover:hover){button:enabled:hover{background:#ffffff40}}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.panel{background:#0a3732e6;border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 34px #02151366}
+/* The 12 pictures */
+#home header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 24px;margin-bottom:18px}
+#home header p{margin:8px 0 0;font-size:17px;max-width:44ch;text-wrap:pretty}#count{font:700 20px var(--hand);color:var(--lemon)}
+#doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#doors a{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:6px;padding:12px 8px 10px;border-radius:20px;color:#fff;text-decoration:none;touch-action:manipulation;transition:transform .15s}
+@media(hover:hover){#doors a:hover{background:#12534c;transform:translateY(-2px)}}#doors svg{width:100%;aspect-ratio:1;display:block}
+#doors b{font:700 clamp(14px,3.7vw,19px)/1.15 var(--hand);min-height:2.3em;display:grid;place-items:center}#doors span{font-size:14px;line-height:1.25;color:#d3e7e3}
+#doors a.done{background:#7d1720;border-color:#ffffff66}@media(hover:hover){#doors a.done:hover{background:#94202a}}#doors a.done span{color:#ffe58a;font-weight:700}
+@media(min-width:640px){#doors{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#doors a{padding:18px 16px 14px}#doors b{min-height:0}#doors span{font-size:15px}}
+@media(min-width:1000px){#doors{grid-template-columns:repeat(6,minmax(0,1fr))}#doors b{min-height:2.3em}}
+/* A puzzle */
+#play{display:grid;gap:8px 32px;grid-template-columns:minmax(0,1fr);padding-top:10px}
+.bar{display:flex;align-items:center;gap:10px}.bar h2{font-size:clamp(19px,5.4vw,28px)}.bar div{flex:1}.bar p{margin:2px 0 0;font-size:14px;line-height:1.2;color:#d3e7e3}
+#time{font:700 20px var(--hand);font-variant-numeric:tabular-nums}#back{font-size:15px;padding:8px 12px}
+#plate{width:min(100%,(100dvh - 330px)*var(--ar));min-width:min(100%,290px);max-width:680px;margin:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board{display:block;width:100%;overflow:visible}
+.cell{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}.cell path{fill:var(--c)}
+.cell.near path{fill:#fff3a0}.cell.near.alt path{fill:#ffeb70}.cell.sel path{fill:#ffcf0d!important}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:var(--mine);pointer-events:none}
+.cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell.bad:not(.sel) path{fill:#fff!important}
+.cell .n{font-family:"Nunito Sans",sans-serif;fill:#2f4577}
+.lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:4}
+.dot{fill:var(--ink);pointer-events:none}.tot{fill:#fff!important;font:700 22px var(--hand)!important;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.box{fill:var(--ink);pointer-events:none}.face{pointer-events:none}
+#ring{stroke:#d6002f;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+/* Solved: the picture takes its full colors and every box becomes a light. */
+.cell path{transition:fill .5s calc(var(--d)*70ms)}.cell.near path,.cell.sel path,.live .cell path{transition:none}
+.won .cell{cursor:default}.won .cell path{fill:var(--f)}.won .cell text{fill:var(--t);opacity:.8}
+.won .lines{stroke:#00000059;stroke-width:3}
+.won .box{fill:var(--l);rx:12px;animation:glow 1.8s var(--w) ease-in-out infinite alternate}@keyframes glow{from{opacity:.55}to{opacity:1}}
+.won .halo{opacity:.45}.halo{opacity:0;fill:var(--l);pointer-events:none;transition:opacity 1s .6s}
+#side{display:grid;gap:8px;align-content:start}
+#pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#pad button{-webkit-tap-highlight-color:transparent;background:#fff;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:46px}@media(hover:hover){#pad button:enabled:hover{background:var(--lemon)}}
+#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tools button{padding:8px 0;font-size:14px}
+#notes[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+#info{padding:12px 16px;border-radius:16px;min-height:104px}#info p{margin:0}#sum{font:700 22px/1.3 var(--hand)}#need{margin-top:4px!important}
+#msg:empty{display:none}#msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}#msg button{background:var(--lemon);color:var(--ink)}
+#restart{justify-self:start}
+@media(min-width:900px){#play{grid-template-columns:minmax(0,680px) minmax(0,360px);justify-content:center;grid-template-rows:auto 1fr;padding-top:22px}.bar{grid-column:2}#plate{grid-column:1;grid-row:1/3;width:100%;max-width:min(680px,(100vh - 90px)*var(--ar))}
+ #side{gap:14px;margin-top:8px}#pad{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#pad button{min-height:62px}#tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tools button{font-size:16px}#info{min-height:132px}}
+#how{margin:28px 0 0;padding:clamp(18px,3vw,32px)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px 48px;margin-top:20px}
+.rule{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center}.rule svg{width:110px}.rule text{text-anchor:middle;dominant-baseline:central;font:700 30px var(--hand);fill:var(--ink)}
+#how p{margin:0;max-width:64ch}#how b{font:700 20px/1.25 var(--hand);display:block;margin-bottom:4px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg id="sky" aria-hidden="true"><g id="snow"></g></svg>
+<main id="home">
+<a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<header><div><h1>Christmas Dezoito</h1><p>12 puzzles, each in the shape of a Christmas picture. Solve one and its picture lights up.</p></div><div id="count"></div></header>
+<nav id="doors" aria-label="Puzzles"></nav>
+<section id="how" class="panel"><h2>How to play</h2><div class="two">
+<div class="rule"><svg id="ex1" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>Squares overlap. Each one has 8 cells around a small dark box, or around an eye or a nose.</p></div>
+<div class="rule"><svg id="ex2" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each diamond has 4 cells inside dashed lines. Numbers may repeat, as in 3 + 7 + 4 + 4, if they are in different squares.</p></div>
+<div class="rule"><svg id="ex3" aria-hidden="true"></svg><p><b>Half-diamonds: 9</b>On a flat edge only a half-diamond fits, so its 2 cells add up to half of 18. Those are marked with a 9.</p></div>
+<p><b>The edge</b>Some cells on the slanted edges are in no square, only in their diamond. Nothing wraps around.</p>
+<p><b>No guessing</b>Every puzzle has one answer, and you can reach it by logic. Levels go from 1 to 4. You can play the 12 puzzles in any order.</p>
+<p><b>Mistakes</b>They stay hidden until the board is full, unless you press Check.</p>
+<p><b>Keys</b>1 to 8 fills a cell, arrows move, N switches notes, Backspace erases, Ctrl+Z undoes. Your games are saved, and they count in your stats.</p>
+</div></section>
+</main>
+<main id="play" hidden>
+<div class="bar"><button id="back">All puzzles</button><div><h2 id="name"></h2><p id="lv"></p></div><span id="time" aria-label="Time"></span></div>
+<div id="plate"><svg id="board" role="group"></svg></div>
+<div id="side">
+<div id="pad" role="group" aria-label="Numbers"></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="msg" role="status"></div>
+<div id="info" class="panel"><p id="sum"></p><p id="need"></p></div>
+<button id="restart">Restart</button>
+</div>
+</main>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+<script>{
+// o = the middle of a square, on every other grid point. Squares stacked edge to edge (two rows apart) give a sharp corner;
+// squares on a slant overlap, and the outline between them is filled in. pick(x,y) names the color at a cell's middle.
+const f=Math.floor;
+const SHAPES=[
+{k:'tree',name:'Christmas tree',level:1,map:['....o....','...o.o...','..o.o.o..','.o.o.o.o.','o.o.o.o.o','','....o....'],pick:(x,y)=>y>6?'b':'g',star:[5,0]},
+{k:'candle',name:'Candle',level:1,map:['..o..','','..o..','','..o..','','o.o.o','.o.o.'],pick:(x,y)=>y<2?'o':y<6?'r':'g'},
+{k:'candy-cane',name:'Candy cane',level:1,map:['..o.o..','.o...o.','o.....o','','......o','','......o'],pick:(x,y)=>f((x+y)/2)%2?'w':'r'},
+{k:'snowman',name:'Snowman',level:2,map:['...o...','..o.o..','...o...','','.o.o.o.','o.o.o.o','.o.o.o.'],pick:(x,y)=>y<1?'n':y>3&&y<5?'r':'w',eyes:[[3,2],[5,2]],nose:[4,3,'#ff9a3d']},
+{k:'gingerbread',name:'Gingerbread man',level:2,map:['....o....','...o.o...','....o....','','o.o.o.o.o','...o.o...','..o...o..'],pick:(x,y)=>y>7||y>4&&y<6&&(x<1||x>9)?'w':'t',eyes:[[4,2],[6,2]]},
+{k:'ornament',name:'Ornament',level:2,map:['...o...','','.o.o.o.','o.o.o.o','.o.o.o.','o.o.o.o','.o.o.o.'],pick:(x,y)=>y<2?'o':y>4&&y<6?'w':'r'},
+{k:'stocking',name:'Stocking',level:3,map:['...o.o.o','....o.o.','...o.o.o','....o.o.','.o.o.o.o','o.o.o.o.','.o.o.o..'],pick:(x,y)=>y<2?'w':x<2||y>6&&x>6?'g':'r'},
+{k:'bell',name:'Bell',level:3,map:['...o.o...','..o.o.o..','...o.o...','..o.o.o..','.o.o.o.o.','o.o.o.o.o','','....o....'],pick:(x,y)=>y>5&&y<6||y>7?'r':'o'},
+{k:'wreath',name:'Wreath',level:3,map:['..o.o.o..','.o.....o.','o.......o','','o.......o','.o.o.o.o.','..o.o.o..'],pick:(x,y)=>y>5&&x>3&&x<7?'r':'g'},
+{k:'reindeer',name:'Reindeer',level:4,map:['o.o...o.o','','..o...o..','.o.o.o.o.','..o.o.o..','...o.o...','....o....'],pick:(x,y)=>y<3?'b':'t',eyes:[[4,4],[6,4]],nose:[5,7,'#e5262b']},
+{k:'snowflake',name:'Snowflake',level:4,map:['....o....','.o.....o.','..o.o.o..','...o.o...','o.o.o.o.o','...o.o...','..o.o.o..','.o.....o.','....o....'],pick:(x,y)=>'n'},
+{k:'gift',name:'Gift',level:4,map:['..o...o..','...o.o...','o.o.o.o.o','.o.o.o.o.','o.o.o.o.o','','o.o.o.o.o'],pick:(x,y)=>y<2||x>4&&x<6?'r':'g'},
+];
+// Each puzzle: its starting numbers (0 = empty), then its answer. Checked by verify.py: one answer each.
+const PUZ={
+ "tree": [
+  "614030203078010086500006400060000060008030002010400003200562400200040000033000582005310000724000",
+  "614538273678214386515126435867827364478135612713458153273562478247648526733146582875316427724215"
+ ],
+ "candle": [
+  "0026510000657100530000821006050000010203010700404680000110",
+  "7826514338657124534716821486352787516243612758434683685113"
+ ],
+ "candy-cane": [
+  "3850600214060030000006754080002056020140350100200280005388000300",
+  "3857614214768532328416754186712356325147356174281286475388366345"
+ ],
+ "snowman": [
+  "0005087083000600400600040000030008000000076080300080004070000700760000588065460000005000",
+  "6145287383172681425635744657238138567142176582341483624372318715762871588465462357245163"
+ ],
+ "gingerbread": [
+  "020800000020000000100013800567000620000505300000480000700080650200000003300120512000022008",
+  "321857647623452785138613821567347624138565327418486521731487653247167243356128512678822738"
+ ],
+ "ornament": [
+  "6000150200300510740000600000020000400004600050047503000003801700013000000200352040000600080001000000",
+  "6437158224368517742815633784526157482134651752847523875643821736613542187264352748517653385141686244"
+ ],
+ "stocking": [
+  "003705000600500008600070230000005100000000008600100000000500000080020020000030072000310000003000000002080002000600",
+  "643725188674532158642173235687535146782413728614165364857568243183527421782134672475316874563865435742283112471676"
+ ],
+ "bell": [
+  "320040050300008053020000600050000000800000000000000000000005000050005004000030000806000200000216002004308002600000",
+  "326147855317468253428743623751466251841553478173267834626325812456435134178534617856731287678216742364378512656265"
+ ],
+ "wreath": [
+  "0000610020060470017500000608000000000052007508600860000004003000005180000004000000048000000025000800040008002006057100",
+  "7845612325861473317548627638218537144652177538623864517214253768435186253184761523648738164725744851342518312826857173"
+ ],
+ "reindeer": [
+  "1400700680005307760840000531002000000500020000061000000041060000480000207000700000030000001080020000000000",
+  "1483752686125347762843516531742814638572125387461782548341567621485173287126743867238513541287624263573726"
+ ],
+ "snowflake": [
+  "2004380010005700010000200008000000070000002000000210053000280060000008000060500703800000001050800723000000030070060200100160004230000070",
+  "2174386512845736614578235718425283176481372615675218653174283864274138523467564713823658471654812723164278532473566284173167584232781572"
+ ],
+ "gift": [
+  "0470600003000050000000000000001004600400000060700000030000800000500000000000003025010000060800000073300084020816200064010070100042063600007800",
+  "2473651813784652364572235164851724638425713468718235532416871478562843527168673825413215766843542173316784524816275364512378158342763641257867"
+ ]
+};
+// The board is drawn as a map: each o is the middle of a square, two units wide. Neighbours on a slant overlap by a quarter.
+// Every square is cut into eight triangles. A triangle is named by its right-angle corner: 0 UL, 1 UR, 2 LL, 3 LR.
+// Four triangles whose right angles meet form a diamond (total 18). On a flat outer edge only half a diamond fits (total 9).
+const N=8,ALL=255;
+const bits=m=>{let n=0;while(m){m&=m-1;n++}return n},low=m=>32-Math.clz32(m&-m);
+function geometry(map){const T=[],at={},SQ=[],by={};
+  const add=(x,y,dx,dy)=>{const k=[x,y,dx,dy].join();if(at[k]==null){at[k]=T.length;const d=x+','+y;(by[d]=by[d]||[]).push(T.length);
+    T.push({x,y,dx,dy,c:dx<0?x-1:x,r:dy<0?y-1:y,k:(dx<0?1:0)+(dy<0?2:0),sq:[],di:0})}return at[k]};
+  map.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!='o')return;const x=i+1,y=j+1,m=[];
+    for(const a of [-1,1])for(const b of [-1,1])m.push(add(x+a,y,-a,b),add(x,y+b,a,-b));
+    if((x+y)%2!=(map[0].indexOf('o')+1+1)%2)throw Error('square off the grid at '+x+','+y);m.forEach(q=>T[q].sq.push(SQ.length));SQ.push({x,y,m})}));
+  // Where three triangles meet in an inner corner of the outline, a fourth completes the diamond. It is in no square.
+  for(const k in by)if(by[k].length==3){const[x,y]=k.split(',').map(Number);for(const a of [-1,1])for(const b of [-1,1])add(x,y,a,b)}
+  const PEER=T.map((t,i)=>[...new Set(t.sq.flatMap(s=>SQ[s].m))].filter(j=>j!=i));
+  const DI=Object.entries(by).map(([k,m],q)=>{const[x,y]=k.split(',').map(Number);m.forEach(i=>T[i].di=q);
+    const adj=m.map((i,p)=>m.map((j,q)=>q<p&&PEER[i].includes(j)?q:-1).filter(q=>q>=0));
+    return{x,y,m,total:m.length*4.5,adj,kind:adj.map(a=>a.join('')).join('/')+':'}});
+  return{T,SQ,DI,PEER,W:Math.max(...T.map(t=>Math.max(t.x,t.x+t.dx))),H:Math.max(...T.map(t=>Math.max(t.y,t.y+t.dy)))}}
+const SUBS=[];for(let s=1;s<ALL;s++)if(bits(s)>1&&bits(s)<5)SUBS.push(s);
+let T,SQ,DI,PEER,W,HT;const GEO={},use=s=>{({T,SQ,DI,PEER,W,H:HT}=GEO[s.k]=GEO[s.k]||geometry(s.map))};
+// One pass of a technique over candidate masks. Returns -1 contradiction, 0 nothing, 1 progress.
+function singles(C){let ch=0;
+  for(let i=0;i<C.length;i++){if(!C[i])return -1;if(!(C[i]&(C[i]-1)))for(const j of PEER[i])if(C[j]&C[i]){C[j]&=~C[i];ch=1;if(!C[j])return -1}}
+  for(const d of SQ){let one=0,two=0;for(const i of d.m){two|=one&C[i];one|=C[i]}if(one!=ALL)return -1;
+    const u=one&~two;if(u)for(const i of d.m){const x=C[i]&u;if(x&&C[i]!=x){if(x&(x-1))return -1;C[i]=x;ch=1}}}
+  return ch}
+// Keep only numbers that fit some way of reaching a diamond's total. Results are remembered, as the same case keeps coming up.
+let memo=new Map();
+function fits(d,c){const n=c.length,ok=c.map(()=>0),v=[];
+  const rec=(p,s)=>{if(p==n){for(let q=0;q<n;q++)ok[q]|=1<<v[q]-1;return true}let any=false;
+    for(let x=1;x<=N;x++)if(c[p]>>x-1&1){const r=d.total-s-x,k=n-1-p;if(r<k||r>k*N||d.adj[p].some(q=>v[q]==x))continue;v[p]=x;any=rec(p+1,s+x)||any}
+    return any};
+  return rec(0,0)?ok:null}
+function total(C,d){const c=d.m.map(i=>C[i]),key=d.kind+d.total+':'+c.join();let ok=memo.get(key);
+  if(ok===undefined){if(memo.size>150000)memo=new Map();memo.set(key,ok=fits(d,c))}
+  if(!ok)return -1;let ch=0;for(let p=0;p<c.length;p++)if(ok[p]!=c[p]){C[d.m[p]]=ok[p];ch=1}return ch}
+const open=(C,d)=>d.m.reduce((n,i)=>n+(C[i]&(C[i]-1)?1:0),0);
+function sums(C,max){let ch=0;for(const d of DI){if(open(C,d)>max)continue;const r=total(C,d);if(r<0)return -1;ch|=r}return ch}
+function subsets(C){let ch=0;
+  for(const s of SQ)for(const u of SUBS){let un=0;const n=bits(u);for(let p=0;p<N;p++)if(u>>p&1)un|=C[s.m[p]];
+    const k=bits(un);if(k<n)return -1;if(k==n)for(let p=0;p<N;p++)if(!(u>>p&1)&&C[s.m[p]]&un){C[s.m[p]]&=~un;ch=1}}
+  return ch}
+const full=C=>C.every(m=>m&&!(m&(m-1)));
+const basic=v=>v.map((x,i)=>x?1<<x-1:PEER[i].reduce((m,j)=>v[j]?m&~(1<<v[j]-1):m,ALL));
+const $=id=>document.getElementById(id),KEY='dezoito-christmas-v1';
+let S={cur:'',slots:{},notes:false,won:{}},cur=null,SHAPE=SHAPES[0],sel=-1,hist={},ring=null,wrong=new Set();
+const digits=k=>PUZ[k].map(s=>[...s].map(Number));
+function makeSlot(k){const[given,sol]=digits(k);return{val:given.slice(),notes:given.map(()=>0),sec:0,done:false,hints:0,given,sol}}
+// Solved ones stay solved after a Restart. On the website, the Arcade record also knows what was solved on the player's other devices.
+const solved=()=>{const w={...S.won};try{for(const r of Object.values(window.ARC?.log()||{}))if(r[8]&&r[0].startsWith('christmas/'))w[r[0].slice(10)]=1}catch{}return w};
+const G=()=>S.slots[cur],H=()=>hist[cur]=hist[cur]||{u:[],r:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Colors: two pale tones to play on, two full ones for the solved picture, and the numbers' color there.
+const COL={g:['#d6f1d2','#b3e2a9','#1f8f4a','#187a3d','#fff'],r:['#ffdbd6','#ffbdb5','#d92b35','#bd1f2b','#fff'],w:['#ffffff','#e4edf9','#ffffff','#e6f0fb','#33507d'],o:['#fbe6c4','#f3cd98','#f6b52e','#e9a21c','#5a3600'],
+ b:['#ead8c5','#d6b795','#8a5a34','#784b29','#fff'],n:['#e0ebfc','#bdd5f4','#7fb6f2','#6aa5e8','#0d2c57'],t:['#f7e1c8','#e9c69d','#c98342','#b87334','#fff']};
+const LIGHT=['#ffe14d','#ff5a4f','#59b8ff','#ffffff','#6be07a'];
+const col=(s,t)=>COL[s.pick(t.x+t.dx/3,t.y+t.dy/3)];
+// Board
+const P=(x,y)=>x*100+' '+y*100,tri=t=>`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z`;
+let cells=[];
+const badge=d=>d.total==18?'':`<circle class="dot" cx="${d.x*100}" cy="${d.y*100}" r="16"/><text class="tot" x="${d.x*100}" y="${d.y*100}">${d.total}</text>`;
+const eye=([x,y])=>`<g class="face" transform="translate(${x*100} ${y*100})"><circle r="21" fill="#fff" stroke="#13213f" stroke-width="4"/><circle r="12" fill="#13213f"/><circle r="5" cx="-5" cy="-6" fill="#fff"/></g>`;
+const nose=([x,y,c])=>`<circle class="face" cx="${x*100}" cy="${y*100}" r="22" fill="${c}" stroke="#13213f" stroke-width="4"/>`;
+const star=([x,y],on)=>`<path class="face" transform="translate(${x*100} ${y*100-34})" d="${[...Array(10)].map((_,i)=>{const r=i%2?22:50,a=i*Math.PI/5;return(i?'L':'M')+(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1)}).join('')}Z" fill="#ffd83d" stroke="#13213f" stroke-width="4" stroke-linejoin="round"/>`;
+const plain=s=>SQ.filter(q=>![...(s.eyes||[]),...(s.nose?[s.nose]:[])].some(e=>e[0]==q.x&&e[1]==q.y));
+const extras=s=>(s.eyes||[]).map(eye).join('')+(s.nose?nose(s.nose):'')+(s.star?star(s.star):'');
+const view=s=>{const up=s.star?95:20;return[-20,-up,W*100+40,HT*100+20+up]};
+function build(){const s=SHAPE,v=view(s),legs={};$('board').setAttribute('viewBox',v.join(' '));$('board').setAttribute('aria-label',s.name+' board');$('plate').style.setProperty('--ar',(v[2]/v[3]).toFixed(3));
+  T.forEach(t=>[[t.x+t.dx,t.y],[t.x,t.y+t.dy]].forEach(p=>{legs['M'+P(t.x,t.y)+'L'+P(...p)]=1}));
+  $('board').innerHTML=T.map((t,i)=>{const c=col(s,t),a=t.x%2;return `<g class="cell${a?' alt':''}" data-i="${i}" role="button" tabindex="-1" style="--c:${c[a]};--f:${c[2+a]};--t:${c[4]};--d:${Math.hypot(t.x-W/2,t.y-HT/2).toFixed(1)}"><path d="${tri(t)}"/><g></g></g>`}).join('')
+  +`<path class="lines" stroke-dasharray="13 8" d="${T.map(t=>`M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`).join('')}"/><path class="lines" d="${Object.keys(legs).join('')}"/>`
+  +plain(s).map((q,i)=>`<g style="--l:${LIGHT[(q.x+2*q.y+i)%5]};--w:${-(i*.7%3.6).toFixed(1)}s"><circle class="halo" cx="${q.x*100}" cy="${q.y*100}" r="24"/><rect class="box" x="${q.x*100-12}" y="${q.y*100-12}" width="24" height="24"/></g>`).join('')+extras(s)+'<path id="ring" class="lines"/><g id="totals"></g>';
+  cells=[...$('board').querySelectorAll('.cell')]}
+// The 12 pictures on the first screen
+let shown=0;
+function home(){let n=0;const W=solved();$('doors').innerHTML=SHAPES.map(s=>{use(s);const q=S.slots[s.k],won=W[s.k],on=q&&!won&&q.val.some((x,i)=>x!=q.given[i]);n+=!!won;const v=view(s);
+  return `<a href="#${s.k}" class="panel${won?' done':''}"><svg viewBox="${v.join(' ')}" aria-hidden="true">${T.map(t=>{const c=col(s,t)[(won?2:0)+t.x%2];return `<path d="${tri(t)}" fill="${c}" stroke="${won?'#0004':'#13213f55'}" stroke-width="5"/>`}).join('')}${won?plain(s).map((q,i)=>`<circle cx="${q.x*100}" cy="${q.y*100}" r="19" fill="${LIGHT[(q.x+2*q.y+i)%5]}"/>`).join(''):''}${extras(s)}</svg><b>${s.name}</b><span>${won?'Solved':on?'In progress':'Level '+s.level}</span></a>`}).join('');
+  shown=n;$('count').textContent=n==12?'All 12 solved. Merry Christmas!':n?`${n} of 12 solved`:''}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button id="d${n}" data-n="${n}">${n}</button>`).join('');
+// Pencil notes: rows that start beside the right angle, clear of a total printed there.
+function mark(t,mask){const L=[];for(let n=1;n<9;n++)if(mask>>n-1&1)L.push(n);
+  const k=L.length,[f,off,b0]=k<3?[27,14,31]:k<7?[20,20,16]:[17,19,14],rows=k<3?[k]:k<7?[Math.min(3,k),k-3].filter(x=>x>0):[4,3,k-7].filter(x=>x),w=f*.72;let o='',p=0;if(t.dy<0)rows.reverse();
+  rows.forEach((c,r)=>{const d=t.dy<0?rows.length-1-r:r;for(let q=0;q<c;q++){const e=(d?8:off)+w/2,x=t.dx>0?e+q*w:-e-(c-1-q)*w,y=(b0+d*f*.92)*t.dy;
+    o+=`<text class="n" style="font-size:${f}px" x="${(t.x*100+x).toFixed(1)}" y="${(t.y*100+y).toFixed(1)}">${L[p++]}</text>`}});return o}
+// A diamond's edge; for half a diamond, also the flat side.
+const outline=d=>d.m.map(i=>{const t=T[i];return `M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`+(d.m.length>2?'':d.m.every(j=>T[j].dy==t.dy)?`M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}`:`M${P(t.x,t.y)}L${P(t.x,t.y+t.dy)}`)}).join('');
+function draw(){const g=G(),v=g.val,near=new Set(sel<0?[]:PEER[sel]);
+  cells.forEach((e,i)=>{const t=T[i],giv=!!g.given[i],cl=e.classList;
+    cl.toggle('given',giv);cl.toggle('near',near.has(i));cl.toggle('sel',i==sel);cl.toggle('bad',wrong.has(i));
+    e.lastChild.innerHTML=v[i]?`<text x="${(t.x+t.dx*.31)*100}" y="${(t.y+t.dy*.32)*100}">${v[i]}</text>`:g.notes[i]?mark(t,g.notes[i]):'';
+    e.setAttribute('aria-label',`Row ${t.r+1}, column ${t.c+1}, ${t.dy>0?'upper':'lower'} ${t.dx>0?'left':'right'}: ${v[i]?v[i]+(giv?', clue':''):'empty'}`);
+    e.tabIndex=i==(sel<0?0:sel)?0:-1});
+  $('totals').innerHTML=DI.map(badge).join('');
+  const sq=ring;$('ring').setAttribute('d',sel<0?'':sq?`M${P(sq.x-1,sq.y-1)}h200v200h-200z`:outline(DI[T[sel].di]));
+  if(g.done){$('sum').textContent=SHAPE.name;$('need').textContent='Solved. Press Restart to play it again.'}
+  else if(sel<0){$('sum').textContent='Pick a cell';$('need').textContent='You will see its diamond’s total and what its squares still need.'}
+  else{const d=DI[T[sel].di],tot=d.m.reduce((a,i)=>a+v[i],0),e=d.m.filter(i=>!v[i]).length;
+    $('sum').textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`, needs ${d.total}`:` = ${tot}`);
+    const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
+    $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')}
+  $('notes').setAttribute('aria-pressed',S.notes);
+  for(const b of['notes','erase','check','hint'])$(b).disabled=g.done;
+  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
+function select(i,focus){sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
+const snap=()=>JSON.stringify([G().val,G().notes]);
+function change(fn){const g=G();if(g.done)return;const b=snap();fn(g);if(snap()==b)return;H().u.push(b);H().r=[];const o=JSON.parse(b)[0];wrong=new Set([...wrong].filter(i=>g.val[i]==o[i]));ring=null;say('');finish();draw();save()}
+// Winning confetti: triangles, diamonds and strips in the game's colours, fired from both sides, then gone.
+let party=0;
+function confetti(){cancelAnimationFrame(party);const c=$('confetti'),x=c.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  c.width=W*q;c.height=H*q;c.hidden=false;x.scale(q,q);
+  const col=['#ffd83d','#e5262b','#3fc06a','#9ccbff','#ffffff','#ffffff'],R=(a,b)=>a+Math.random()*(b-a),v=Math.sqrt(H)*31;
+  const bits=Array.from({length:W<600?130:220},(_,i)=>{const left=i%2,a=R(.7,1.4);return{x:left?-10:W+10,y:H*R(.6,.85),vx:Math.cos(a)*v*R(.5,1.5)*(left?1:-1)*Math.max(1,W/900),vy:-Math.sin(a)*v*R(.8,1.5),s:R(6,12),r:R(0,6),vr:R(-7,7),f:R(0,6),w:R(4,9),k:Math.random()*3|0,c:col[Math.random()*6|0],t:-R(0,.5)}});
+  let last=performance.now();const t0=last;
+  const frame=now=>{const d=Math.min(.04,(now-last)/1000);last=now;x.clearRect(0,0,W,H);let live=0;const age=(now-t0)/1000;
+    for(const p of bits){p.t+=d;if(p.t<0){live++;continue}p.vx*=1-1.1*d;p.vy=Math.min(p.vy+v*1.15*d,v*.3);p.x+=(p.vx+Math.sin(p.t*3+p.f)*30)*d;p.y+=p.vy*d;p.r+=p.vr*d;if(p.y>H+20)continue;live++;
+      x.save();x.globalAlpha=Math.max(0,Math.min(1,(6-age)/1.2));x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.t*p.w+p.f));x.fillStyle=p.c;x.beginPath();const s=p.s;
+      if(p.k==0){x.moveTo(-s,s*.8);x.lineTo(s,s*.8);x.lineTo(0,-s*.8)}else if(p.k==1){x.moveTo(0,-s);x.lineTo(s*.8,0);x.lineTo(0,s);x.lineTo(-s*.8,0)}else x.rect(-s*.9,-s*.35,s*1.8,s*.7);
+      x.fill();x.restore()}
+    if(live&&age<6)party=requestAnimationFrame(frame);else c.hidden=true};
+  party=requestAnimationFrame(frame)}
+function calm(){cancelAnimationFrame(party);$('confetti').hidden=true}
+function finish(){const g=G();if(g.val.every(x=>x)&&!findWrong().length){g.done=true;S.won[cur]=1;sel=-1;$('board').classList.add('won');confetti();
+  say(`Solved in ${g.sec/60|0}:${String(g.sec%60).padStart(2,'0')}${g.hints?`, with ${g.hints} hint${g.hints>1?'s':''}`:', no hints'}.`,...after())}
+  else if(g.val.every(x=>x)){wrong=new Set(findWrong());say(`The board is full. ${wrong.size} ${wrong.size>1?'numbers are':'number is'} wrong, shown in red.`)}}
+// What to offer after a solved puzzle: the next unsolved one, or the full set of pictures.
+function after(){const W=solved(),i=SHAPES.indexOf(SHAPE),n=[...SHAPES.slice(i+1),...SHAPES.slice(0,i)].find(s=>!W[s.k]);
+  return n?['Next: '+n.name,()=>{location.hash=n.k}]:['See all 12 pictures',()=>{location.hash='puzzles'}]}
+function put(n,force){const i=sel;if(i<0)return say('Pick a cell first.');if(G().given[i])return say('That number is a clue, so it stays.');
+  change(g=>{if(S.notes&&!force){if(!g.val[i])g.notes[i]^=1<<n-1;return}
+    g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
+function erase(){const i=sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
+function step(a,b){const h=H();if(!h[a].length)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
+function go(k){calm();S.cur=cur=k;SHAPE=SHAPES.find(s=>s.k==k);use(SHAPE);if(!S.slots[k])S.slots[k]=makeSlot(k);build();sel=-1;ring=null;wrong.clear();
+  $('name').textContent=SHAPE.name;$('lv').textContent='Level '+SHAPE.level;$('board').classList.toggle('won',G().done);say('');if(G().done)say('You solved this one.',...after());else{finish();if(!G().done)sel=G().val.indexOf(0)}draw();save()}
+function route(){const k=location.hash.slice(1),p=!!PUZ[k];if(!p){calm();cur=null;home()}$('home').hidden=p;$('play').hidden=!p;if(p)go(k);scrollTo(0,0)}
+function nextStep(v){const C=basic(v),had=d=>d.m.reduce((a,i)=>a+v[i],0);
+  for(const d of DI){const e=d.m.filter(i=>!v[i]);if(e.length==1){const n=d.total-had(d);return{i:e[0],n,why:d.m.length==2?`This half-diamond adds up to ${d.total}, so this one is ${n}.`:`The other 3 cells in this diamond add up to ${had(d)} and it needs ${d.total}, so this one is ${n}.`}}}
+  for(const s of SQ)for(let n=1;n<9;n++){if(s.m.some(i=>v[i]==n))continue;const w=s.m.filter(i=>!v[i]&&C[i]>>n-1&1);if(w.length==1)return{i:w[0],n,sq:s,why:`In the outlined square, this is the only cell that can hold ${n}.`}}
+  const one=()=>C.findIndex((m,i)=>!v[i]&&bits(m)==1);
+  let i=one();if(i>=0)return{i,n:low(C[i]),why:`Its squares already use every number except ${low(C[i])}.`};
+  for(const d of DI){const D=C.slice();if(total(D,d)<0)continue;const j=d.m.find(i=>!v[i]&&bits(D[i])==1);if(j!=null)return{i:j,n:low(D[j]),why:`The empty cells in this diamond must add up to ${d.total-had(d)}. With the numbers their squares allow, only ${low(D[j])} works here.`}}
+  for(let t=0;t<300;t++){let r=0,why='Combining nearby diamond totals with the squares leaves only';for(let k=1;k<=4&&!r;k++)r=sums(C,k);
+    if(!r){r=subsets(C);why='Matching pairs or triples in a square, plus the diamond totals, leave only'}if(r<=0)break;
+    i=one();if(i<0){singles(C);i=one()}if(i>=0)return{i,n:low(C[i]),why:`${why} ${low(C[i])} here.`}}
+  i=v.indexOf(0);return{i,n:G().sol[i],why:`This cell is ${G().sol[i]}.`}}
+function findWrong(){const g=G();return g.val.map((x,i)=>x&&x!=g.sol[i]?i:-1).filter(i=>i>=0)}
+$('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
+  // Work from the correct numbers only, and never point at a filled cell, so a hint gives no mistake away.
+  const w=findWrong(),v=g.val.slice();w.forEach(i=>v[i]=0);let h=nextStep(v);
+  if(g.val[h.i]){const i=sel>=0&&!g.val[sel]?sel:g.val.indexOf(0);h={i,n:g.sol[i],why:`This cell is ${g.sol[i]}.`}}
+  select(h.i);ring=h.sq||null;g.hints++;draw();save();say(h.why,'Fill it in',()=>{sel=h.i;put(h.n,true)})};
+$('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
+$('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
+$('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('back').onclick=()=>{location.hash='puzzles'};
+$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+addEventListener('keydown',e=>{if(!cur)return;const k=e.key.toLowerCase();
+  if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
+  if(e.altKey)return;
+  if(/^[1-8]$/.test(k))put(+k);else if(k=='n')$('notes').click();else if(k=='backspace'||k=='delete'){e.preventDefault();erase()}
+  else if((k=='enter'||k==' ')&&!G().done&&e.target.classList?.contains('cell')){e.preventDefault();select(+e.target.dataset.i,true)}
+  else if(k.startsWith('arrow')&&!G().done){e.preventDefault();if(sel<0)return select(0,true);
+    const[ax,ay]={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k],o=T[sel],X=t=>t.x+t.dx*.33,Y=t=>t.y+t.dy*.33;let b=-1,bs=9e9;
+    T.forEach((t,i)=>{const dx=X(t)-X(o),dy=Y(t)-Y(o),al=dx*ax+dy*ay,pe=Math.abs(dx*ay)+Math.abs(dy*ax);if(al>.2&&al+2.2*pe<bs){bs=al+2.2*pe;b=i}});if(b>=0)select(b,true)}});
+setInterval(()=>{const g=cur&&G();if(g&&!g.done&&!document.hidden){g.sec++;clock();if(g.sec%5==0)save()}},1000);
+// Rule pictures
+function pictures(){use(SHAPES[0]);const show=(id,o,nums,c,extra)=>{$(id).setAttribute('viewBox',`${o.x*100-106} ${o.y*100-106} 212 212`);$(id).innerHTML=o.m.map((i,q)=>{const t=T[i];return `<path d="${tri(t)}" fill="${COL[c][t.x%2]}" stroke="#13213f" stroke-width="3"/><text x="${(t.x+t.dx*.31)*100}" y="${(t.y+t.dy*.32)*100}">${nums[q]}</text>`}).join('')+extra};
+  const s=SQ[5];show('ex1',s,[6,1,8,3,5,2,7,4],'g',`<rect class="box" x="${s.x*100-12}" y="${s.y*100-12}" width="24" height="24"/>`);
+  show('ex2',DI.find(d=>d.m.length==4),[3,7,4,4],'r','');const h=DI.find(d=>d.m.length==2);show('ex3',h,[2,7],'o',badge(h))}
+function snow(){let o='';for(let i=0;i<90;i++){const x=(i*61.8)%100,y=(i*37.7)%100,r=[1.2,1.8,2.6][i%3];for(const k of[0,-100])o+=`<circle class="flake" cx="${x.toFixed(1)}%" cy="${(y+k).toFixed(1)}%" r="${r}" opacity="${[.35,.5,.7][i%3]}"/>`}$('snow').innerHTML=o}
+// Saved games keep only what the player did; the puzzle itself comes from the page.
+function mend(o){if(!o?.slots)return null;o.won=o.won||{};for(const k in o.slots){const s=o.slots[k],p=PUZ[k]&&digits(k);if(!p||s?.val?.length!=p[0].length||s.notes?.length!=p[0].length||p[0].some((x,i)=>x&&s.val[i]!=x))delete o.slots[k];else{[s.given,s.sol]=p;if(s.done)o.won[k]=1}}return o}
+function start(d){let o=mend(d?.S);if(o)hist=d.hist||{};else try{o=mend(JSON.parse(localStorage.getItem(KEY)))}catch{}
+  if(o)S=o;pictures();snow();addEventListener('hashchange',route);route();
+  // Puzzles solved on another device arrive with the account a moment after the page opens.
+  for(const t of[4e3,9e3])setTimeout(()=>{if(!cur&&Object.keys(solved()).length>shown)home()},t)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
