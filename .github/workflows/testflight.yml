@@ -1,0 +1,54 @@
+# Sends the iPhone app to TestFlight. Started by hand only, and only from main. Apple makes and keeps the signing certificate (cloud signing).
+# Needs three repository secrets from an App Store Connect key with the Admin role: ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY (the whole .p8 file).
+#   step "register": the first time, before the app exists in App Store Connect. It only registers app.web.dezoito with Apple.
+#   step "upload": builds the app and sends it.
+#   step "pictures": puts the pictures in ios/store on the App Store page and on each thing for sale.
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      step: { type: choice, options: [upload, pictures, register], default: upload }
+permissions:
+  contents: read
+concurrency: testflight
+jobs:
+  send:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_FILE: ${{ github.workspace }}/../asc.p8
+      STEP: ${{ inputs.step }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Register with Apple
+        env:
+          KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ] || { echo "::error::The three App Store Connect secrets aren't all there."; exit 1; }
+          (umask 077; printf '%s\n' "$KEY" > "$KEY_FILE")
+          TEAM=$(node ios/apple.js "$STEP") # on its own line, so that a failure stops the run
+          echo "TEAM=$TEAM" >> "$GITHUB_ENV"
+      - name: Pictures
+        if: inputs.step == 'pictures'
+        run: node ios/pictures.js
+      - name: Build
+        if: inputs.step == 'upload'
+        run: |
+          [ -n "$TEAM" ] || exit 1
+          xcodebuild archive -project ios/Dezoito.xcodeproj -scheme Dezoito -destination generic/platform=iOS -archivePath out/Dezoito.xcarchive CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep "error:" build.log | sort -u | sed 's/^/::error::/'; exit 1; }
+      - name: Sign and send
+        if: inputs.step == 'upload'
+        run: |
+          plutil -create xml1 send.plist
+          plutil -insert method -string app-store-connect send.plist
+          plutil -insert destination -string upload send.plist
+          plutil -insert signingStyle -string automatic send.plist
+          plutil -insert teamID -string "$TEAM" send.plist
+          plutil -insert manageAppVersionAndBuildNumber -bool NO send.plist
+          xcodebuild -exportArchive -archivePath out/Dezoito.xcarchive -exportPath out -exportOptionsPlist send.plist -allowProvisioningUpdates -authenticationKeyPath "$KEY_FILE" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" > send.log 2>&1 || { grep -iE "error" send.log | sort -u | head -20 | sed 's/^/::error::/'; exit 1; }
+          echo "Sent. Apple usually needs some minutes before it shows in TestFlight."
+      - if: always()
+        run: rm -f "$KEY_FILE"

@@ -38,11 +38,11 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 .cell{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}.cell path{fill:#fffdee}.cell.alt path{fill:#ffec9c}
 .cell.ok path{fill:#ffd24a}.cell.alt.ok path{fill:#ffc62b}
 .cell.near path{fill:#fff3b8}.cell.near.ok path{fill:#ffe58a}.cell.sel path{fill:var(--lemon)!important}
-.cell text{text-anchor:middle;dominant-baseline:central;font:700 42px var(--hand);fill:var(--mine);pointer-events:none}
+.cell text{text-anchor:middle;dominant-baseline:central;font:700 46px var(--hand);fill:var(--mine);pointer-events:none}
 .cell.given text{fill:var(--ink)}.cell.bad text{fill:var(--red)}.cell.bad:not(.sel) path{fill:#ffdcd6!important}
 .cell .n{font-family:"Nunito Sans",sans-serif;fill:#3d5588}
 .lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:4}
-.dot{fill:var(--ink);pointer-events:none}.tot,.rule .tot{fill:#fff;font:700 22px var(--hand);text-anchor:middle;dominant-baseline:central;pointer-events:none}.eye{pointer-events:none;stroke:var(--ink);stroke-width:4;fill:none}.nose{fill:#ff8fa8;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;pointer-events:none}.eye .iris{fill:var(--ink)}
+.dot{fill:var(--ink);pointer-events:none}.tot,.rule .tot{fill:#fff;font:700 28px var(--hand);text-anchor:middle;dominant-baseline:central;pointer-events:none}.eye{pointer-events:none;stroke:var(--ink);stroke-width:4;fill:none}.nose{fill:#ff8fa8;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;pointer-events:none}.eye .iris{fill:var(--ink)}
 #ring{stroke:#e0245e;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 @keyframes pop{40%{fill:var(--lemon)}}.won .cell path{animation:pop .7s calc(var(--d)*90ms) both}
 #side{display:grid;gap:12px;align-content:start}
@@ -68,23 +68,31 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 #tools{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}#tools button{padding:8px 0;font-size:14px}
 @media(max-width:899px){main{gap:8px!important;padding-top:10px!important}#side{padding:8px!important;gap:8px!important}#pad{gap:4px!important}#pad button{min-height:46px!important}.bar{min-height:0}#info{min-height:112px!important}}
 @media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
+#old{margin:0;padding:8px 14px;border-radius:14px;background:#0005;font-size:15px;line-height:1.35}
+@media(max-width:899px){main{gap:6px!important;padding-top:6px!important;grid-template-columns:minmax(0,1fr) auto}main>*{grid-column:1/-1}
+ header{flex-wrap:wrap;gap:4px 0!important;padding:7px 10px!important;border-radius:20px}.name{display:contents}header p{order:3;flex:0 0 100%!important;margin:0!important;font-size:14px;line-height:1.3;text-align:center}
+ #levels{grid-column:1;grid-row:2;padding:3px;border-radius:16px}#levels button{min-height:38px;padding:4px}.bar{grid-column:2;grid-row:2;min-width:58px;justify-content:center}.bar b{position:absolute;clip-path:inset(50%)}
+ #plate{--w:min(100% + 16px,max(min(100% + 16px,var(--min,270px)),(100svh - 290px - var(--note,0px))*var(--ar)));width:var(--w);min-width:0;margin:0 calc((100% - var(--w))/2);border-radius:20px}
+ #old:not([hidden])~#plate{--note:66px;--min:240px}
+ #side{padding:7px!important;gap:6px!important}#tools button{min-height:42px}}
+@media(max-width:899px){#tools #restart{line-height:1.1;padding-inline:0}#tools button{font-size:clamp(12.5px,3.6vw,14px)!important}}
 </style></head><body>
 <main>
 <header><div class="name"><a class="back" href="./#shaped-play" aria-label="Back to Shaped Play"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Duck</h1><p>Squares hold 1 to 8. Diamonds add up to 18, or to 9 where marked.</p></div><button id="new" aria-label="New puzzle">New</button></header>
 <div id="levels" role="group" aria-label="Level"><button id="l1" aria-label="Level 1, beginner">1</button><button id="l2" aria-label="Level 2">2</button><button id="l3" aria-label="Level 3">3</button><button id="l4" aria-label="Level 4, expert">4</button></div>
-<div id="plate" style="--ar:1.238"><svg id="board" viewBox="-20 -20 1040 840" role="group" aria-label="Duck board"></svg></div>
+<p id="old" hidden>You started this one before the boards grew. Finish it here, or press New for a bigger one.</p>
+<div id="plate" style="--ar:1.192"><svg id="board" viewBox="-20 -20 1240 1040" role="group" aria-label="Duck board"></svg></div>
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button></div>
 <div id="msg" role="status"></div>
 <div id="info"><p id="sum"></p><p id="need"></p></div>
-<div id="games"><button id="restart">Restart</button></div>
 
 </div>
 </main>
 <section id="how"><div><h2>How to play</h2><div class="two">
-<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>This board has 19 overlapping squares. Each one has 8 cells around a small dark box or an eye.</p></div>
+<div class="rule"><svg id="ex1" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every square: 1 to 8, no repeats</b>This board has 29 overlapping squares. Each one surrounds a small dark block, or an eye, and has eight triangles.</p></div>
 <div class="rule"><svg id="ex2" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Every diamond: adds up to 18</b>Each diamond has 4 cells inside dashed lines. Numbers may repeat, as in 3 + 7 + 4 + 4, if they are in different squares.</p></div>
 <div class="rule"><svg id="ex3" viewBox="0 0 212 212" aria-hidden="true"></svg><p><b>Half-diamonds: 9</b>On a flat edge only a half-diamond fits, so its 2 cells add up to half of 18. Those are marked with a 9. Nothing wraps around.</p></div>
 <p><b>The edge.</b> Some cells on the slanted edges are in no square, only in their diamond.</p>
@@ -95,34 +103,53 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 <script>{
 const SHAPE={
  "map": [
-  "..o......",
-  ".o.o.....",
-  "o.o......",
-  ".o.o...o.",
-  "..o.o.o.o",
-  ".o.o.o.o.",
-  "..o.o.o.."
+  "...o.......",
+  "..o.o......",
+  ".o.o.o.....",
+  "o.o.o......",
+  "...o.o...o.",
+  "..o.o.o.o.o",
+  ".o.o.o.o.o.",
+  "..o.o.o.o..",
+  "...o.o.o..."
  ],
  "floor": [
   0,
-  46,
-  34,
-  30,
-  26,
+  66,
+  51,
+  44,
+  40,
   0
  ],
  "mystery": false,
  "eyes": [
   [
-   3,
-   1
+   4,
+   3
   ]
  ],
  "tint": [
   "#fffdee",
   "#ffec9c"
  ],
- "nose": null
+ "nose": null,
+ "old": {
+  "map": [
+   "..o......",
+   ".o.o.....",
+   "o.o......",
+   ".o.o...o.",
+   "..o.o.o.o",
+   ".o.o.o.o.",
+   "..o.o.o.."
+  ],
+  "eyes": [
+   [
+    3,
+    1
+   ]
+  ]
+ }
 };
 // The board is drawn as a map: each o is the middle of a square, two units wide. Neighbours on a slant overlap by a quarter.
 // Every square is cut into eight triangles. A triangle is named by its right-angle corner: 0 UL, 1 UR, 2 LL, 3 LR.
@@ -144,7 +171,10 @@ function geometry(map){const T=[],at={},SQ=[],by={};
   return{T,SQ,DI,PEER,W:Math.max(...T.map(t=>Math.max(t.x,t.x+t.dx))),H:Math.max(...T.map(t=>Math.max(t.y,t.y+t.dy)))}}
 const LEAN=.9;
 const SUBS=[];for(let s=1;s<ALL;s++)if(bits(s)>1&&bits(s)<5)SUBS.push(s);
-const {T,SQ,DI,PEER,W,H:HT}=geometry(SHAPE.map);
+const BIG=geometry(SHAPE.map),FIRST=SHAPE.old&&geometry(SHAPE.old.map);
+let T,SQ,DI,PEER,W,HT;
+function use(g){({T,SQ,DI,PEER,W,H:HT}=g)}   // everything below works on the board in use
+use(BIG);
 // One pass of a technique over candidate masks. Returns -1 contradiction, 0 nothing, 1 progress.
 function singles(C){let ch=0;
   for(let i=0;i<C.length;i++){if(!C[i])return -1;if(!(C[i]&(C[i]-1)))for(const j of PEER[i])if(C[j]&C[i]){C[j]&=~C[i];ch=1;if(!C[j])return -1}}
@@ -205,20 +235,24 @@ const $=id=>document.getElementById(id),KEY='dezoito-duck-v1';
 let S={cur:'1',slots:{},sel:-1,notes:false},hist={},ring=null,wrong=new Set();
 const slot=(level,given,sol)=>({level,given,sol,val:given.slice(),notes:given.map(()=>0),sec:0,done:false,hints:0});
 const lv=k=>+k,label=k=>'level '+k;   // one saved game per level, '1' to '4'
-function makeSlot(k){const p=generate(+k);return slot(+k,p.given,p.sol)}
+function makeSlot(k){use(BIG);const p=generate(+k);return slot(+k,p.given,p.sol)}
 const G=()=>S.slots[S.cur],H=()=>hist[S.cur]=hist[S.cur]||{u:[],r:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 // Board
 const P=(x,y)=>x*100+' '+y*100;
 let cells=[];
 // A diamond's total is printed in its middle when it is not 18.
-const badge=d=>d.total==18&&!SHAPE.mystery?'':`<circle class="dot" cx="${d.x*100}" cy="${d.y*100}" r="${SHAPE.mystery?19:16}"/><text class="tot" x="${d.x*100}" y="${d.y*100}">${d.total}</text>`;
+const badge=d=>d.total==18&&!SHAPE.mystery?'':`<circle class="dot" cx="${d.x*100}" cy="${d.y*100}" r="19"/><text class="tot" x="${d.x*100}" y="${d.y*100}">${d.total}</text>`;
 const eye=([x,y])=>`<g class="eye" transform="translate(${x*100} ${y*100})"><circle r="21" fill="#fff"/><circle r="21"/><circle r="12" class="iris"/><circle r="5" cx="-5" cy="-6" fill="#fff" stroke="none"/></g>`;
-function build(){$('board').setAttribute('viewBox',`-20 -20 ${W*100+40} ${HT*100+40}`);
+let drawn;
+const look=()=>T==BIG.T?SHAPE:SHAPE.old;
+// Puts the right board under a game: the first boards were smaller, and a game begun on one stays on it.
+function fit(){use(G().given.length==FIRST?.T.length?FIRST:BIG);if(drawn!=T)build();$('old').hidden=T==BIG.T||G().done}
+function build(){drawn=T;$('plate').style.setProperty('--ar',((W*100+40)/(HT*100+40)).toFixed(3));$('board').setAttribute('viewBox',`-20 -20 ${W*100+40} ${HT*100+40}`);
 const legs={};T.forEach(t=>[[t.x+t.dx,t.y],[t.x,t.y+t.dy]].forEach(p=>{const k='M'+P(t.x,t.y)+'L'+P(...p);legs[k]=1}));
 $('board').innerHTML=T.map((t,i)=>`<g class="cell${t.x%2?' alt':''}" data-i="${i}" role="button" tabindex="-1" style="--d:${Math.hypot(t.x-W/2,t.y-HT/2).toFixed(1)}"><path d="M${P(t.x,t.y)}L${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}Z"/><g></g></g>`).join('')
  +`<path class="lines" stroke-dasharray="13 8" d="${T.map(t=>`M${P(t.x+t.dx,t.y)}L${P(t.x,t.y+t.dy)}`).join('')}"/><path class="lines" d="${Object.keys(legs).join('')}"/>`
- +SQ.filter(s=>!SHAPE.eyes.some(e=>e[0]==s.x&&e[1]==s.y)).map(s=>`<rect x="${s.x*100-12}" y="${s.y*100-12}" width="24" height="24" fill="#13213f" pointer-events="none"/>`).join('')+SHAPE.eyes.map(eye).join('')+(SHAPE.nose?`<path class="nose" d="M${P(SHAPE.nose[0]-.2,SHAPE.nose[1]-.13)}h40l-20 28z"/>`:'')+'<path id="ring" class="lines"/><g id="totals"></g>';
+ +SQ.filter(s=>!look().eyes.some(e=>e[0]==s.x&&e[1]==s.y)).map(s=>`<rect x="${s.x*100-12}" y="${s.y*100-12}" width="24" height="24" fill="#13213f" pointer-events="none"/>`).join('')+look().eyes.map(eye).join('')+(look().nose?`<path class="nose" d="M${P(look().nose[0]-.2,look().nose[1]-.13)}h40l-20 28z"/>`:'')+'<path id="ring" class="lines"/><g id="totals"></g>';
 cells=[...$('board').querySelectorAll('.cell')]}
 $('pad').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button id="d${n}" data-n="${n}">${n}</button>`).join('');
 // Pencil notes: rows that start beside the right angle, clear of a total printed there.
@@ -243,7 +277,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')}
   $('name').textContent='Level '+S.cur;for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==S.cur);$('notes').setAttribute('aria-pressed',S.notes);
-  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+  $('undo').disabled=!H().u.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
 function select(i,focus){S.sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
@@ -273,7 +307,7 @@ function put(n,force){const i=S.sel;if(i<0)return say('Pick a cell first.');if(G
     g.val[i]=g.val[i]==n&&!force?0:n;g.notes[i]=0;if(g.val[i])for(const j of PEER[i])g.notes[j]&=~(1<<n-1)})}
 function erase(){const i=S.sel;if(i>=0&&!G().given[i])change(g=>{g.val[i]=0;g.notes[i]=0})}
 function step(a,b){const h=H();if(!h[a].length)return;calm();h[b].push(snap());[G().val,G().notes]=JSON.parse(h[a].pop());G().done=false;$('board').classList.remove('won');wrong.clear();ring=null;say('');finish();draw();save()}
-function go(k){calm();S.cur=k;if(!S.slots[k])S.slots[k]=makeSlot(k);setTotals(G().sol);S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
+function go(k){calm();S.cur=k;if(!S.slots[k])S.slots[k]=makeSlot(k);fit();S.sel=-1;ring=null;wrong.clear();$('board').classList.remove('won');say('');if(G().done)say('You solved this one.');else finish();draw();save()}
 function fresh(){const k=S.cur,old=S.slots[k],oh=hist[k];S.slots[k]=makeSlot(k);hist[k]=null;go(k);
   if(!old.done&&old.val.some((x,i)=>x!=old.given[i]))say(`Brand new ${label(k)} puzzle, made just now.`,'Go back to the last one',()=>{S.slots[k]=old;hist[k]=oh;go(k)});else say(`Brand new ${label(k)} puzzle, made just now.`)}
 // The next step from the filled cells, tried from the easiest kind of reasoning to the hardest.
@@ -296,10 +330,12 @@ $('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
 $('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
-$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;
 
-$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+// Asks first, since it stands beside Hint and an hour of work can be on the board. A solved puzzle just starts again.
+const startOver=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+$('restart').onclick=()=>{const g=G();if(g.done)return startOver();if(g.val.every((x,i)=>x==g.given[i])&&!g.notes.some(x=>x))return say('There’s nothing to erase yet.');say('Erase all your entries and start over?','Start over',startOver)};
 for(const l of '1234')$('l'+l).onclick=()=>go(l);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
@@ -316,9 +352,9 @@ function pictures(){const tri=(i,n)=>{const t=T[i];return `<path d="M${P(t.x,t.y
   const s=SQ[SQ.length>>1],d=DI.find(d=>d.m.length==4),h=DI.find(d=>d.m.length==2);
   show('ex1',s,[6,1,8,3,5,2,7,4],`<rect x="${s.x*100-12}" y="${s.y*100-12}" width="24" height="24" fill="#13213f"/>`);
   show('ex2',d,[3,7,4,4],'');show('ex3',h,[2,7],badge(h))}
-const valid=S=>S?.slots?.[S.cur]&&Object.entries(S.slots).every(([k,s])=>/^[1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==T.length));
+const valid=S=>S?.slots?.[S.cur]&&Object.entries(S.slots).every(([k,s])=>/^[1-4]$/.test(k)&&['val','sol','given','notes'].every(f=>s[f]?.length==(s.given?.length==FIRST?.T.length?FIRST:BIG).T.length));
 function start(d){pictures();let o=null;if(valid(d?.S)){o=d.S;hist=d.hist||{}}else try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(valid(o))S=o;else S.slots[1]=makeSlot('1');setTotals(G().sol);build();
+  if(valid(o))S=o;else S.slots[1]=makeSlot('1');fit();
   if(!G().done&&S.sel<0)S.sel=G().val.findIndex(x=>!x);if(!G().done)finish();draw();if(G().done)say('You solved this one.','New puzzle',()=>$('new').click())}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);

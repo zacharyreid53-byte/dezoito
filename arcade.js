@@ -10,21 +10,24 @@ window.ARC=(()=>{
 const BOX='dezoito-arcade',WINS='dezoito-boss-badges',LOG=2000,ENDED=300,WAIT=3,ls=window.localStorage;
 const read=k=>{try{return JSON.parse(ls.getItem(k))}catch{return null}},write=(k,v)=>{try{ls.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const L=n=>()=>n,by=o=>k=>o[k[0]],four=/^[1-4]$/,V='val sol given notes'.split(' ');
-// [the page's key, cells on the board, names a saved game can have, the lists that must be that long]
+// The shaped boards grew on 2026-12-31. Games begun on the first, smaller ones can still be finished, so both sizes count.
+const FIRST={heart:118,fish:78,cat:136,star:122,butterfly:112,dog:126,duck:110,rocket:100};
+// [the page's key, cells on the board (or the sizes it can have), names a saved game can have, the lists that must be that long]
 const GAMES=Object.fromEntries([
-  ...Object.entries({heart:118,fish:78,cat:136,star:122,butterfly:112,dog:126,duck:110,rocket:100,color:56}).map(([k,n])=>[k,[`dezoito-${k}-v1`,L(n),four,V]]),
+  ...Object.entries({heart:186,fish:132,cat:160,star:174,butterfly:172,dog:176,duck:160,rocket:146,turtle:126,whale:142,crown:146,mushroom:172,sailboat:158,rabbit:188,apple:182,color:56}).map(([k,n])=>[k,[`dezoito-${k}-v1`,L([n,FIRST[k]]),four,V]]),
   ['rokko',['dezoito-hex-v1',by({s:42,l:114}),/^[sl][1-4]$/,V]],['octagon',['dezoito-oct-v1',by({s:72,l:128}),/^[sl][1-4]$/,V]],
   ['mystery',['dezoito-mystery-v1',by({j:56,c:92,x:112}),/^[jcx][1-4]$/,V]],
-  ['mines',['dezoito-mines-v1',by({j:56,c:92}),/^[jc][1-4]$/,['mine','K']]],['swap',['dezoito-swap-v1',by({j:56,c:92}),/^[jc][1-4]$/,['val','sol','start','lock']]],
+  ['mines',['dezoito-mines-v1',by({j:56,c:92}),/^[jc][1-4]$/,['mine','K']]],['bomb',['dezoito-bomb-v1',by({j:56,c:92}),/^[jc][1-4]$/,['val','sol','given','at']]],['swap',['dezoito-swap-v1',by({j:56,c:92}),/^[jc][1-4]$/,['val','sol','start','lock']]],
+  ['christmas',['dezoito-christmas-v1',k=>({tree:96,candle:58,'candy-cane':64,snowman:88,gingerbread:90,ornament:100,stocking:114,bell:114,wreath:118,reindeer:106,snowflake:136,gift:142})[k],/^[a-z-]+$/,V]],
   ['climb',['dezoito-climb-v1',()=>0,/^run$/,V]],['boss',['dezoito-boss-v1',L(188),/^\d{4}-\d\d-\d\d$/,V]]]);
-const inGames=n=>n=='mines'||n=='swap';
+const inGames=n=>n=='mines'||n=='swap'||n=='bomb';
 const list=(n,S)=>!S||typeof S!='object'?[]:n=='climb'?S.run?[['run',S.run]]:[]:n=='boss'?S.week?[[S.week,S]]:[]:Object.entries((inGames(n)?S.games:S.slots)||{});
-const good=(n,k,g)=>{const[,len,names,arrays]=GAMES[n],N=n=='climb'?g?.given?.length:len(k);return names.test(k)&&!!N&&arrays.every(f=>g?.[f]?.length==N)&&(n!='climb'||[56,92,112].includes(N))};
+const good=(n,k,g)=>{const[,len,names,arrays]=GAMES[n],sizes=n=='climb'?[56,92,112]:[].concat(len(k));return names.test(k)&&sizes.some(N=>!!N&&arrays.every(f=>g?.[f]?.length==N))};
 // A puzzle's own number, the same on every device, worked out from what it starts with.
 function idOf(g){const s=JSON.stringify([g.given||g.start,g.mine||0,g.sol||0]);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
   a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
 const won=g=>!!g.done,over=g=>won(g)||g.stage=='over';
-const begun=(n,g)=>n=='mines'||n=='swap'?!!g.moved:n=='climb'&&(g.n>1||g.lives<3)||!!(g.hints||g.checks)||g.val.some((x,i)=>x!=g.given[i])||g.notes.some(x=>x);
+const begun=(n,g)=>inGames(n)?!!g.moved:n=='climb'&&(g.n>1||g.lives<3)||!!(g.hints||g.checks)||g.val.some((x,i)=>x!=g.given[i])||g.notes.some(x=>x);
 const sig=g=>JSON.stringify({...g,sec:0}),copy=g=>JSON.parse(JSON.stringify(g));
 const amount=(n,g)=>n=='climb'?g.n*1000+(g.stage=='won'?999:g.val.filter(x=>x).length):g.sec||0;
 const wrongFull=g=>!!g.given&&!!g.sol&&!g.start&&g.val.every(x=>x)&&g.val.some((x,i)=>x!=g.sol[i]);
@@ -32,7 +35,7 @@ const empty=()=>({g:{},log:{},best:{}}),box=()=>{const b=read(BOX);return b&&typ
 const slotOf=k=>k.slice(0,k.lastIndexOf('/')),key=(n,k,id)=>`${n}/${k}/${id}`;
 
 function row(b,n,k,id,e,g){if(e.r)return;const r=id+'-'+(e.a||1),w=won(g)||n=='climb'&&g.stage=='won';if(b.log[r]?.[8]||!w&&!begun(n,g))return;
-  b.log[r]=[n=='climb'?'climb/'+g.n:n+'/'+k,e.f,g.sec||0,g.hints||0,(e.c||0)+(g.checks||0),e.u||0,n=='mines'?g.hits||0:e.m||0,e.a||1,w?1:0]}
+  b.log[r]=[n=='climb'?'climb/'+g.n:n+'/'+k,e.f,g.sec||0,g.hints||0,(e.c||0)+(g.checks||0),e.u||0,n=='mines'?g.hits||0:n=='bomb'?3-g.lives:e.m||0,e.a||1,w?1:0]}
 // Writes a game down as it is now. t is when it was last played.
 function put(b,n,k,id,g,t){const at=key(n,k,id);let e=b.g[at];
   if(e?.x){if(over(g))return;const again=!(g.sec>=(e.s||0))||!g.sec;e=e.w?{f:t,a:(e.a||1)+1,...!again&&{r:1}}:{f:e.f||t,a:e.a||1}}   // r: a win taken back with Undo, so it isn't counted twice
@@ -81,7 +84,7 @@ function show(b,dry){const top={},changed=[];for(const[k,e]of Object.entries(b.g
     if(text(S)!=was){changed.push(n);if(!dry)try{S?write(GAMES[n][0],S):ls.removeItem(GAMES[n][0])}catch{}}}
   return changed}
 function set(b){save(b);return show(b)}
-function clear(){try{for(const n in GAMES)ls.removeItem(GAMES[n][0]);ls.removeItem(BOX);ls.removeItem(WINS)}catch{}}
+function clear(){try{for(const n in GAMES)ls.removeItem(GAMES[n][0]);ls.removeItem(BOX);ls.removeItem(WINS);ls.removeItem('dezoito-bomb-best')}catch{}}
 // Boss Board's badges, in the form the account has them.
 const badges=()=>Object.fromEntries(Object.entries(read(WINS)||{}).map(([k,v])=>['boss'+k,v]));
 

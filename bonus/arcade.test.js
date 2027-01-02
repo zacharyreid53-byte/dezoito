@@ -3,7 +3,7 @@
 // node arcade.test.js http://127.0.0.1:8123/ [folder for pictures]
 const {chromium,devices}=require('playwright'),U=process.argv[2]||'http://127.0.0.1:8123/',out=process.argv[3];let bad=0;
 const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,v?'':x===undefined?'':JSON.stringify(x))};
-const KEYS={heart:'heart',fish:'fish',cat:'cat',star:'star',butterfly:'butterfly',dog:'dog',duck:'duck',rocket:'rocket',color:'color',rokko:'hex',octagon:'oct',mystery:'mystery',mines:'mines',swap:'swap',climb:'climb',boss:'boss'};
+const KEYS={heart:'heart',fish:'fish',cat:'cat',star:'star',butterfly:'butterfly',dog:'dog',duck:'duck',rocket:'rocket',turtle:'turtle',whale:'whale',crown:'crown',mushroom:'mushroom',sailboat:'sailboat',rabbit:'rabbit',apple:'apple',color:'color',rokko:'hex',octagon:'oct',mystery:'mystery',mines:'mines',swap:'swap',climb:'climb',boss:'boss',bomb:'bomb'};
 (async()=>{const b=await chromium.launch(),err=[];
 const phone=async(clock=0)=>{const c=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>err.push(p.url()+' '+e.message));p.on('console',m=>{if(/^arcade|sync/.test(m.text()))err.push(m.text())});
   await p.goto(U+'privacy.html');await p.evaluate(()=>{for(const k of['shapes','mines','mystery','color','free'])localStorage.setItem(`dezoito-${k}-open`,'1');localStorage.setItem('dezoito-boss-seen','1');localStorage.setItem('dezoito-settings','{"pro":true}')});return p};
@@ -16,6 +16,7 @@ const cur=(g,s)=>!s?null:g=='climb'?s.run:g=='boss'?s:(s.games||s.slots)[s.cur];
 const play=(p,g,all)=>p.evaluate(async([g,k,all])=>{const $=i=>document.getElementById(i),read=()=>{const s=JSON.parse(localStorage[k]);return g=='climb'?s.run:g=='boss'?s:(s.games||s.slots)[s.cur]},hit=(i,t='click')=>document.querySelector(`.cell[data-i="${i}"]`).dispatchEvent(new MouseEvent(t,{bubbles:true}));
   if(g=='climb'&&document.body.classList.contains('veil'))$('msg').querySelector('button').click();if(!localStorage[k]){$('notes').click();$('notes').click()}let s=read();   // a page saves with the first change
   if(g=='mines'){for(let i=0;i<s.mine.length;i++)if(!s.mine[i]&&read().K[i]==0){hit(i);if(!all)return}return}
+  if(g=='bomb'){const nap=()=>new Promise(r=>setTimeout(r,60));while($('c-go').offsetParent)$('c-go').click();for(;;){s=read();if(s.done)return;if(s.bomb<0){await nap();continue}document.querySelector(`#nums [data-n="${s.sol[s.bomb]}"]`).click();if(!all){$('pause').click();return}}}
   if(g=='swap'){for(let n=0;n<200&&!(s=read()).done;n++){$('hint').click();$('msg').querySelector('button').click();if(!all)return}return}
   const pads=g=='climb'?[...$('pad').children]:null;let n=0;for(let i=0;i<s.val.length;i++)if(!s.val[i]){hit(i);pads?pads[s.sol[i]-1].click():$('d'+s.sol[i]).click();if(!all&&++n>1)return}
   if(g=='climb')$('msg').querySelector('button').click()},[g,`dezoito-${KEYS[g]}-v1`,all]);
@@ -41,8 +42,8 @@ for(const g of games){await open(B,g);const q=cur(g,await S(B,g));const n=await 
 await wait(B);await send(B);await home(A);await synced(A);const la=await box(A);
 for(const g of games){const r=row(la,g);ok(g+': one row, won, on the first phone too',r.length==1&&r[0][8]==1&&r[0][7]==1&&r[0][6]==0,r);const a=cur(g,await S(A,g));ok(g+': no longer under way there',!a||a.done||a.stage=='won'||!!g.match(/climb/),a)}
 ok('Climb goes on from the same place',(await S(A,'climb')).run.stage=='won'&&(await S(A,'climb')).best==1);ok('boss badge there',Object.keys(await A.evaluate(()=>JSON.parse(localStorage['dezoito-boss-badges']))).length==1);
-await A.evaluate(()=>DZSTATS());const top=await A.innerText('#st-top');ok('stats count them',/^16\s*Games won/.test(top),top);ok('a line for the Arcade',/Arcade games won\s*16/.test(await A.innerText('#st-all')));const hist=await A.innerText('#st-log');
-for(const n of ['Heart, Level 1','Rokko, Small Level 1','Wild Sums, Junior Level 1','Minesweeper, Junior Level 1','Climb, board 1','Boss Board, week of','Color Dezoito, Level 1','Swap, Junior Level 1'])ok('history: '+n,hist.includes(n),hist);
+await A.evaluate(()=>DZSTATS());const top=await A.innerText('#st-top');ok('stats count them',/^17\s*Games won/.test(top),top);ok('a line for the Arcade',/Arcade games won\s*17/.test(await A.innerText('#st-all')));const hist=await A.innerText('#st-log');
+for(const n of ['Heart, Level 1','Rokko, Small Level 1','Wild Sums, Junior Level 1','Minesweeper, Junior Level 1','Climb, board 1','Boss Board, week of','Color Dezoito, Level 1','Swap, Junior Level 1','Beat the Bomb, Junior Level 1'])ok('history: '+n,hist.includes(n),hist);
 ok('nothing odd in the stats',!/undefined|NaN|Invalid/.test(top+hist)&&!(await A.evaluate(()=>{const d=document.getElementById('stats');return d.scrollWidth>d.clientWidth+1})));if(out){await A.screenshot({path:out+'/stats.png'});await A.evaluate(()=>{const d=document.getElementById('stats');d.scrollTop=d.scrollHeight});await A.screenshot({path:out+'/history.png'})}
 // All pages still open with what came from the other phone
 for(const g of games){await open(A,g);ok(g+': page opens after it',await A.locator('.cell').count()>40)}

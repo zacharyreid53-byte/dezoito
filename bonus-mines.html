@@ -178,7 +178,7 @@ function act(i,flag){const g=G(),k=g.K[i];tip=null;look=null;
   if(flag){g.K[i]=k==2?0:2;g.moved=true;draw();intro();return save()}
   if(k==2){draw();return say('That cell is flagged. Take the flag off to open it.')}
   g.moved=true;
-  if(g.mine[i]){g.K[i]=3;g.hits++;draw();save();return say('That was a mine. Keep going with it marked, or restart this puzzle.',['Restart',again])}
+  if(g.mine[i]){g.K[i]=3;g.hits++;draw();save();return say('That was a mine. Keep going with it marked, or start this puzzle over.',['Start over',again])}
   spread(i);if(g.K.every((k,j)=>k==1||g.mine[j])){g.done=true;draw();won()}else{draw();intro()}save()}
 function boxInfo(k){const g=G();tip=null;look={box:k,m:SQ[k].m};draw();const n=count(SQ[k].m,g.mine),c=SQ[k].m.filter(j=>!g.K[j]).length,f=SQ[k].m.filter(j=>g.K[j]>1).length;
   say(g.box[k]?`${nm(n)} in this square, ${f} marked so far, ${c} still closed.`:'This box gives no clue on this board.')}
@@ -187,7 +187,7 @@ $('hint').onclick=()=>{const g=G();look=null;
   const s=step(clues(g.K.map((k,i)=>k==1?1:k>1&&g.mine[i]?2:0),g.mine,g.box),2);if(!s)return;tip=s;g.hints++;g.moved=true;draw();save();
   const say1=(m,w)=>m.length?(m.length==1?'the '+w[0]+' cell is '+w[1]:`the ${m.length} ${w[0]} cells are ${w[2]}`):'',end=[say1(s.safe,['green','safe','safe']),say1(s.mines,['orange','a mine','mines'])].filter(Boolean).join(' and ');
   say((s.by.length>1?'Compare the two outlined clues: ':'From the outlined clue: ')+end+'.')};
-$('new').onclick=()=>{const g=G();g.done||!g.moved?newBoard():say('Leave this puzzle and get a new one?',['New puzzle',newBoard],['Restart this one',again],['Keep playing',intro])};
+$('new').onclick=()=>{const g=G();g.done||!g.moved?newBoard():say('Leave this puzzle and get a new one?',['New puzzle',newBoard],['Start this one over',again],['Keep playing',intro])};
 $('m-open').onclick=()=>{S.flag=false;draw();save()};$('m-flag').onclick=()=>{S.flag=true;draw();save()};
 for(const b of 'jc')$('b-'+b).onclick=()=>go(b+S.cur[1]);for(const l of '1234')$('l'+l).onclick=()=>go(S.cur[0]+l);
 // Touch: a tap acts on release, holding for 0.4 s flags. Sliding or pinching does nothing.

@@ -64,6 +64,8 @@ $('pad').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button>${n}</button>`).join('');$(
 $('notes').onclick=()=>{noting=!noting;draw()};
 $('erase').onclick=()=>{const r=R(),i=sel;if(live()&&i>=0&&!r.given[i]&&(r.val[i]||r.notes[i]))change(()=>{r.val[i]=r.notes[i]=0})};
 $('undo').onclick=()=>{const p=log.pop();if(!p||!live())return;[R().val,R().notes]=p;draw();talk();save()};
+$('over').onclick=()=>{if(!live())return;const r=R();if(r.val.every((x,i)=>x==r.given[i])&&!r.notes.some(x=>x))return say('There’s nothing to erase yet.');
+  say('Erase all your entries on this board?',['Start over',()=>{change(r=>{r.val=r.given.slice();r.notes=r.given.map(()=>0)});say('Board cleared. Undo brings it back.')}])};
 $('again').onclick=()=>{if(live())say(`End this climb after ${boards(cleared())} and start again from board 1?`,['Start again',()=>board(1,LIVES)],['Keep going',talk])};
 $('board').onkeydown=e=>{const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(e.key=='Enter'||e.key==' '){e.preventDefault();tap(i)}

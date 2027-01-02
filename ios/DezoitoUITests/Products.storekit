@@ -1,0 +1,79 @@
+{
+ "identifier": "D2000001",
+ "nonRenewingSubscriptions": [],
+ "products": [
+  {
+   "displayPrice": "4.99",
+   "familyShareable": false,
+   "internalID": "D2000100",
+   "localizations": [
+    {
+     "description": "Every board and level: 576 more puzzles",
+     "displayName": "Traditional puzzles 3 to 50",
+     "locale": "en_US"
+    }
+   ],
+   "productID": "app.web.dezoito.trad",
+   "referenceName": "Traditional puzzles 3 to 50",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.99",
+   "familyShareable": false,
+   "internalID": "D2000102",
+   "localizations": [
+    {
+     "description": "Puzzles shaped like a heart, a fish and more",
+     "displayName": "Shaped Play",
+     "locale": "en_US"
+    }
+   ],
+   "productID": "app.web.dezoito.shapes",
+   "referenceName": "Shaped Play",
+   "type": "NonConsumable"
+  }
+ ],
+ "settings": {
+  "_locale": "en_US",
+  "_storefront": "USA"
+ },
+ "subscriptionGroups": [
+  {
+   "id": "D2000200",
+   "localizations": [],
+   "name": "Dezoito",
+   "subscriptions": [
+    {
+     "adHocOffers": [],
+     "codeOffers": [],
+     "displayPrice": "2.99",
+     "familyShareable": false,
+     "groupNumber": 1,
+     "internalID": "D2000201",
+     "introductoryOffer": {
+      "internalID": "D2000202",
+      "numberOfPeriods": 1,
+      "paymentMode": "free",
+      "subscriptionPeriod": "P1W"
+     },
+     "localizations": [
+      {
+       "description": "Leaderboards, past dailies and every Arcade game",
+       "displayName": "Dezoito monthly",
+       "locale": "en_US"
+      }
+     ],
+     "productID": "app.web.dezoito.monthly",
+     "recurringSubscriptionPeriod": "P1M",
+     "referenceName": "Monthly",
+     "subscriptionGroupID": "D2000200",
+     "type": "RecurringSubscription"
+    }
+   ]
+  }
+ ],
+ "version": {
+  "major": 3,
+  "minor": 0
+ }
+}

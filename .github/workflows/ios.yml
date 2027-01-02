@@ -1,0 +1,67 @@
+# Builds the iPhone app and plays it on a simulated iPhone. Nothing is signed or sent to Apple: that is testflight.yml.
+# The screenshots go into a draft release that only collaborators can see. Each run replaces it (one for each part).
+name: iPhone app
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: ios-${{ github.ref }}
+jobs:
+  build:
+    # Two at the same time: "play" is the test, "store" takes the pictures for the App Store
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [play, store]
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apple's root certificate is the one the payment server trusts
+        run: |
+          curl -fsS https://www.apple.com/certificateauthority/AppleRootCA-G3.cer | shasum -a 256 | cut -d' ' -f1 | tee root.txt
+          grep -qF "$(cat root.txt)" payments/functions/apple.js
+      - name: The website, served on this machine
+        run: |
+          bash tools/collect.sh > /dev/null
+          (node ios/test/server.js > server.log 2>&1 &)
+          # Only for this test: the app may also open the site from this machine
+          plutil -insert WKAppBoundDomains.1 -string localhost ios/Info.plist
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/Info.plist
+      - name: Play it
+        if: matrix.part == 'play'
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          PHONE=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67][^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}' | head -1)
+          xcodebuild test -project ios/Dezoito.xcodeproj -scheme Dezoito -destination "id=$PHONE" -skip-testing:DezoitoUITests/StorePictures -derivedDataPath out -resultBundlePath out/play.xcresult CODE_SIGN_IDENTITY=- > play.log 2>&1 || { grep -E "error:|failed|XCTAssert" play.log | sort -u | head -30 | sed 's/^/::error::/'; exit 1; }
+          grep -E "Test Case.*(passed|failed)|warning: .*swift" play.log | sort -u
+      - name: Pictures for the App Store, on the largest iPhone
+        if: matrix.part == 'store'
+        run: |
+          # The first one has the oldest iOS here. From iOS 26.5 on, the simulated App Store has no products when xcodebuild runs the test.
+          MAX=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67] Pro Max \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}' | head -1)
+          xcrun simctl shutdown all
+          xcrun simctl boot "$MAX"
+          xcrun simctl bootstatus "$MAX" > /dev/null
+          xcrun simctl status_bar "$MAX" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          xcodebuild test -project ios/Dezoito.xcodeproj -scheme Dezoito -destination "id=$MAX" -only-testing:DezoitoUITests/StorePictures -derivedDataPath out -resultBundlePath out/store.xcresult CODE_SIGN_IDENTITY=- > store.log 2>&1 || { grep -E "error:|failed|XCTAssert" store.log | sort -u | head -30 | sed 's/^/::error::/'; exit 1; }
+          xcrun simctl shutdown "$MAX"
+      - name: It also builds for a real iPhone
+        if: matrix.part == 'play'
+        run: |
+          git checkout ios/Info.plist
+          xcodebuild build -project ios/Dezoito.xcodeproj -scheme Dezoito -configuration Release -destination generic/platform=iOS -derivedDataPath real CODE_SIGNING_ALLOWED=NO > real.log 2>&1 || { grep -E "error:" real.log | sort -u | head -30 | sed 's/^/::error::/'; exit 1; }
+      - name: Keep the pictures and logs
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p shots; xcrun xcresulttool export attachments --path out/$PART.xcresult --output-path shots || true
+          tail -n 300 $PART.log > shots/$PART.txt || true; cp server.log shots/ || true
+          tar czf shots.tgz shots
+          gh release delete iphone-test-$PART --yes 2>/dev/null || true
+          gh release create iphone-test-$PART shots.tgz --draft --title "iPhone app: test pictures ($PART)" --notes "Made by the iPhone app workflow. Safe to delete."
