@@ -1,0 +1,28 @@
+#aloud{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cell:not(.sel):focus-visible path:not(.x){stroke:#0b57e6;stroke-width:12}
+.set-note{display:block;font-size:14px;line-height:1.35;opacity:.9}
+/* Larger numbers */
+html.big .cell text:not(.n,.cn){font-size:56px}
+html.big .cell .n{fill:#22365f}
+html.big .box text{font-size:42px}
+html.big :is(#pad button,#nums [data-n]){font-size:34px}
+html.big #sum{font-size:26px}html.big #need,html.big #msg{font-size:17px}
+html.big #time{font-size:22px}
+@media(orientation:portrait){html.big.play #sum{font-size:21px;line-height:1.25}html.big.play #need{font-size:16px}html.big.play #msg{font-size:16px}}
+/* High contrast. :where() keeps each rule as weak as the one it replaces, so a game's own marks still win. */
+html.contrast{--edge:#000!important;--g:#000,#000!important;--glass:#000!important;--well:#000!important;--deep:#1b2230!important;--night:#000!important}
+html.contrast body{background:#000!important}html.contrast #sky,html.contrast body::before,html.contrast body::after,html.contrast #snow{display:none!important}
+html.contrast :is(header,#plate,#side,#info,#msg,#foe,.panel,.card,#tabs,#mode,#lv,#levels,#how>div,#tips>div,#pals>div,#extras>div,#shaped>div,#ex-list ul){background-color:#000;background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.contrast :is(#info,#msg:not(:empty),#foe,#mode,#lv,#levels,#ex-list ul,.card){box-shadow:inset 0 0 0 2px #fff}
+html.contrast :is(header,#plate,#side,.panel,#tabs,#how>div,#tips>div,#pals>div,#extras>div,#shaped>div){border-color:#fff}
+:where(html.contrast) button,:where(html.contrast) .back{background-color:#1b2230;box-shadow:inset 0 0 0 2px currentColor}
+:where(html.contrast) button:disabled{opacity:.65}
+html.contrast #board:not(.won) .cell:not(.ok,.near,.sel,.bad,.hot,.burnt,.no,.pick,.over,.aim,.on,.open) path{fill:#fff}
+html.contrast #board:not(.won) .cell:is(.given,.lock):not(.ok,.near,.sel,.bad,.hot,.burnt,.no,.pick,.over,.aim,.on,.open) path{fill:#d9dee8}
+html.contrast #board:not(.won) .cell.near:not(.sel,.bad,.hot,.burnt,.no,.pick,.over,.aim,.on,.open) path{fill:#ffe680}
+html.contrast .cell text:not(.n,.cn,[class]){fill:#0033a8}html.contrast .cell:is(.given,.lock) text:not(.n,.cn){fill:#000}
+html.contrast .cell.bad text:not(.n,.cn){fill:#a80000}
+html.contrast .cell .under{stroke:#a80000!important;stroke-width:7!important;stroke-linecap:round;fill:none!important}
+html.contrast .cell .n{fill:#14203c}
+html.contrast .lines{stroke:#000;stroke-width:6}html.contrast #ring{stroke:#c4003d;stroke-width:12}
+html.contrast #bgs{opacity:.4;pointer-events:none}

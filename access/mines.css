@@ -1,0 +1,2 @@
+/* Minesweeper: closed cells stay dark and open ones white. */
+html.contrast #board .cell:not(.open,.near,.pick,.boom,.hsafe,.hmine) path.f{fill:#1d57b8}html.contrast .lines:not(#ring){stroke:#000}

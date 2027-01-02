@@ -19,6 +19,8 @@ python3 numbers/add.py dist
 python3 corners/add.py dist
 # A light tap with each entry and a stronger one with a win, on phones that can.
 python3 haptics/add.py dist
+# Larger numbers, High contrast and what screen readers say.
+python3 access/add.py dist
 # Icons, Home Screen app and offline copy. Always last: the offline copy lists the finished files.
 python3 app/add.py dist
 ls dist
