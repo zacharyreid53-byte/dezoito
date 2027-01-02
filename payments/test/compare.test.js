@@ -1,0 +1,23 @@
+// The daily comparison: node compare.test.js, inside the emulators. Clears the test database first.
+const{daily}=require('../functions/puzzle.js'),API='http://127.0.0.1:5001/demo-dz/us-central1/api/',DB='http://127.0.0.1:8085/',DOCS='v1/projects/demo-dz/databases/(default)/documents',X=Date.now().toString(36);
+const date=new Date().toISOString().slice(0,10),old=new Date(Date.now()-864e5).toISOString().slice(0,10),val=daily(date).sol,own={authorization:'Bearer owner'};
+const user=async n=>{const r=await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:n+X+'@example.com',password:'secret1',returnSecureToken:true})}).then(r=>r.json());
+ const f=(w,b={})=>fetch(API+w,{method:'POST',headers:{authorization:'Bearer '+r.idToken,'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());f.uid=r.localId;return f};
+const write=(path,o)=>fetch(DB+DOCS+'/'+path,{method:'PATCH',headers:own,body:JSON.stringify({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v=='number'?{integerValue:v}:typeof v=='boolean'?{booleanValue:v}:{stringValue:v}]))})}).then(r=>{if(!r.ok)throw Error(path+' '+r.status)});
+const other=(uid,score,d=date)=>write(`plays/${d}_${uid}`,{uid,date:d,done:true,sec:score,score});
+let bad=0;const ok=(t,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',t,v?'':JSON.stringify(x))};
+(async()=>{await fetch(DB+'emulator/v1/projects/demo-dz/databases/(default)/documents',{method:'DELETE'});
+ const[A,C]=await Promise.all(['a','c'].map(user)),get=async u=>(await u('me',{date})).compare;let r;
+ ok('nothing before Start',await get(A)===null);await A('event',{what:'start',date,sec:0});ok('nothing while playing',await get(A)===null);
+ await write(`plays/${date}_${A.uid}`,{uid:A.uid,date,acc:200,parts:1,since:Date.now()});
+ await A('event',{what:'done',date,sec:200,val});r=await get(A);ok('alone: too few to compare',r&&r.pct===null,r);
+ for(const[u,s]of[['p1',100],['p2',300],['p3',400]])await other(u,s);r=await get(A);ok('4 times are still too few',r&&r.pct===null,r);
+ await other('p4',500);r=await get(A);ok('5 times: faster than 3 of the 4 others',r.pct===75,r);
+ await other('p5',50,old);await other('p6',60,old);ok('other days don’t count',(await get(A)).pct===75);
+ const sec=(await fetch(DB+DOCS+`/plays/${date}_${A.uid}`,{headers:own}).then(r=>r.json())).fields.score.integerValue;
+ await other('p7',+sec);r=await get(A);ok('an equal time isn’t beaten',r.pct===60,r);
+ await write(`plays/${date}_p8`,{uid:'p8',date,done:true,sec:900,why:'casual'});ok('unranked times don’t count',(await get(A)).pct===60);
+ await C('event',{what:'start',date,sec:0});await write(`plays/${date}_${C.uid}`,{uid:C.uid,date,acc:90,parts:1,since:Date.now(),casual:true});await C('event',{what:'done',date,sec:90,casual:true,val});ok('with help: not compared',await get(C)===null,await get(C));
+ r=await A('me',{date});ok('the rank, names and other times stay with the subscription',!('rank'in r)&&!('rows'in r)&&Object.keys(r.compare).join()=='pct'&&(await A('board',{date})).error=='subscribe',r);
+ await write('subs/'+A.uid,{gift:true});r=await A('board',{date});ok('the leaderboard says the same percentage',r.you.pct===60&&r.you.rank===2&&r.total===6,r.you);
+ console.log(bad?bad+' PROBLEMS':'all ok');process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});

@@ -10,6 +10,8 @@ Open since December 29, 2026. tools/collect.sh adds the page part when the site 
 - update.sh: puts a changed server online with the key it already has.
 - codes.sh: allows one owner's redeem code. The owner's account then makes codes for others in the game. A code works once and opens everything; the database only holds its scrambled form.
 
+- The daily comparison ("That's faster than 72% of players.") is free for everyone with an account; the rank, names and times come with the subscription. me() in functions/index.js sends compare: null without a ranked time, {pct: null} with fewer than 5 ranked times that day (ENOUGH), otherwise {pct}. compare() in page/leaderboard.js puts it in the message after the daily. Tests: test/compare.test.js and test/compare.ui.test.js.
+
 functions/engine.js is a copy of the game's puzzle generator. If the generator changes, copy it here and deploy, or every daily result is refused. The site's address and the $4.99 and $1.99 prices are in functions/.env.dezoito; with a custom domain, put it first in SITES. The prices shown to players are in page/leaderboard.js. The subscription is $2.99 a month (PRICE in functions/index.js, MONTH in page/leaderboard.js and bonus/add.py, index.html, terms.html); who subscribed at $1.99, before December 31, 2026, keeps that price.
 
 ## The private test
