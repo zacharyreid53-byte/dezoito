@@ -133,8 +133,8 @@ final class PlayTests: XCTestCase {
         app.launchEnvironment["DZ_SITE"] = site
         app.launchEnvironment["DZ_REMIND"] = "15" // a reminder after 15 seconds too, because the real one comes tomorrow
         app.launch()
-        // By name alone: a button that opens a window is not a button to iOS
-        func named(_ start: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
+        // By name alone: a button that opens a window is not a button to iOS. Closed windows are listed too, as "Settings, web dialog".
+        func named(_ start: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT label CONTAINS 'web dialog'", start)).firstMatch }
         XCTAssertTrue(named("Settings").waitForExistence(timeout: 90))
         let row = named("Daily puzzle reminder")
         for _ in 0..<8 where !row.exists {
