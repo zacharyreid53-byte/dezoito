@@ -39,6 +39,8 @@ html{overflow-x:clip}body{margin:0;color:#fff;font:16px/1.5 "Nunito Sans",system
 #sky{position:fixed;inset:0;z-index:-1}
 /* Safari paints nothing fixed behind the clock and its own bar, only the page's color. So the background fades into that color at both ends. */
 #sky::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--edge),#0000 56px),linear-gradient(#0000 calc(100% - 96px),var(--edge) calc(100% - 8px))}
+/* While the game's screen slides out as a copy, the real one stays hidden behind the page that comes in. */
+html:is(.help,.tips,.pals,.extras,.shaped) main:not([aria-hidden]){display:none!important}
 /* On phones and tablets the longer screens scroll inside themselves, so nothing slides under the clock or Safari's bar, and those bars
    stay put. What scrolls behind the tabs fades out. */
 @media(pointer:coarse){html:not(.home) body{padding-bottom:0}:is(#how,#tips,#pals,#extras,#shaped){height:100vh;height:100svh;overflow:hidden auto;overscroll-behavior:contain;padding-bottom:100px!important}
@@ -132,7 +134,7 @@ html:not(.play) :is(#pad,#tools,#info,#side[inert]){display:none}.play.live #pau
 /* While playing, Start over is one of the tools; the button in #games is for the home screen. */
 .play #games{display:none}
 /* The page shows either the home screen, which fits the window without scrolling, or How to play. */
-.home #how,.help main,.tips :is(main,#how),html:not(.tips) #tips{display:none}.tips #tips{padding-top:20px}.help #how{padding-top:20px}#how .two{margin-top:16px}
+.home:not(.help) #how,.help main,.tips :is(main,#how),html:not(.tips) #tips{display:none}.tips #tips{padding-top:20px}.help #how{padding-top:20px}#how .two{margin-top:16px}
 .home:not(.play) body{padding:0}
 .home:not(.play) main{box-sizing:border-box;height:calc(100vh - 68px - max(8px,env(safe-area-inset-bottom)));height:calc(100svh - 68px - max(8px,env(safe-area-inset-bottom)));padding-block:12px 8px;display:flex;flex-direction:column;gap:10px}
 .home:not(.play) main>*{flex:none}
@@ -944,16 +946,30 @@ $('b-d').onclick=()=>(S.cur!='d'||stale())&&go('d');
   screen=way=>{if(!still())for(const e of document.querySelectorAll(PAGES.join()))if(e.offsetHeight&&e!=old?.e)move(e,way*(old?innerWidth:Math.min(innerWidth,600)))};
 // The screen being left slides out on the other side, so there is never an empty moment. It is held in place, as it looked, until it is
 // gone: the game's own screen as a copy, because the real one may be coming back with another board, and any other as itself.
-let old=null,gone=()=>{};const keep=t=>{gone();old=null;if(isFull()||still()||!t.closest?.('#tabs button,#b-tips,#tips-how,#how-x,#tips-x,#sh-x,#go-shapes'))return;
+let old=null,gone=()=>{};const keep=t=>{gone();old=null;if(isFull()||still()||!t.closest?.('#tabs button,#b-how,#b-tips,#tips-how,#how-x,#tips-x,#sh-x,#go-shapes'))return;
     const e=[...document.querySelectorAll(PAGES.join())].find(e=>e.offsetHeight);if(!e?.animate)return;const q=e.getBoundingClientRect();
     old={e:e.localName=='main'?e.cloneNode(true):e,top:e.scrollTop,home:e.localName=='main',at:{display:getComputedStyle(e).display,position:'fixed',left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px',margin:0,'box-sizing':'border-box','max-width':'none','z-index':1}}},
   leave=way=>{const o=old;if(!o)return;const{e,home,at}=o,root=document.documentElement;for(const k in at)e.style.setProperty(k,at[k],'important');e.inert=true;if(home){e.setAttribute('aria-hidden','true');document.body.append(e);root.classList.add('home')}else e.scrollTop=o.top;
     gone=()=>{gone=()=>{};a.cancel();e.inert=false;if(home){e.remove();if(view())root.classList.remove('home')}else for(const k in at)e.style.removeProperty(k)};
     const a=e.animate([{transform:'none'},{transform:`translateX(${-way*innerWidth}px)`}],{...how,fill:'forwards'}),mine=gone;a.onfinish=()=>gone==mine&&gone()};
-// Windows open behind a round mask that widens from the button that was pressed.
+// Under a page that grows out of a button, the old screen stays where it is, sinks back a little and fades.
+  sink=()=>{leave(0);const e=old?.e;if(!e)return;e.style.setProperty('z-index',-1,'important');const a=e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.95)'}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}),end=gone;mine=gone=()=>{a.cancel();end()};a.onfinish=()=>gone==mine&&gone()};
+// The bottom tabs' highlight is elastic: the side in front springs ahead and the other catches up, so it stretches, gets a little
+// slimmer, and wobbles into place. It starts from wherever it is, also in the middle of a move.
+const pill=()=>{const b=$('tabs').querySelector('[aria-current]'),c=b&&getComputedStyle(b,'::before');return c?['left','right'].map(k=>parseFloat(c[k])||0):[0,0]},
+  spring=(a,w)=>t=>1-Math.exp(-a*t)*(Math.cos(w*t)+a/w*Math.sin(w*t)),fast=spring(11,16),slow=spring(9,9),
+  elastic=(e,o,[l,r])=>{const T=.65,x=o.offsetLeft-e.offsetLeft,L=x+l,R=e.offsetWidth-o.offsetWidth-x+r,right=x<0,first=!e.previousElementSibling,last=!e.nextElementSibling,
+    at=(d,s,room)=>s>1?-Math.sign(d)*room*Math.tanh((s-1)*Math.abs(d)/room):d*(1-s),K=[];
+    for(let i=0;i<=40;i++){const t=i/40*T,f=i==40?1:fast(t),g=i==40?1:slow(t),left=at(L,right?g:f,first?3:8),side=at(R,right?f:g,last?3:8),thin=Math.min(5,Math.max(0,-left-side)*.06);
+      K.push({left:left+'px',right:side+'px',top:thin+'px',bottom:thin+'px'})}
+    e.animate?.(K,{duration:T*1e3,pseudoElement:'::before'})};
+// Windows grow out of the button that was pressed (their transform-origin), behind a round mask that widens from it.
 let hit=null,hitAt=0;const reveal=e=>{const q=e.getBoundingClientRect(),h=Math.min(q.height,innerHeight-q.top),p=performance.now()-hitAt<3000&&hit,x=p?p.left+p.width/2-q.left:q.width/2,y=p?p.top+p.height/2-q.top:h/2,
   near=Math.hypot(x-Math.min(Math.max(x,0),q.width),y-Math.min(Math.max(y,0),h)),far=Math.hypot(Math.max(x,q.width-x),Math.max(y,h-y))+60;
-  e.animate?.([{clipPath:`circle(${near}px at ${x}px ${y}px)`},{clipPath:`circle(${far}px at ${x}px ${y}px)`}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)'})};
+  const o={transformOrigin:`${x}px ${y}px`};
+  e.animate?.([{...o,transform:'scale(.35)',clipPath:`circle(${near}px at ${x}px ${y}px)`},{...o,transform:'none',clipPath:`circle(${far}px at ${x}px ${y}px)`}],{duration:480,easing:'cubic-bezier(.4,0,.2,1)'})};
+// The full-screen puzzle grows out of Start too. It has no mask, because the board is already there.
+const rise=e=>{const q=e.getBoundingClientRect(),p=performance.now()-hitAt<3000&&hit,o={transformOrigin:p?`${p.left+p.width/2-q.left}px ${p.top+p.height/2-q.top}px`:'50% 50%'};e.animate?.([{...o,transform:'scale(.6)'},{...o,transform:'none'}],how)};
 // The account button itself grows into the account window, and the window shrinks back into it. A copy of the icon rides along.
 const icon=()=>{const g=document.createElement('div');g.className='grow';g.setAttribute('aria-hidden','true');g.append($('me').querySelector('svg').cloneNode(true));return g},
   small=(p,q)=>({transformOrigin:'0 0',transform:`translate(${p.left-q.left}px,${p.top-q.top}px) scale(${p.width/q.width},${p.height/q.height})`,borderRadius:`${14*q.width/p.width}px/${14*q.height/p.height}px`}),
@@ -966,13 +982,15 @@ let size;const open=d=>{const b=$('me');if(d.id!='me-d'||!b.offsetWidth||!d.anim
 addEventListener('click',e=>{const o=e.target.closest?.('button,a');hit=o?.offsetWidth?o.getBoundingClientRect():null;hitAt=performance.now();const d=$('me-d');if(d?.open&&!d.getAnimations?.().length)size=d.getBoundingClientRect()},true);
 addEventListener('keydown',()=>{const d=$('me-d');if(d?.open&&!d.getAnimations?.().length)size=d.getBoundingClientRect()},true);
 new MutationObserver(l=>{if(still())return;const D=[...new Set(l.map(m=>m.target))].filter(e=>e.localName=='dialog'),on=D.filter(d=>d.open);on.forEach(open);if(!on.length&&D.some(d=>d.id=='me-d'))shut()}).observe(document.body,{subtree:true,attributeFilter:['open']});
-let was=now();const compare=t=>{const a=was,b=was=now();if(still())return;
-  for(const e of b.on)if(!a.on.includes(e)&&e.offsetWidth){const o=a.on.find(x=>x.parentNode==e.parentNode);if(o)move(e,o.offsetLeft-e.offsetLeft,{pseudoElement:'::before'})}
-  if(a.play!=b.play)screen(b.play?1:-1);
-  else if(b.view=='help'&&a.view!='help'&&t?.closest?.('#b-how'))reveal($('how').firstElementChild);
+let was=now();was.pill=[0,0];const compare=t=>{const a=was,b=was=now();b.pill=[0,0];if(still())return;
+  for(const e of b.on)if(!a.on.includes(e)&&e.offsetWidth){const o=a.on.find(x=>x.parentNode==e.parentNode);if(o)e.parentNode.id=='tabs'?elastic(e,o,a.pill):move(e,o.offsetLeft-e.offsetLeft,{pseudoElement:'::before'})}
+  if(a.play!=b.play)b.play?rise(document.querySelector('main')):screen(-1);
+  else if(b.view&&a.view!=b.view&&t?.closest?.('#b-how,#b-tips,#tips-how,#go-shapes')){sink();reveal($({help:'how'}[b.view]||b.view).firstElementChild)}
   else if(!b.play&&(a.view!=b.view||a.tab!=b.tab)){const way=a.tab>=0&&b.tab>=0&&a.tab!=b.tab?Math.sign(b.tab-a.tab):(DEEP[b.view]||0)>=(DEEP[a.view]||0)&&b.view?1:-1;screen(way);leave(way)}
   else if(a.cur!=b.cur&&!b.view)move($('plate'),(t?.closest?.('#prev')?-1:t?.closest?.('#next,#random,#msg')?1:Math.sign(place(b.cur)-place(a.cur))||1)*(innerWidth>innerHeight?120:Math.min(innerWidth,600)))};
-addEventListener('click',e=>{was=now();keep(e.target)},true);addEventListener('click',e=>compare(e.target));
+addEventListener('click',e=>{was=now();was.pill=pill();keep(e.target)},true);addEventListener('click',e=>compare(e.target));
+// A game or the lesson is a page of its own: it reads here which button it grows out of (bonus/hook.py).
+addEventListener('click',e=>{if(hit&&e.target.closest?.('a[href*="bonus-"],a[href^="lesson"]')&&!e.defaultPrevented)try{sessionStorage.setItem('dz-from',[Math.round(hit.left+hit.width/2),Math.round(hit.top+hit.height/2),Date.now()])}catch{}});
 // Back button. A swipe back on a phone already slides by itself.
 addEventListener('popstate',e=>{gone();old=null});addEventListener('popstate',e=>e.hasUAVisualTransition||compare());
 // Coming back from an Arcade game or the lesson, which are pages of their own and slide in too (bonus/hook.py).
