@@ -15,7 +15,7 @@ await p.reload();await p.waitForTimeout(400);a=await asked(p);ok('remembered, an
 // What the game does when the daily is solved: it saves the day's time and sends this event
 const day=await today(p);
 const before=(await asked(p)).length;
-await p.evaluate(d=>{const k='dezoito-v1',o=JSON.parse(localStorage.getItem(k));o.daily={...o.daily,[d]:61};localStorage.setItem(k,JSON.stringify(o));dispatchEvent(new CustomEvent('dezoito-daily',{detail:{what:'done'}}))},day);await p.waitForTimeout(200);
+await p.evaluate(d=>{const k='dezoito-v1',o=JSON.parse(localStorage.getItem(k))||{};o.daily={...o.daily,[d]:61};localStorage.setItem(k,JSON.stringify(o));dispatchEvent(new CustomEvent('dezoito-daily',{detail:{what:'done'}}))},day);await p.waitForTimeout(200);
 a=await asked(p);ok('solved: today’s reminder is taken away, once',a.length==before+1&&a.at(-1).solved==day,a);
 await open(p);await p.click('#set-remind');await p.waitForTimeout(100);ok('off again',(await asked(p)).at(-1).on===false&&!(await p.isVisible('#set-remind-at')));
 p=await go({remind:true},()=>{window.ALLOW=false});await open(p);await p.click('#set-remind');await p.waitForTimeout(100);ok('refused: the switch goes back and says why',!(await p.isChecked('#set-remind'))&&await p.isVisible('#remind-off')&&!(await p.isVisible('#set-remind-at')));await p.locator('#remind-go').scrollIntoViewIfNeeded();await p.screenshot({path:'/tmp/remind-off.png'});
