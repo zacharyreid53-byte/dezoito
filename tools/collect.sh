@@ -13,6 +13,8 @@ python3 payments/page/add.py dist/index.html payments/page /api
 python3 numbers/add.py dist
 # Rounded corners that share a center with the ones around them.
 python3 corners/add.py dist
+# Larger numbers, High contrast and what screen readers say.
+python3 access/add.py dist
 # Icons, Home Screen app and offline copy. Always last: the offline copy lists the finished files.
 python3 app/add.py dist
 ls dist
