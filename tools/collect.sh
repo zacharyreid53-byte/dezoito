@@ -9,6 +9,8 @@ cp *.html *.js *.css *.mp3 *.png *.svg *.ico *.woff2 *.webmanifest dist/
 # The Arcade games learn to save to the account the same way.
 python3 bonus/hook.py dist
 python3 payments/page/add.py dist/index.html payments/page /api
+# The daily puzzle reminder, which shows only in an iPhone app that can do it.
+python3 remind/add.py dist/index.html
 # The colors of the numbers, the same in every game.
 python3 numbers/add.py dist
 # Rounded corners that share a center with the ones around them.

@@ -55,6 +55,14 @@ final class GameViewController: UIViewController {
             offline.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -32),
         ])
         load()
+        Reminder.shared.open = { [weak self] in self?.openDaily() }
+    }
+
+    /// A tapped reminder opens the daily from wherever the player was. The number makes it a new address: a change after # alone loads nothing.
+    private func openDaily() {
+        guard let url = URL(string: "?r=\(Int(Date().timeIntervalSince1970))#daily", relativeTo: Self.home) else { return }
+        offline.isHidden = true
+        web.load(URLRequest(url: url.absoluteURL, timeoutInterval: 20))
     }
 
     private func buildOffline() {

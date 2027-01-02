@@ -6,6 +6,7 @@ A small app that shows https://dezoito.web.app full screen. The game itself isn'
 - `Dezoito/Bridge.swift`: what the page may ask the app for. The page knows it is in the app by `window.DZAPP`.
 - `Dezoito/Shop.swift`: purchases through Apple (StoreKit 2). Zach chose Apple's payments for this app on December 30, 2026; Stripe stays on the website and in Android. The page's part is in `payments/page/leaderboard.js` (`IOS`), the server's in `payments/functions/apple.js`.
 - `Dezoito/GoogleLogin.swift`: Google sign-in, which Google doesn't allow inside a web view. It needs `GOOGLE_CLIENT` in the project's build settings: the `CLIENT_ID` from the iOS app's `GoogleService-Info.plist` in Firebase. It isn't a secret.
+- `Dezoito/Reminder.swift`: the daily puzzle reminder. The phone itself keeps it, planned 14 days ahead, so no server is involved. The page's part is in `remind/`.
 - Icons: `node app/icons.js` in the top folder.
 
 ## Rules from Apple that shaped it (checked December 30, 2026)

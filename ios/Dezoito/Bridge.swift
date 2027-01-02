@@ -12,7 +12,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 
     func attach(to content: WKUserContentController, screen: UIViewController) {
         self.screen = screen
-        let about = "window.DZAPP={app:'ios',google:\(GoogleLogin.ready)}"
+        let about = "window.DZAPP={app:'ios',google:\(GoogleLogin.ready),remind:true}"
         for script in [about, Self.edges] {
             content.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
@@ -78,6 +78,13 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         case "google":
             guard let window = screen?.view.window else { throw Problem.failed }
             return try await google.signIn(over: window)
+        case "remind":
+            guard let on = body["on"] as? Bool, let hour = body["hour"] as? Int, let minute = body["minute"] as? Int,
+                  (0..<24).contains(hour), (0..<60).contains(minute) else { throw Problem.refused }
+            return try await Reminder.shared.set(on: on, hour: hour, minute: minute, solved: body["solved"] as? String, ask: body["ask"] as? Bool ?? false)
+        case "notices":
+            guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { throw Problem.failed }
+            return await UIApplication.shared.open(url)
         default: throw Problem.refused
         }
     }
