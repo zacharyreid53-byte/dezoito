@@ -120,7 +120,9 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
         let label = app.webViews.descendants(matching: .any)["Vibration"].firstMatch
         for _ in 0..<8 where !label.exists {
-            app.webViews.buttons["Settings"].firstMatch.tap()
+            // It opens a window, so iOS doesn't call it a button.
+            let gear = app.webViews.descendants(matching: .any)["Settings"].firstMatch
+            if gear.waitForExistence(timeout: 12) { gear.tap() }
             _ = label.waitForExistence(timeout: 12)
         }
         XCTAssertTrue(label.exists, "the app doesn't offer haptics to the page")
