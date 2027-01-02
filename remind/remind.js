@@ -9,7 +9,7 @@ if(window.DZAPP?.remind){const $=id=>document.getElementById(id),K='dezoito-remi
     try{const r=await app({what:'remind',on:C.on,hour,minute,solved:solved(),ask:!!ask});if(mine==n)show(r=='denied')}catch(e){console.warn('reminder',e.message)}};
   const keep=ask=>{try{localStorage.setItem(K,JSON.stringify(C))}catch{}tell(ask)};
   $('set-remind').parentNode.hidden=false;show(false);
-  $('set-remind').onchange=e=>{C.on=e.target.checked;show(false);keep(true)};
+  $('set-remind').onchange=e=>{C.on=e.target.checked;show(false);keep(true);if(C.on)$('set-remind-at').parentNode.scrollIntoView({block:'nearest'})};
   $('set-remind-at').onchange=e=>{if(!e.target.value)return show(false);C.at=e.target.value.slice(0,5);keep()};
   $('remind-go').onclick=()=>app({what:'notices'}).catch(()=>{});
   // On opening and on coming back: the next days are planned again, and a change in the iPhone's Settings shows. Solving the daily takes today's away.

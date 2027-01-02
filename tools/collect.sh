@@ -11,8 +11,6 @@ python3 bonus/hook.py dist
 # The game review: remembers the moves of a puzzle and gives a tip after it.
 python3 review/add.py dist/index.html
 python3 payments/page/add.py dist/index.html payments/page /api
-# The daily puzzle reminder, which shows only in an iPhone app that can do it.
-python3 remind/add.py dist/index.html
 # Achievements, in Your stats.
 python3 achievements/add.py dist/index.html
 # The colors of the numbers, the same in every game.
@@ -23,6 +21,8 @@ python3 corners/add.py dist
 python3 haptics/add.py dist
 # Larger numbers, High contrast and what screen readers say.
 python3 access/add.py dist
+# The daily puzzle reminder, which shows only in an iPhone app that can do it.
+python3 remind/add.py dist/index.html
 # Icons, Home Screen app and offline copy. Always last: the offline copy lists the finished files.
 python3 app/add.py dist
 ls dist
