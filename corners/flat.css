@@ -1,0 +1,9 @@
+/* Swap, Minesweeper, Climb, Beat the Bomb, Boss Board, Christmas and the lesson. */
+:root{--r:14px}
+dialog{border-radius:calc(var(--r) + 20px)}
+@media(max-width:899px){dialog#how{padding:16px;border-radius:calc(var(--r) + 16px)}}
+#foe~#msg{padding:6px 6px 6px 12px;border-radius:calc(var(--r) + 6px)}
+/* Beat the Bomb's cards: the plate (22px, with a 1px border and 3px inside it), what covers it, and the card on it. */
+#cover{border-radius:18px}#cover .card{--p:18px;padding:var(--p);border-radius:calc(var(--r) + var(--p))}
+@media(max-height:600px) and (max-width:899px){#cover .card{--p:10px}}
+#cover .two:not(:has(button:not([hidden]))){display:none}

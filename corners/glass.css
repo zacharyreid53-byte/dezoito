@@ -1,0 +1,8 @@
+/* Shaped Play, Wild Sums, Color Dezoito and the old hexagon and octagon pages. The 1px in the sums is the panels' border. */
+:root{--r:14px}
+#new{border-radius:var(--r);min-height:44px!important}#info{border-radius:var(--r)}
+header{--p:12px;padding:var(--p)!important;border-radius:calc(var(--r) + var(--p) + 1px)}.back{align-self:flex-start}
+#side{--p:16px;padding:var(--p)!important;border-radius:calc(var(--r) + var(--p) + 1px)}
+#how>div{border-radius:calc(var(--r) + 16px + 1px)}
+dialog,#trial{border-radius:calc(var(--r) + 20px)}
+@media(max-width:899px){header,#side{--p:8px}#levels{border-radius:calc(var(--r) + 3px)}}
