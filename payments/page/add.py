@@ -20,6 +20,9 @@ sub('<div id="legal"><p>','<div id="legal"><p><a href="terms.html">Terms for pur
 open(p,'w').write(s)
 # The two pages beside it: the terms, and the privacy page with what paying adds
 import os
-w=os.path.dirname(os.path.abspath(p));open(w+'/terms.html','w').write(r('terms.html'))
+w=os.path.dirname(os.path.abspath(p));t=r('terms.html')
+if 'const PLUSSALE=true' in r('leaderboard.js'):
+    k='<h2>How to cancel</h2>';assert t.count(k)==1;t=t.replace(k,r('terms-plus.html')+k)
+open(w+'/terms.html','w').write(t)
 v=open(w+'/privacy.html').read();k='<h2>What stays in your browser</h2>';assert v.count(k)==1
 if 'Stripe takes the payment' not in v:open(w+'/privacy.html','w').write(v.replace(k,r('privacy-paid.html')+k))

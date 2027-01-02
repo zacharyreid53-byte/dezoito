@@ -149,6 +149,7 @@ function show(){const R=recent();cur=cur&&S.rv?.[cur]?cur:R[0]?.[0]||null;const 
   else{const a=levels()[pick];if(a)probe('rv-speed','rv-n2',f=>{const i=Math.round(f*(a.length-1));return[L0+4+i/Math.max(1,a.length-1)*(W-L0-R0-8),`${mmss(a[i])}, ${i==a.length-1?'your newest puzzle':many(a.length-1-i,'puzzle')+' before the newest'}`]})}
   if(!canReview())window.DZREVIEWBUY?.($('rv-buy'))}
 function open(id,t='one'){cur=id||cur;tab=t;show();if(!$('rv').open)$('rv').showModal();$('rv').scrollTop=0}
+window.DZREVIEW=()=>open();
 $('rv-one').onclick=()=>{tab='one';show()};$('rv-all').onclick=()=>{tab='all';show()};
 $('rv-in').onchange=e=>{if(e.target.id=='rv-l'){pick=e.target.value;show()}};
 $('rv-in').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id)return open(b.dataset.id);if(b.dataset.k)practice(b.dataset.k,b.dataset.l,b)};
