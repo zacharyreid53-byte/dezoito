@@ -7,4 +7,4 @@ A switch and a time in Settings. Off until the player turns it on; 9:00 AM unles
 - The choice is kept on the device (`dezoito-remind`), not in the account.
 - A tap opens the daily. Nothing shows while the game is open.
 
-Tests: `bash tools/collect.sh && node remind/remind.test.js`; on a simulated iPhone `test5Reminder` in `ios/DezoitoUITests/PlayTests.swift`.
+Tests: `bash tools/collect.sh && node remind/remind.test.js`; on a simulated iPhone `test6Reminder` in `ios/DezoitoUITests/PlayTests.swift`.

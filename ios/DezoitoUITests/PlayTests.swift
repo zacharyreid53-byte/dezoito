@@ -115,6 +115,19 @@ final class PlayTests: XCTestCase {
         shot("5-offline")
     }
 
+    func test5Vibration() {
+        let app = open()
+        XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
+        let label = app.webViews.descendants(matching: .any)["Vibration"].firstMatch
+        for _ in 0..<8 where !label.exists {
+            // It opens a window, so iOS doesn't call it a button.
+            let gear = app.webViews.descendants(matching: .any)["Settings"].firstMatch
+            if gear.waitForExistence(timeout: 12) { gear.tap() }
+            _ = label.waitForExistence(timeout: 12)
+        }
+        XCTAssertTrue(label.exists, "the app doesn't offer haptics to the page")
+    }
+
     func test4Sideways() {
         let app = open()
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
@@ -128,7 +141,7 @@ final class PlayTests: XCTestCase {
     }
 
     /// Turns the daily reminder on, allows notifications, leaves the app, and taps the reminder when it comes.
-    func test5Reminder() {
+    func test6Reminder() {
         let app = XCUIApplication(), phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         app.launchEnvironment["DZ_SITE"] = site
         app.launchEnvironment["DZ_REMIND"] = "15" // a reminder after 15 seconds too, because the real one comes tomorrow
