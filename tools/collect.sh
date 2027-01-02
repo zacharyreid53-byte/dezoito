@@ -15,6 +15,8 @@ python3 achievements/add.py dist/index.html
 python3 numbers/add.py dist
 # Rounded corners that share a center with the ones around them.
 python3 corners/add.py dist
+# A light tap with each entry and a stronger one with a win, on phones that can.
+python3 haptics/add.py dist
 # Icons, Home Screen app and offline copy. Always last: the offline copy lists the finished files.
 python3 app/add.py dist
 ls dist
