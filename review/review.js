@@ -9,7 +9,7 @@
 const RV=(()=>{
 const KEEP=500,FULL=30,LONGEST=6000,ORDER='dspctgw',EASY='dspc',hits=m=>bits(m)==1;
 const NAME={d:'Last cell of a diamond',s:'Last cell of a square',p:'Only place for a number',c:'Only number for a cell',t:'Diamond totals',g:'Pairs and triples',w:'A wrong number in the way'};
-const canReview=()=>O.pro||!!paid.review;
+const canReview=()=>!!paid.review,shop=()=>!!window.DZREVIEWBUY;   // Until the whole review is on sale, everyone else gets the tip and no offer.
 
 // Recording
 function ev(i,what){const g=G();if(!g.mv||g.done||g.mv.length>LONGEST)return;const t=g.act||0;g.mv.push(t-(g.last||0),i*16+what);g.last=t}
@@ -75,7 +75,7 @@ const HOW={d:'After every number you place, look at its diamond. If one cell is 
 const SLIP={r:[['number repeated one that was already in its square','numbers repeated one that was already in their square'],'Before you place a number, check every square the cell is in. Many cells are in 2 squares.'],
   s:[['number made a diamond that doesn’t add up to 18','numbers made diamonds that don’t add up to 18'],'Before you fill the last cell of a diamond, add up its other 3 numbers once more.'],
   x:[['number seemed to fit, but was wrong','numbers seemed to fit, but were wrong'],'Wait until only one number fits. Notes help you keep track of the choices.']};
-function tip(o){const k=top(o.m),e=Object.values(o.e).reduce((a,b)=>a+b,0),x=top(o.e);
+function tip(o){if(o.h>o.b/3)return{fact:`You used ${many(o.h,'hint')}.`,how:'Before you press Hint, look over the board for a diamond or a square with one empty cell. Those are the easiest to fill in.',k:'d'};const k=top(o.m),e=Object.values(o.e).reduce((a,b)=>a+b,0),x=top(o.e);
   if(e>2&&!(o.m[k]>=60))return{fact:`${many(e,'number')} went in wrong.`,how:SLIP[x][1],k:null};
   const S1=o.z?.length==1?'Your longest stop':'Your longest stops';if(k)return{fact:k=='w'?`${S1} came while a wrong number was in the way.`:EASY.includes(k)?`${S1} came while there was ${OPEN[k]} on the board.`:`${S1} came when no easy step was open.`,how:HOW[k],k:k=='w'?null:k};
   const s=Object.keys(o.k).filter(k=>o.k[k][0]>2).sort((a,b)=>o.k[b][1]/o.k[b][0]-o.k[a][1]/o.k[a][0])[0]||'d';
@@ -111,14 +111,14 @@ function probe(id,note,f){const e=$(id),c=$(note);if(!e||!c)return;const rest=c.
   e.onpointermove=e.onpointerdown=at;e.onpointerleave=()=>{h.setAttribute('d','');c.textContent=rest}}
 
 // The window
-const title=o=>o.p=='~'?`${label(o.l)}, competition`:o.p[0]=='d'?'Daily, '+day(o.p.slice(1)).toLocaleDateString('en-US',{month:'short',day:'numeric'}):num(o.p)?`${label(lkey(o.p))}, Puzzle ${num(o.p)}`:label(o.p)+', Freeplay';
+const title=o=>past(o.p)?'Past daily, '+day(o.p.slice(1)).toLocaleDateString('en-US',{month:'short',day:'numeric'}):o.p=='~'?`${label(o.l)}, competition`:o.p[0]=='d'?'Daily, '+day(o.p.slice(1)).toLocaleDateString('en-US',{month:'short',day:'numeric'}):num(o.p)?`${label(lkey(o.p))}, Puzzle ${num(o.p)}`:label(o.p)+', Freeplay';
 const on=(o,f)=>{use(geo(o.l));try{return f()}finally{use(geo(S.cur))}};
 let cur=null,tab='one',pick='';
 const each=(s,n)=>`${Math.max(1,Math.round(s/n))} s`;
 const card=t=>`<div class="rv-tip"><b>Your tip</b><p>${t.fact}</p><p>${t.how}</p></div>`;
-function lock(){return`<div class="rv-lock"><h3>See the whole review</h3><ul><li>The 3 places where you slowed down, and the step you could have taken</li><li>Your pace, number by number</li><li>What you tend to miss, across all your puzzles</li><li>A practice puzzle picked for you</li></ul><div id="rv-buy">${window.DZREVIEWBUY?'':'<p>This isn’t on sale yet.</p>'}</div></div>`}
+function lock(){return`<div class="rv-lock"><h3>See the whole review</h3><ul><li>The 3 places where you slowed down, and the step you could have taken</li><li>Your pace, number by number</li><li>What you tend to miss, across all your puzzles</li><li>A practice puzzle picked for you</li></ul><div id="rv-buy"></div></div>`}
 function one(o){const t=tip(o),n=Object.values(o.k).reduce((a,b)=>a+b[0],0),e=Object.entries(o.e);
-  let h=`<p class="rv-sum"><b>${title(o)}</b>${many(o.b,'number')} in ${mmss(o.s)} of play, about ${each(o.s,o.b)} each</p>`+card(t);if(!canReview())return h+lock();
+  let h=`<p class="rv-sum"><b>${title(o)}</b>${many(o.b,'number')} in ${mmss(o.s)} of play, about ${each(o.s,o.b)} each</p>`+card(t);if(!canReview())return shop()?h+lock():h;
   if(t.k)h+=`<button class="rv-go" data-k="${t.k}" data-l="${o.l}">Practice this step</button>`;
   if(o.w)h+=`<h3>Your pace</h3><p id="rv-n1">${o.z.length?`The shaded stops are the ${o.z.length>1?o.z.length+' longest':'longest'}.`:'No long stops.'} Touch the line to read it.</p>${pace(o)}`;
   if(o.z?.length)h+='<h3>Where you slowed down</h3>'+on(o,()=>o.z.map((z,q)=>`<div class="rv-spot">${art(z)}<div><b>${q+1}. ${mmss(z[0])} without a new number</b><p>${lead(z)} ${why(z,o)}${z[8]?' You used a hint here.':''}</p></div></div>`).join(''));
@@ -126,7 +126,7 @@ function one(o){const t=tip(o),n=Object.values(o.k).reduce((a,b)=>a+b[0],0),e=Ob
   if(e.length)h+=`<h3>Wrong numbers</h3>`+e.map(([k,c])=>`<p>${c} ${SLIP[k][0][c==1?0:1]}. ${SLIP[k][1]}</p>`).join('');
   return h}
 // Solve times come from the game history, so they also cover puzzles from before reviews.
-function levels(){const by={};for(const r of games())if(r[8]&&!r[3]&&!r[4]){const l=r[0][0]=='d'?''+dailyLevel(r[0].slice(1)):r[0].split('#')[0];(by[l]=by[l]||[]).push(r[2])}for(const l in by)by[l]=by[l].slice(0,20).reverse();return by}
+function levels(){const by={};for(const r of games())if(r[8]&&!r[3]&&!r[4]){const l=/^[dp]\d/.test(r[0])?''+dailyLevel(r[0].slice(1)):r[0].split('#')[0];(by[l]=by[l]||[]).push(r[2])}for(const l in by)by[l]=by[l].slice(0,20).reverse();return by}
 const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
 function habits(){const R=recent().map(r=>r[1]),A=R.slice(0,10);if(!canReview())return'<p class="rv-sum">Your habits show what slows you down most often, and whether you’re getting faster.</p>'+lock();
   if(!A.length)return'<p class="rv-sum">Solve a puzzle, and what we learn from it shows up here.</p>';
@@ -143,7 +143,7 @@ function habits(){const R=recent().map(r=>r[1]),A=R.slice(0,10);if(!canReview())
     h+=`<p id="rv-n2">${ls.length>1?'':label(pick)+': '}${mmss(x)} on average in your last ${n} puzzles, ${mmss(y)} in the ${n} before${q<3?'. About the same.':`. That’s ${q}% ${x<y?'faster':'slower'}.`}</p>${speed(a)}`}
   const F=recent().filter(([,o])=>o.z).slice(0,10);
   h+=`<h3>Your last reviews</h3><ul class="rv-list">${F.map(([id,o])=>`<li><button data-id="${id}"><b>${title(o)}</b><span>${mmss(o.s)}</span></button></li>`).join('')}</ul>`;return h}
-function show(){const R=recent();cur=cur&&S.rv?.[cur]?cur:R[0]?.[0]||null;const o=cur&&S.rv[cur];$('rv-one').hidden=!o;if(!o)tab='all';
+function show(){const R=recent();cur=cur&&S.rv?.[cur]?cur:R[0]?.[0]||null;const o=cur&&S.rv[cur];$('rv-tabs').hidden=!canReview()&&!shop();if($('rv-tabs').hidden)tab='one';$('rv-one').hidden=!o;if(!o)tab='all';else if(!tab)tab='one';
   for(const[b,t]of[['rv-one','one'],['rv-all','all']])$(b).setAttribute('aria-pressed',t==tab);$('rv-in').innerHTML=tab=='one'?one(o):habits();
   if(tab=='one')probe('rv-pace','rv-n1',f=>{const t=f*o.s,n=o.w.filter(w=>w<=t).length;return[L0+f*(W-L0-R0),`${many(n,'number')} after ${mmss(Math.round(t))}`]});
   else{const a=levels()[pick];if(a)probe('rv-speed','rv-n2',f=>{const i=Math.round(f*(a.length-1));return[L0+4+i/Math.max(1,a.length-1)*(W-L0-R0-8),`${mmss(a[i])}, ${i==a.length-1?'your newest puzzle':many(a.length-1-i,'puzzle')+' before the newest'}`]})}
@@ -165,4 +165,4 @@ function practice(k,l,b){b.disabled=true;b.textContent='Finding a puzzle…';set
   if(!to){b.textContent='You’ve solved every puzzle on this level';return}
   $('rv').close();fill(false);const say2=`Practice: ${NAME[k].toLowerCase()}.`;
   if(to.k){go(to.k);say(say2)}else{const old=S.slots[l],oh=hist[l],p=to.p;S.slots[l]=slot(p.level,p.given,p.sol);hist[l]=null;go(l);if(old&&!old.done&&touched(old))say(say2,'Go back to the last one',()=>{S.slots[l]=old;hist[l]=oh;go(l)});else say(say2)}},30)}
-return{move,ev,done,open,show,sumUp,needs,easy,recent,canReview}})();
+return{move,ev,done,open,show,ways:()=>canReview()||shop()}})();

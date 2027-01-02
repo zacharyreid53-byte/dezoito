@@ -8,6 +8,8 @@ cp *.html *.js *.css *.mp3 *.png *.svg *.ico *.woff2 *.webmanifest dist/
 # The offers go in last, over whatever version of the game is in index.html, so index.html itself stays without them.
 # The Arcade games learn to save to the account the same way.
 python3 bonus/hook.py dist
+# The game review: remembers the moves of a puzzle and gives a tip after it.
+python3 review/add.py dist/index.html
 python3 payments/page/add.py dist/index.html payments/page /api
 # The colors of the numbers, the same in every game.
 python3 numbers/add.py dist

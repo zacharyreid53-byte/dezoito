@@ -34,7 +34,7 @@ function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{use
 const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad','shapes'],OWNED=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||OWNED.some(k=>mine[k]));
 // ONCE: what is sold as a one-time purchase. OWNED: what a player may own, because until December 30, 2026 the other Arcade games were sold one by
 // one too. Those players keep them. For everyone else the subscription opens them, while it runs.
-function member(m){put(MEM,m);const on=m?.until>Date.now();window.DZPAID?.({free:on,...Object.fromEntries(OWNED.map(k=>[k,!!m?.[k]||on&&k in GAMES]))})}
+function member(m){put(MEM,m);const on=m?.until>Date.now();window.DZPAID?.({free:on,review:on&&!!m?.review,...Object.fromEntries(OWNED.map(k=>[k,!!m?.[k]||on&&k in GAMES]))})}
 member(get(MEM));
 
 // Timing the daily
@@ -54,7 +54,7 @@ const signed=()=>{try{return!!(user||!known&&localStorage.getItem('dezoito-accou
 // day: the daily's date. The game says it once the Daily tab is shown; until then it's today's here, so the leaderboard also opens from other tabs.
 let heard=false;const today=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
 async function look(){const me=++turn;if(!heard&&day!=today()){day=today();data=null;shown=null}if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
-  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day}),day,at:Date.now()};if(me!=turn)return;member(any()?{until:mine.active?Math.max(mine.until,Date.now()+864e5):0,...Object.fromEntries(OWNED.map(k=>[k,mine[k]]))}:null);if(mine.active){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
+  try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day}),day,at:Date.now()};if(me!=turn)return;member(any()?{until:mine.active?Math.max(mine.until,Date.now()+864e5):0,review:!!(mine.plus??mine.gift),...Object.fromEntries(OWNED.map(k=>[k,mine[k]]))}:null);if(mine.active){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
   catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
 // A daily finished without internet waits in DONE, and goes out as soon as there is a connection.
 // A page can stay open for days, above all in the apps, while the player buys something on another device. So coming back asks the server again.

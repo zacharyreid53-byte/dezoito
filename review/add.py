@@ -1,4 +1,4 @@
-# Adds the game review to a built page. Usage: add.py index.html   (after login, friends and bonus/add.py, before payments/page/add.py)
+# Adds the game review to a built page. Usage: add.py index.html   (tools/collect.sh runs it on dist/, before payments/page/add.py)
 # It also works on the game alone (head.html + engine.js + puzzles.js + ui.js).
 import sys,os
 p=sys.argv[1];d=os.path.dirname(os.path.abspath(__file__));s=open(p).read()
@@ -19,8 +19,8 @@ sub('g.sec=g.hints=g.checks=g.undos=g.miss=0;','g.sec=g.hints=g.checks=g.undos=g
 # Accounts carry the reviews along (merge.js joins them)
 if 'S.log=n.log;' in s:sub('S.log=n.log;','S.log=n.log;S.rv=n.rv||S.rv;')
 # The ways in: after a solved puzzle, and in the stats
-sub('<button id="share" hidden>Share</button>','<button id="share" hidden>Share</button><button id="rv-open" hidden>Game review</button>')
-sub("$('share').hidden=!over;","$('share').hidden=!over;$('rv-open').hidden=!(G().done&&S.rv?.[G().rv]);")
+sub('<button id="share" hidden>Share</button>','<button id="share" hidden>Share</button><button id="rv-open" hidden aria-label="Game review"><span>Game review</span><i>Review</i></button>')
+sub("$('share').hidden=!over;","$('share').hidden=!over;$('rv-open').hidden=!(G().done&&S.rv?.[G().rv]);$('st-rv').hidden=!RV.ways();")
 sub('<table id="st-all"></table>','<button id="st-rv">Game reviews</button><table id="st-all"></table>')
 sub('<dialog id="settings"',r('review.html')+'<dialog id="settings"')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');s=s[:i]+r('review.css')+s[i:]
