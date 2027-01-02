@@ -5,7 +5,7 @@ import UIKit
 /// website and in the Android app too. This part shows Apple's prices, asks Apple for the payment, and passes on Apple's signed proof.
 @MainActor
 final class Shop {
-    static let ids = ["monthly", "trad", "mines", "shapes", "mystery", "color"].map { "app.web.dezoito." + $0 }
+    static let ids = ["monthly", "trad", "shapes"].map { "app.web.dezoito." + $0 }
     private var loaded: [String: Product] = [:]
     private var updates: Task<Void, Never>?
 
@@ -16,8 +16,12 @@ final class Shop {
     deinit { updates?.cancel() }
 
     func products() async throws -> [[String: Any]] {
-        if loaded.count < Self.ids.count {
-            for product in try await Product.products(for: Self.ids) { loaded[product.id] = product }
+        // Right after the app opens, the App Store sometimes answers with nothing. Then ask again, a little later each time.
+        for pause in [0, 1, 3, 8] where loaded.isEmpty {
+            try await Task.sleep(for: .seconds(pause))
+            do {
+                for product in try await Product.products(for: Self.ids) { loaded[product.id] = product }
+            } catch where pause < 8 {}
         }
         var list: [[String: Any]] = []
         for id in Self.ids {
@@ -30,10 +34,17 @@ final class Shop {
     }
 
     /// owner: the number the server gave this Dezoito account. Apple signs it into the purchase, so it can't be moved to another account.
-    func buy(_ id: String, owner: UUID) async throws -> [String: Any] {
+    func buy(_ id: String, owner: UUID, in scene: UIWindowScene?) async throws -> [String: Any] {
         if loaded[id] == nil { _ = try await products() }
         guard let product = loaded[id] else { throw Problem.failed }
-        switch try await product.purchase(options: [.appAccountToken(owner)]) {
+        // Apple's payment sheet needs to know the window. From iOS 27 on, a purchase that doesn't say so can fail before the sheet shows.
+        let result: Product.PurchaseResult
+        if #available(iOS 17, *), let scene {
+            result = try await product.purchase(confirmIn: scene, options: [.appAccountToken(owner)])
+        } else {
+            result = try await product.purchase(options: [.appAccountToken(owner)])
+        }
+        switch result {
         case .success(let result): return proof(result)
         case .userCancelled: throw Problem.cancelled
         case .pending: throw Problem.pending

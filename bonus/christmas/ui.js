@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id),KEY='dezoito-christmas-v1';
 let S={cur:'',slots:{},notes:false,won:{}},cur=null,SHAPE=SHAPES[0],sel=-1,hist={},ring=null,wrong=new Set();
 const digits=k=>PUZ[k].map(s=>[...s].map(Number));
 function makeSlot(k){const[given,sol]=digits(k);return{val:given.slice(),notes:given.map(()=>0),sec:0,done:false,hints:0,given,sol}}
-// Solved ones stay solved after a Restart. On the website, the Arcade record also knows what was solved on the player's other devices.
+// Solved ones stay solved after Start over. On the website, the Arcade record also knows what was solved on the player's other devices.
 const solved=()=>{const w={...S.won};try{for(const r of Object.values(window.ARC?.log()||{}))if(r[8]&&r[0].startsWith('christmas/'))w[r[0].slice(10)]=1}catch{}return w};
 const G=()=>S.slots[cur],H=()=>hist[cur]=hist[cur]||{u:[],r:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -48,7 +48,7 @@ function draw(){const g=G(),v=g.val,near=new Set(sel<0?[]:PEER[sel]);
     e.tabIndex=i==(sel<0?0:sel)?0:-1});
   $('totals').innerHTML=DI.map(badge).join('');
   const sq=ring;$('ring').setAttribute('d',sel<0?'':sq?`M${P(sq.x-1,sq.y-1)}h200v200h-200z`:outline(DI[T[sel].di]));
-  if(g.done){$('sum').textContent=SHAPE.name;$('need').textContent='Solved. Press Restart to play it again.'}
+  if(g.done){$('sum').textContent=SHAPE.name;$('need').textContent='Solved. Press Start over to play it again.'}
   else if(sel<0){$('sum').textContent='Pick a cell';$('need').textContent='You will see its diamond’s total and what its squares still need.'}
   else{const d=DI[T[sel].di],tot=d.m.reduce((a,i)=>a+v[i],0),e=d.m.filter(i=>!v[i]).length;
     $('sum').textContent=d.m.map(i=>v[i]||'?').join(' + ')+(e?`, needs ${d.total}`:` = ${tot}`);
@@ -56,7 +56,7 @@ function draw(){const g=G(),v=g.val,near=new Set(sel<0?[]:PEER[sel]);
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This cell is in no square, only the diamond.').replace(' and ',', and ')}
   $('notes').setAttribute('aria-pressed',S.notes);
   for(const b of['notes','erase','check','hint'])$(b).disabled=g.done;
-  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+  $('undo').disabled=!H().u.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
 function select(i,focus){sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
@@ -111,9 +111,10 @@ $('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
 $('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
-$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('back').onclick=()=>{location.hash='puzzles'};
-$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+const startOver=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+$('restart').onclick=()=>{const g=G();if(g.done)return startOver();if(g.val.every((x,i)=>x==g.given[i])&&!g.notes.some(x=>x))return say('There’s nothing to erase yet.');say('Erase all your entries and start over?','Start over',startOver)};
 addEventListener('keydown',e=>{if(!cur)return;const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}
   if(e.altKey)return;

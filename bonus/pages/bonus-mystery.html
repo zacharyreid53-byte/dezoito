@@ -70,7 +70,8 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 @media(max-width:899px){main{gap:8px!important;padding-top:10px!important}#side{padding:8px!important;gap:8px!important}#pad{gap:4px!important}#pad button{min-height:46px!important}.bar{min-height:0}#info{min-height:112px!important}}
 @media(min-width:900px){#plate{width:100%!important;max-width:min(680px,(100vh - 60px)*var(--ar))!important}#tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}#tools button{font-size:16px}}
 #mode button{min-height:44px}#mode+#levels{margin-top:0}#side{display:flex;flex-direction:column}#info{order:-1;min-height:0!important}#sum b{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 5px;margin-right:6px;border-radius:17px;background:var(--ink);color:#fff;font-size:18px;box-shadow:0 0 0 1px #ffffff60}
-@media(max-width:899px){header{padding:8px 12px!important}#mode button,#levels button{min-height:38px}#info p{margin:0}#info{min-height:62px!important}}.tot{font-size:26px!important}</style></head><body>
+@media(max-width:899px){header{padding:8px 12px!important}#mode button,#levels button{min-height:38px}#info p{margin:0}#info{min-height:62px!important}}.tot{font-size:26px!important}@media(max-width:899px){#tools #restart{line-height:1.1;padding-inline:0}#tools button{font-size:clamp(12.5px,3.6vw,14px)!important}}
+</style></head><body>
 <main>
 <header><div class="name"><a class="back" href="./#extras" aria-label="Back to Arcade"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Wild Sums</h1><p>Squares hold 1 to 8.<br>Diamonds add up to the number inside.</p></div><button id="new" aria-label="New puzzle">New</button></header>
 <div id="mode" role="group" aria-label="Board"><button id="b-j">Junior</button><button id="b-c">Classic</button><button id="b-x">XL</button></div>
@@ -79,10 +80,9 @@ header p{max-width:none!important;font-size:15px;margin:2px 0 0!important}header
 <div class="bar"><b id="name"></b><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button></div>
 <div id="msg" role="status"></div>
 <div id="info"><p id="sum"></p><p id="need"></p></div>
-<div id="games"><button id="restart">Restart</button></div>
 
 </div>
 </main>
@@ -223,7 +223,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]);
     const q=T[sel].sq.map(s=>[1,2,3,4,5,6,7,8].filter(n=>!SQ[s].m.some(i=>v[i]==n)).join(' ')||'nothing');
     $('need').textContent=(q.length==2?`Its squares still need ${q[0]} and ${q[1]}.`:q.length?`Its square still needs ${q[0]}.`:'This corner is in no square, so only its diamond counts.').replace(' and ',', and ')}
   $('name').textContent=NAMES[bd(S.cur)]+' Level '+lv(S.cur);for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'jcx')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));$('notes').setAttribute('aria-pressed',S.notes);
-  $('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+  $('undo').disabled=!H().u.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}if(t)m.scrollIntoView({block:'nearest'})}
 function select(i,focus){S.sel=i;ring=null;draw();if(focus)cells[i].focus({preventScroll:true})}
@@ -279,10 +279,12 @@ $('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
 $('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
-$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;
 
-$('restart').onclick=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+// Asks first, since it stands beside Hint and an hour of work can be on the board. A solved puzzle just starts again.
+const startOver=()=>{const g=G();if(g.done){g.done=false;$('board').classList.remove('won')}change(g=>{g.val=g.given.slice();g.notes=g.given.map(()=>0)});g.sec=0;g.hints=0;clock();save();if(H().u.length)say('Board cleared. Undo brings it back.')};
+$('restart').onclick=()=>{const g=G();if(g.done)return startOver();if(g.val.every((x,i)=>x==g.given[i])&&!g.notes.some(x=>x))return say('There’s nothing to erase yet.');say('Erase all your entries and start over?','Start over',startOver)};
 for(const l of '1234')$('l'+l).onclick=()=>go(bd(S.cur)+l);for(const b of 'jcx')$('b-'+b).onclick=()=>bd(S.cur)!=b&&go(b+lv(S.cur));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
   if(e.ctrlKey||e.metaKey){if(k=='z'){e.preventDefault();e.shiftKey?step('r','u'):step('u','r')}else if(k=='y'){e.preventDefault();step('r','u')}return}

@@ -38,7 +38,7 @@ button{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;color:inherit;border
 .lines{pointer-events:none;fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}#ring{stroke:#e0245e;stroke-width:11;stroke-linecap:round}
 #msg{min-height:48px;background:var(--well);border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff2e;padding:6px 12px;display:flex;align-items:center;gap:10px;line-height:1.3}#msg p{margin:0;flex:1}#msg p b{font:700 19px/1.2 var(--hand);display:block}#msg button{flex:none;background:var(--lemon);color:var(--ink)}
 #pad{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#pad button{background:#ffffffeb;color:var(--ink);font:700 26px var(--hand);padding:0;min-height:48px}#pad button:active{background:var(--lemon)}
-#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tools.big{grid-template-columns:repeat(5,minmax(0,1fr))}#tools button{padding:6px 0;font-size:15px}#tools button:disabled{opacity:.45;cursor:default}#tools [aria-pressed=true]{background:var(--lemon);color:var(--ink)}
+#tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#tools.big{grid-template-columns:repeat(3,minmax(0,1fr))}#tools button{padding:6px 0;font-size:clamp(12.5px,3.6vw,15px)}#restart{line-height:1.1}#tools button:disabled{opacity:.45;cursor:default}#tools [aria-pressed=true]{background:var(--lemon);color:var(--ink)}
 h1{white-space:nowrap}.over #pad,.over #tools{display:none}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 dialog{border:0;border-radius:22px;background:#fdfdf9;color:var(--ink);width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#03132eb3}
@@ -56,7 +56,7 @@ dialog p{margin:12px 0}dialog svg{flex:none}.ex{display:flex;gap:14px;align-item
 <div id="plate"><div id="view"><svg id="board" role="group" aria-label="Boss Board"></svg></div></div>
 <div id="msg" role="status"></div>
 <div id="pad" role="group" aria-label="Numbers"></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="zoom" aria-pressed="false">Zoom</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="restart">Start over</button><button id="zoom" aria-pressed="false">Zoom</button></div>
 </main>
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <dialog id="how" aria-labelledby="how-t"><h2 id="how-t" tabindex="-1" autofocus>One boss a week</h2>
@@ -64,9 +64,9 @@ dialog p{margin:12px 0}dialog svg{flex:none}.ex{display:flex;gap:14px;align-item
 <div class="ex"><svg id="ex1" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A square</b> has 8 cells around a small dark box. They hold 1 to 8, with no repeats.</p></div>
 <div class="ex"><svg id="ex2" viewBox="-6 -6 212 212" aria-hidden="true"></svg><p><b>A diamond</b> has 4 cells that add up to 18. A half-diamond on the edge wraps around to join the one straight across.</p></div>
 <p>The boss loses health with every cell you fill, right or wrong, so its health never gives a mistake away. Every boss can be beaten by logic, with no guessing.</p>
-<p><b>Take your time.</b> Your board is saved on this device, so you can come back to it all week. On a phone, tapping the board moves in closer, and Zoom shows all of it again.</p>
+<p><b>Take your time.</b> Your board is saved on this device, so you can come back to it all week. On a phone, tapping the board moves in closer, and Zoom shows all of it again. Start over erases all your entries.</p>
 <p><b>The star.</b> Beat the boss without Hint or Check and its badge gets a gold star.</p>
-<button id="how-x">Done</button><button id="restart" class="plain">Restart</button></dialog>
+<button id="how-x">Done</button></dialog>
 <dialog id="badges" aria-labelledby="badges-t"><h2 id="badges-t" tabindex="-1" autofocus>Your badges</h2><p id="tally"></p><ul id="shelf"></ul><button id="badges-x">Done</button></dialog>
 <dialog id="won" aria-labelledby="won-t"><svg id="medal" viewBox="0 0 140 140" aria-hidden="true"></svg><h2 id="won-t" tabindex="-1" autofocus></h2><p id="won-p"></p><button id="won-x">Done</button></dialog>
 <script>{

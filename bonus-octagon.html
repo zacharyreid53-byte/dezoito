@@ -75,8 +75,8 @@ button:hover{background:#ffffff40}button:disabled{opacity:.45;cursor:default}
 <div class="bar"><b id="name"></b><button id="zoom" aria-pressed="false">Zoom</button><span id="time" aria-label="Time"></span></div>
 <div id="side">
 <div id="pad" role="group" aria-label="Numbers"></div>
-<div id="games"><button id="restart">Restart</button></div>
-<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="check">Check</button><button id="hint">Hint</button></div>
+<div id="games"><button id="restart">Start over</button></div>
+<div id="tools"><button id="notes" aria-pressed="false">Notes</button><button id="erase">Erase</button><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button></div>
 <div id="info"><p id="sum"></p><p id="need"></p></div>
 <div id="msg" role="status"></div>
 </div>
@@ -211,7 +211,7 @@ function draw(){const g=G(),v=g.val,sel=S.sel,near=new Set(sel<0?[]:PEER[sel]),o
   $('name').textContent=(bd(S.cur)=='l'?'Large':'Small')+' Level '+lv(S.cur);
   for(const l of '1234')$('l'+l).setAttribute('aria-pressed',l==lv(S.cur));for(const b of 'sl')$('b-'+b).setAttribute('aria-pressed',b==bd(S.cur));
   $('new').textContent='New puzzle';$('notes').setAttribute('aria-pressed',S.notes);
-  $('zoom').hidden=bd(S.cur)!='l';$('undo').disabled=!H().u.length;$('redo').disabled=!H().r.length;clock()}
+  $('zoom').hidden=bd(S.cur)!='l';$('undo').disabled=!H().u.length;clock()}
 function clock(){const s=G().sec;$('time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function say(t,label,fn){const m=$('msg');m.textContent='';if(t){const s=document.createElement('span');s.textContent=t;m.append(s)}if(label){const b=document.createElement('button');b.textContent=label;b.onclick=fn;m.append(b)}}
 // Large board on a phone: draw the board larger inside its frame and keep the chosen cell in view.
@@ -268,7 +268,7 @@ $('hint').onclick=()=>{const g=G();if(g.done)return;if(g.val.every(x=>x))return;
 $('check').onclick=()=>{const w=findWrong(),left=G().val.filter(x=>!x).length;wrong=new Set(w);draw();say(w.length?`${w.length} ${w.length>1?'numbers are':'number is'} wrong, shown in red.`:left?`No mistakes so far. ${left} cells to go.`:'All correct.')};
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c&&!G().done)select(+c.dataset.i,true)};
 $('pad').onclick=e=>{const n=e.target.dataset.n;if(n)put(+n)};
-$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');$('redo').onclick=()=>step('r','u');
+$('erase').onclick=erase;$('undo').onclick=()=>step('u','r');
 $('notes').onclick=()=>{S.notes=!S.notes;draw();save()};$('new').onclick=fresh;
 for(const b of 'sl')$('b-'+b).onclick=()=>bd(S.cur)!=b&&go(S.last[b]||b+1);
 $('zoom').onclick=()=>zoom(!$('plate').classList.contains('zoom'));

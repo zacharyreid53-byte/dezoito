@@ -1,5 +1,5 @@
 # Builds the iPhone app and plays it on a simulated iPhone. Nothing is signed or sent to Apple: that is testflight.yml.
-# The screenshots go into a draft release that only collaborators can see. Each run replaces it.
+# The screenshots go into a draft release that only collaborators can see. Each run replaces it (one for each part).
 name: iPhone app
 on:
   push:
@@ -10,6 +10,11 @@ permissions:
 concurrency: ios-${{ github.ref }}
 jobs:
   build:
+    # Two at the same time: "play" is the test, "store" takes the pictures for the App Store
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [play, store]
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -26,6 +31,7 @@ jobs:
           plutil -insert WKAppBoundDomains.1 -string localhost ios/Info.plist
           plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/Info.plist
       - name: Play it
+        if: matrix.part == 'play'
         run: |
           set -o pipefail
           xcodebuild -version
@@ -33,8 +39,10 @@ jobs:
           xcodebuild test -project ios/Dezoito.xcodeproj -scheme Dezoito -destination "id=$PHONE" -skip-testing:DezoitoUITests/StorePictures -derivedDataPath out -resultBundlePath out/play.xcresult CODE_SIGN_IDENTITY=- > play.log 2>&1 || { grep -E "error:|failed|XCTAssert" play.log | sort -u | head -30 | sed 's/^/::error::/'; exit 1; }
           grep -E "Test Case.*(passed|failed)|warning: .*swift" play.log | sort -u
       - name: Pictures for the App Store, on the largest iPhone
+        if: matrix.part == 'store'
         run: |
-          MAX=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67] Pro Max \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}' | tail -1)
+          # The first one has the oldest iOS here. From iOS 26.5 on, the simulated App Store has no products when xcodebuild runs the test.
+          MAX=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67] Pro Max \([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}' | head -1)
           xcrun simctl shutdown all
           xcrun simctl boot "$MAX"
           xcrun simctl bootstatus "$MAX" > /dev/null
@@ -42,6 +50,7 @@ jobs:
           xcodebuild test -project ios/Dezoito.xcodeproj -scheme Dezoito -destination "id=$MAX" -only-testing:DezoitoUITests/StorePictures -derivedDataPath out -resultBundlePath out/store.xcresult CODE_SIGN_IDENTITY=- > store.log 2>&1 || { grep -E "error:|failed|XCTAssert" store.log | sort -u | head -30 | sed 's/^/::error::/'; exit 1; }
           xcrun simctl shutdown "$MAX"
       - name: It also builds for a real iPhone
+        if: matrix.part == 'play'
         run: |
           git checkout ios/Info.plist
           xcodebuild build -project ios/Dezoito.xcodeproj -scheme Dezoito -configuration Release -destination generic/platform=iOS -derivedDataPath real CODE_SIGNING_ALLOWED=NO > real.log 2>&1 || { grep -E "error:" real.log | sort -u | head -30 | sed 's/^/::error::/'; exit 1; }
@@ -49,10 +58,10 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          PART: ${{ matrix.part }}
         run: |
-          mkdir -p shots; xcrun xcresulttool export attachments --path out/play.xcresult --output-path shots || true
-          mkdir -p shots/store; xcrun xcresulttool export attachments --path out/store.xcresult --output-path shots/store || true; tail -n 300 store.log > shots/store.txt || true
-          tail -n 300 play.log > shots/play.txt || true; cp server.log shots/ || true
+          mkdir -p shots; xcrun xcresulttool export attachments --path out/$PART.xcresult --output-path shots || true
+          tail -n 300 $PART.log > shots/$PART.txt || true; cp server.log shots/ || true
           tar czf shots.tgz shots
-          gh release delete iphone-test --yes 2>/dev/null || true
-          gh release create iphone-test shots.tgz --draft --title "iPhone app: test pictures" --notes "Made by the iPhone app workflow. Safe to delete."
+          gh release delete iphone-test-$PART --yes 2>/dev/null || true
+          gh release create iphone-test-$PART shots.tgz --draft --title "iPhone app: test pictures ($PART)" --notes "Made by the iPhone app workflow. Safe to delete."
