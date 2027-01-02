@@ -1,3 +1,4 @@
+import CoreHaptics
 import UIKit
 import StoreKit
 import WebKit
@@ -10,9 +11,20 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     private let google = GoogleLogin()
     private weak var screen: UIViewController?
 
+    /// iPads can't play haptics, and the page then hides its Vibration switch. The simulator can't either, but tests the switch.
+    private static var haptics: Bool {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        return CHHapticEngine.capabilitiesForHardware().supportsHaptics
+        #endif
+    }
+    private let light = UIImpactFeedbackGenerator(style: .light)
+    private let win = UINotificationFeedbackGenerator()
+
     func attach(to content: WKUserContentController, screen: UIViewController) {
         self.screen = screen
-        let about = "window.DZAPP={app:'ios',google:\(GoogleLogin.ready)}"
+        let about = "window.DZAPP={app:'ios',google:\(GoogleLogin.ready),haptics:\(Self.haptics)}"
         for script in [about, Self.edges] {
             content.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
@@ -74,6 +86,14 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         case "edge":
             guard let hex = body["color"] as? String, hex.count == 7, let number = Int(hex.dropFirst(), radix: 16) else { throw Problem.refused }
             screen?.view.backgroundColor = UIColor(red: CGFloat(number >> 16) / 255, green: CGFloat(number >> 8 & 255) / 255, blue: CGFloat(number & 255) / 255, alpha: 1)
+            return true
+        case "haptic":
+            // The same light tap for every entry, right or wrong (haptics/haptics.js). iOS leaves it out if the player turned off System Haptics.
+            switch body["kind"] as? String {
+            case "tap": light.impactOccurred(); light.prepare()
+            case "win": win.notificationOccurred(.success)
+            default: throw Problem.refused
+            }
             return true
         case "google":
             guard let window = screen?.view.window else { throw Problem.failed }

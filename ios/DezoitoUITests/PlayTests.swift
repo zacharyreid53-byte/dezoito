@@ -115,6 +115,17 @@ final class PlayTests: XCTestCase {
         shot("5-offline")
     }
 
+    func test5Vibration() {
+        let app = open()
+        XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
+        let label = app.webViews.descendants(matching: .any)["Vibration"].firstMatch
+        for _ in 0..<8 where !label.exists {
+            app.webViews.buttons["Settings"].firstMatch.tap()
+            _ = label.waitForExistence(timeout: 12)
+        }
+        XCTAssertTrue(label.exists, "the app doesn't offer haptics to the page")
+    }
+
     func test4Sideways() {
         let app = open()
         XCTAssertTrue(app.webViews.buttons["Arcade"].waitForExistence(timeout: 60))
