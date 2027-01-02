@@ -11,6 +11,8 @@ python3 bonus/hook.py dist
 # The game review: remembers the moves of a puzzle and gives a tip after it.
 python3 review/add.py dist/index.html
 python3 payments/page/add.py dist/index.html payments/page /api
+# Achievements, in Your stats.
+python3 achievements/add.py dist/index.html
 # The colors of the numbers, the same in every game.
 python3 numbers/add.py dist
 # Rounded corners that share a center with the ones around them.
