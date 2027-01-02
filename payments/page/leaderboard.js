@@ -28,7 +28,7 @@ const later=ms=>new Promise(f=>setTimeout(f,ms));
 async function sure(f){for(let n=0;;n++)try{return await f()}catch(e){if(e.status&&e.status<500||n>2)throw e;await later(700*3**n)}}
 
 // Logins. account.js is only fetched for players who are signed in, or who ask to be.
-function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;known=true;mine=data=null;if(!u){member(null);put(DONE,null)}look();if(u)leftover()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
+function join(){return acc=acc||import('./account.js').then(m=>{m.onUser(u=>{user=u;known=true;mine=data=lg=null;if(!u){member(null);put(DONE,null)}look();if(u)leftover()});m.beforeDelete.push(async()=>{await api('forget');put(MEM,null);put(DONE,null)});return m}).catch(e=>{acc=null;throw e})}
 // What this player paid for. Kept only so that a visit without a connection still works; the server decides.
 // The Arcade games' names, as players see them. The server has its own in ITEMS, and terms.html names them too.
 const GAMES={mines:'Minesweeper',shapes:'Shaped Play',mystery:'Wild Sums',color:'Color Dezoito'},ONCE=['trad','shapes'],OWNED=['trad',...Object.keys(GAMES)],any=()=>!!mine&&(mine.active||OWNED.some(k=>mine[k]));
@@ -53,7 +53,7 @@ const signed=()=>{try{return!!(user||!known&&localStorage.getItem('dezoito-accou
 // What the Daily section shows
 // day: the daily's date. The game says it once the Daily tab is shown; until then it's today's here, so the leaderboard also opens from other tabs.
 let heard=false;const today=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
-async function look(){const me=++turn;if(!heard&&day!=today()){day=today();data=null;shown=null}if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
+async function look(){const me=++turn;if($('lb').open)leagueLook();if(!heard&&day!=today()){day=today();data=null;shown=null}if(signed()&&!user&&!acc){join().catch(()=>{});return draw()}if(!user)return draw();
   try{mine=mine&&mine.day==day?mine:{...await api('me',{date:day}),day,at:Date.now()};if(me!=turn)return;member(any()?{until:mine.active?Math.max(mine.until,Date.now()+864e5):0,...Object.fromEntries(OWNED.map(k=>[k,mine[k]]))}:null);if(mine.active){const want=shown||day;if(data?.date!=want){draw();const b=await api('board',{date:want});if(me!=turn)return;data=b}}note=''}
   catch(e){if(me!=turn)return;console.warn('leaderboard',e.message);note='The leaderboard couldn’t load. Check your connection.'}draw()}
 // A daily finished without internet waits in DONE, and goes out as soon as there is a connection.
@@ -113,14 +113,15 @@ function name(){if(mine.name&&!naming)return el('p',{className:'lb-who'},`You pl
   const i=el('input',{id:'lb-name',maxLength:16,autocomplete:'off',spellcheck:false,value:mine.name||''}),f=el('form',{},el('label',{htmlFor:'lb-name',textContent:'Pick your leaderboard name'}),el('div',{},i,btn('Save',null)));
   f.onsubmit=e=>{e.preventDefault();const n=i.value;act(async()=>{mine.name=(await api('name',{name:n})).name;naming=false;data=await api('board',{date:data.date})},e=>({taken:'Someone already has that name. Try another.',name:'Use 3 to 16 letters or numbers, and keep it friendly.'})[e.message]||'That didn’t save. Please try again.')()};return f}
 // The home screen must fit without scrolling, so it only gets one button; the rest opens in a window.
-const open=()=>{if(!$('lb').open)$('lb').showModal()};
+const open=()=>{if(!$('lb').open)$('lb').showModal();leagueLook()};
 window.DZBOARD=()=>{open();look()}; // for the leaderboard icon at the top
 function label(){const w=wins.last,y=!!data&&data.date==day&&data.you;if(mine?.active)return y?(y.rank==1?'You’re in first place':`You’re number ${y.rank} of ${data.total}`):'Today’s leaderboard';return w&&w.date==day&&!w.casual?`${clock(w.sec)}. See where you rank`:'See where you rank'}
-function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb-open',textContent:label(),onclick:open}));$('lb-open').setAttribute('aria-haspopup','dialog');
-  const typed=$('lb-name')?.value;box.replaceChildren(...(mine?.active?table():signed()&&!mine&&!note?[el('p',{textContent:'Loading…'})]:note&&signed()&&!mine?[]:offer()).filter(Boolean),el('p',{id:'lb-m',textContent:note},...(note&&user&&!busy&&!data?[' ',btn('Try again',look)]:[])));
-  box.querySelector('#lb-m').setAttribute('role','status');const i=$('lb-name');if(i&&typed!=null&&typed!=i.value)i.value=typed;
+function draw(){shops();if(!slot)return;leagueSwitch();slot.replaceChildren(el('button',{id:'lb-open',textContent:label(),onclick:open}));$('lb-open').setAttribute('aria-haspopup','dialog');
+  const typed=$('lb-name')?.value,typed2=$('lg-name')?.value;box.replaceChildren(...(leagueSide()?league():mine?.active?table():signed()&&!mine&&!note?[el('p',{textContent:'Loading…'})]:note&&signed()&&!mine?[]:offer()).filter(Boolean),el('p',{id:'lb-m',textContent:note},...(note&&user&&!busy&&!data&&!leagueSide()?[' ',btn('Try again',look)]:[])));
+  box.querySelector('#lb-m').setAttribute('role','status');const i=$('lb-name');if(i&&typed!=null&&typed!=i.value)i.value=typed;const i2=$('lg-name');if(i2&&typed2!=null)i2.value=typed2;
   const a=box.querySelectorAll('.lb-a');if(a.length){a[0].setAttribute('aria-label','Day before');a[1].setAttribute('aria-label','Day after');a[1].disabled=!data||data.date>=day}}
 
+/*LEAGUE*/
 // The two locked windows: Freeplay comes with the subscription, Traditional 3 to 50 is one payment.
 const TRAD='$4.99',EXTRA='$1.99';
 const says=(id,t)=>{const p=$(id)?.querySelector(':scope>p');if(p)p.textContent=t};

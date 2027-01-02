@@ -14,8 +14,8 @@ if 'const FREE=2,' not in s:sub('const FREE=5,','const FREE=2,')
 sub('This is a premium feature, and it isn’t on sale yet.','It comes with the monthly subscription, together with the daily leaderboards.')
 sub('to 50 will be a one-time purchase, and they aren’t on sale yet.','to 50 are a one-time purchase.')
 i=s.index('</style></head>') if '</style></head>' in s else s.index('</style>');s=s[:i]+r('leaderboard.css')+s[i:]
-sub('<dialog id="settings"','<dialog id="lb" aria-labelledby="lb-t"><div class="top"><h2 id="lb-t">Leaderboard</h2><button id="lb-x" class="x" aria-label="Close leaderboard">Done</button></div><div id="lb-in"></div></dialog><dialog id="settings"')
-sub('</body></html>','<script>'+r('leaderboard.js').replace('__API__',api)+'</script></body></html>')
+sub('<dialog id="settings"','<dialog id="lb" aria-labelledby="lb-t"><div class="top"><h2 id="lb-t">Leaderboard</h2><button id="lb-x" class="x" aria-label="Close leaderboard">Done</button></div><div id="lb-side" role="group" aria-label="Leaderboard" hidden><button id="lb-daily">Daily</button><button id="lb-league">Weekly league</button></div><div id="lb-in"></div></dialog><dialog id="settings"')
+sub('</body></html>','<script>'+r('leaderboard.js').replace('/*LEAGUE*/',r('league.js')).replace('__API__',api)+'</script></body></html>')
 sub('<div id="legal"><p>','<div id="legal"><p><a href="terms.html">Terms for purchases</a></p><p>')
 open(p,'w').write(s)
 # The two pages beside it: the terms, and the privacy page with what paying adds
