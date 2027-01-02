@@ -7,7 +7,7 @@ const set=async(uid,o)=>{const f=Object.fromEntries(Object.entries(o).map(([k,v]
 let n=0;const ok=(t,c,x='')=>{if(!c)n++;console.log(c?'ok  ':'FAIL',t,c?'':JSON.stringify(x))};
 (async()=>{const[A,B,C,D,E]=await Promise.all(['a','b','c','d','e'].map(user));let r;
  r=await fetch(API+'me',{method:'POST'});ok('no login refused',r.status==401);
- r=await A('board',{date});ok('board needs a subscription',r.s==402,r);r=await A('name',{name:'Ann'});ok('so does a name',r.s==402,r);
+ r=await A('board',{date});ok('board needs a subscription',r.s==402,r);r=await A('name',{name:'Ann '+X.slice(-4)});ok('a name doesn\'t, because of the free leagues',r.s==200,r);
  r=await A('event',{what:'done',date,sec:100,val});ok('done without start is unranked',r.why=='nostart',r);
  for(const u of[A,B,C,D,E])await u('event',{what:'start',date,sec:0});
  r=await A('event',{what:'done',date,sec:100,val:val.map(()=>1)});ok('wrong answer refused',r.error=='unsolved',r);
