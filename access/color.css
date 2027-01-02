@@ -1,0 +1,2 @@
+/* Color Dezoito: the colors are the puzzle, so nothing else is yellow, and its outline is its own. */
+html.contrast #ring{stroke:#000}html.contrast #board .cell.near:not(.on) path:not(.x){fill:#b4c1da!important}

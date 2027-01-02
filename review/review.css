@@ -1,7 +1,9 @@
 /* Game review */
 #rv-open i{display:none;font-style:normal}.home:not(.play) #rv-open i{display:inline}
 #rv-open{background:#ffffffe6;color:var(--ink)}#rv-open:hover{background:#fff}/* At home it shares one row with the other buttons, because that screen must not scroll. */
-.home:not(.play) #rv-open span{display:none}.home:not(.play) #side:has(#rv-open:not([hidden])) :is(#msg button,#games,#games button,#share,#rv-open){flex:1 1 auto;min-width:max-content;white-space:nowrap;padding-inline:6px;font-size:clamp(14px,4vw,16px)}.home:not(.play) #side:has(#rv-open:not([hidden])) #games{padding:0}.home:not(.play) #side #games:has(#restart[hidden]){display:none}.home:not(.play) #side:has(#rv-open:not([hidden])){column-gap:6px}
+.home:not(.play) #rv-open span{display:none}.home:not(.play) #side:has(#rv-open:not([hidden])) :is(#msg button,#games,#games button,#share,#rv-open){flex:1 1 auto;min-width:max-content;white-space:nowrap;padding-inline:6px;font-size:clamp(14px,4vw,16px)}.home:not(.play) #side:has(#rv-open:not([hidden])) #games{padding:0!important}.home:not(.play) #side #games:has(#restart[hidden]){display:none}.home:not(.play) #side:has(#rv-open:not([hidden])){column-gap:6px}
+/* The smallest iPhones, held sideways: three buttons in 240 pixels */
+@media(orientation:landscape) and (max-width:600px){.home:not(.play) #side:has(#rv-open:not([hidden])) :is(#msg button,#games button,#rv-open){padding-inline:3px;font-size:13px}.home:not(.play) #side:has(#rv-open:not([hidden])){column-gap:4px}}
 .play #side:has(#share:not([hidden])~#rv-open:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}.play #side:has(#share:not([hidden])~#rv-open:not([hidden]))>:not(#share,#rv-open){grid-column:1/-1}.play #side:has(#rv-open:not([hidden])) #tools{display:none}
 #st-rv{width:100%;margin-top:16px}
 #rv-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;margin-top:14px;border-radius:calc(var(--r,14px) + 4px);background:var(--well);box-shadow:inset 0 0 0 1px #ffffff40}#rv-tabs button{background:none;box-shadow:none}#rv-tabs [aria-pressed=true]{background:#ffffffe6;color:var(--ink)}

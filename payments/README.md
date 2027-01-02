@@ -14,6 +14,14 @@ Open since December 29, 2026. tools/collect.sh adds the page part when the site 
 
 functions/engine.js is a copy of the game's puzzle generator. If the generator changes, copy it here and deploy, or every daily result is refused. The site's address and the $4.99 and $1.99 prices are in functions/.env.dezoito; with a custom domain, put it first in SITES. The prices shown to players are in page/leaderboard.js. The subscription is $2.99 a month (PRICE in functions/index.js, MONTH in page/leaderboard.js and bonus/add.py, index.html, terms.html); who subscribed at $1.99, before December 31, 2026, keeps that price.
 
+## Weekly leagues
+Free for everyone who is signed in, showing points and never times (Zach, January 2, 2027; LEAGUES_FREE in functions/index.js). functions/league.js has the rules and page/league.js the screen, which add.py puts inside leaderboard.js. The switch in the leaderboard window stays hidden until the server that is online knows leagues.
+- Groups of up to 15, filled as players finish their first ranked daily of the week. 10 points for each ranked daily, plus 10 for the fastest in the group, 9 for the second and so on. From 3 players 1 moves up, from 6 it is 2 up and 2 down, from 10 it is 3 and 3.
+- While fewer than 30 players took part last week, all leagues share groups (SPLIT).
+- A week is Monday's daily to Sunday's and closes on Monday at noon UTC. Nothing runs on a timer: a player's old week is settled when they next play or look.
+- Kept in league/{uid}, leaguegroups and leagueweeks, which only the server reaches. Points are always worked out again from plays.
+- Tests: league.test.js, league.api.test.js (emulators), league.ui.test.js (finished site).
+
 ## The private test
 1. Daily, See where you rank, Start my free trial. The leaderboard and Freeplay open. Puzzle 3 stays locked.
 2. Profile icon, Manage subscription, cancel. The profile window shows when it ends.

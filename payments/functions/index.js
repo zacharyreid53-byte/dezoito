@@ -35,10 +35,14 @@ class Oops extends Error{constructor(code,status=400){super(code);this.status=st
 // Purchases made in the iPhone app
 const ios=apple({db,Oops,items:Object.keys(ITEMS),...(fake?{root:process.env.APPLE_TEST_ROOT}:{})});
 const logins=require('./logins.js')({db,getAuth,Oops}),realEmail=logins.realEmail;
+// Weekly leagues. LEAGUES_FREE: whether everyone who is signed in can join, or only subscribers.
+const LEAGUES_FREE=true,leagues=require('./league.js')({db,Oops}),canLeague=d=>LEAGUES_FREE||member(d);
 const subs=uid=>db.doc('subs/'+uid),play=(date,uid)=>db.doc(`plays/${date}_${uid}`);
 const key=n=>n.toLowerCase().replace(/[\s_.-]/g,'');
 
-async function event(uid,{what,date,sec,casual,val,wait}){
+// The result is already saved when the league hears of it, and the league reads it again at the next visit. So a failure there is only noted.
+async function event(uid,b){const r=await record(uid,b);if(b.what=='done'&&r.ranked)try{const d=await sub(uid);if(canLeague(d))await leagues.sync(uid,d?.name||null)}catch(e){console.error('league',e)}return r}
+async function record(uid,{what,date,sec,casual,val,wait}){
   if(!okDate(date,Date.now()))throw new Oops('date');sec=Math.max(0,Math.min(86400,+sec||0));
   const name=what=='done'?(await sub(uid))?.name||null:null,ref=play(date,uid);
   return db.runTransaction(async t=>{const now=Date.now(),p=(await t.get(ref)).data();
@@ -83,10 +87,10 @@ async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw ne
   return{date,total,rows,you,why:m?.why||null,mine:m?.done?m.sec:null,open:!!m&&!m.done}}
 
 async function rename(uid,{name}){const n=clean(name);if(!n)throw new Oops('name');const s=subs(uid),want=db.doc('names/'+key(n));
-  if(!member(await sub(uid)))throw new Oops('subscribe',402);
+  if(!canLeague(await sub(uid)))throw new Oops('subscribe',402);
   await db.runTransaction(async t=>{const[w,d]=await Promise.all([t.get(want),t.get(s)]);if(w.exists&&w.data().uid!=uid)throw new Oops('taken',409);
     const old=d.data()?.name;if(old&&key(old)!=key(n))t.delete(db.doc('names/'+key(old)));t.set(want,{uid});t.set(s,{name:n},{merge:true})});
-  await eachPlay(uid,(b,r)=>b.update(r,{name:n}));return{name:n}}
+  await eachPlay(uid,(b,r)=>b.update(r,{name:n}));await leagues.renamed(uid,n);return{name:n}}
 async function eachPlay(uid,f){const all=(await db.collection('plays').where('uid','==',uid).get()).docs;
   for(let i=0;i<all.length;i+=400){const b=db.batch();all.slice(i,i+400).forEach(d=>f(b,d.ref));await b.commit()}}
 
@@ -135,7 +139,7 @@ async function redeem(uid,{code}){if(!/^DZ[A-Z0-9]{12}$/.test(plain(code)))throw
     if(!c.uid)t.update(ref,{uid,used:FieldValue.serverTimestamp()});t.set(subs(uid),{gift:true,...(c.owner?{maker:true}:{})},{merge:true});return{ok:true}})}
 async function makecode(uid){if(!(await sub(uid))?.maker)throw new Oops('notowner',403);
   const c='DZ-'+[0,1,2].map(()=>Array.from({length:4},()=>ABC[randomInt(ABC.length)]).join('')).join('-');await codeDoc(c).create({by:uid,at:FieldValue.serverTimestamp()});return{code:c}}
-async function forget(uid){const d=(await sub(uid));await logins.forget(uid);await ios.forget(uid);
+async function forget(uid){const d=(await sub(uid));await logins.forget(uid);await ios.forget(uid);await leagues.forget(uid);
   if(d?.customer)await stripe().customers.del(d.customer).catch(e=>{if(e.code!='resource_missing')throw e}); // also ends the subscription at once
   if(d?.name)await db.doc('names/'+key(d.name)).delete();await eachPlay(uid,(b,r)=>b.delete(r));await subs(uid).delete();return{ok:true}}
 
@@ -149,7 +153,9 @@ async function hook(q,r){let e;try{e=stripe().webhooks.constructEvent(q.rawBody,
 
 // Before the iPhone app asks Apple for a payment: item, or nothing for the subscription.
 async function applestart(uid,{item}){const d=(await sub(uid))||{};if(item!=null&&!Object.hasOwn(ITEMS,item))throw new Oops('notforsale');return ios.start(uid,item==null?member(d):owned(d)[item])}
-const DO={recovery:logins.recovery,applestart,applebuy:ios.buy,event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
+async function league(uid){const d=await sub(uid);return canLeague(d)?leagues.view(uid,d?.name||null):{locked:true}}
+async function leaguejoin(uid){const d=await sub(uid);if(!canLeague(d))throw new Oops('subscribe',402);return leagues.join(uid,d?.name)}
+const DO={league,leaguejoin,leagueleave:leagues.leave,recovery:logins.recovery,applestart,applebuy:ios.buy,event,me,board,name:rename,subscribe,buy,manage,forget,redeem,makecode};
 // A login can also be deleted outside the game, in Firebase itself.
 exports.gone=require('firebase-functions/v1').runWith({secrets:[KEY],maxInstances:2}).auth.user().onDelete(u=>forget(u.uid));
 exports.api=onRequest({secrets:[KEY],maxInstances:5,region:'us-central1'},async(q,r)=>{try{
