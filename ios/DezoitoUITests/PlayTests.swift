@@ -133,10 +133,12 @@ final class PlayTests: XCTestCase {
         app.launchEnvironment["DZ_SITE"] = site
         app.launchEnvironment["DZ_REMIND"] = "15" // a reminder after 15 seconds too, because the real one comes tomorrow
         app.launch()
-        XCTAssertTrue(app.webViews.buttons["Settings"].waitForExistence(timeout: 90))
-        let row = app.webViews.switches["Daily puzzle reminder"].firstMatch
+        // By name alone: a button that opens a window is not a button to iOS
+        func named(_ start: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
+        XCTAssertTrue(named("Settings").waitForExistence(timeout: 90))
+        let row = named("Daily puzzle reminder")
         for _ in 0..<8 where !row.exists {
-            app.webViews.buttons["Settings"].tap()
+            named("Settings").tap()
             _ = row.waitForExistence(timeout: 12)
         }
         press(row, in: app)
@@ -144,7 +146,7 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(allow.waitForExistence(timeout: 30), "iOS didn't ask about notifications")
         shot("9-reminder-question")
         allow.tap()
-        XCTAssertTrue(app.webViews.staticTexts["Remind me at"].waitForExistence(timeout: 20))
+        XCTAssertTrue(named("Remind me at").waitForExistence(timeout: 20))
         sleep(1)
         shot("10-reminder-on")
         XCUIDevice.shared.press(.home)
@@ -152,7 +154,7 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: 60), "the reminder didn't come")
         shot("11-reminder")
         banner.tap()
-        XCTAssertTrue(app.webViews.buttons["Past daily puzzles"].waitForExistence(timeout: 60), "the reminder didn't open the daily")
+        XCTAssertTrue(named("Past daily puzzles").waitForExistence(timeout: 60), "the reminder didn't open the daily")
         sleep(2)
         shot("12-daily")
     }
