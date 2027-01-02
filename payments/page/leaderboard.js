@@ -102,7 +102,7 @@ function offer(){const w=wins.last,first=trial(),won=!!w&&w.date==day&&!w.casual
 const WHY={casual:'You used help or more than 3 undos, so this one isn’t competitive.',nostart:'You weren’t signed in, or had no internet, when you pressed Start, so this one isn’t ranked. Tomorrow’s will be.',toofast:'That time was too fast to rank.'};
 function table(){if(!data)return[note?null:el('p',{textContent:'Loading…'})];const d=data,y=d.you,today=d.date==day;
   const row=r=>el('tr',{className:r.me?'lb-me':''},el('td',{textContent:r.rank}),el('td',{},el('span',{textContent:r.name||(r.me?'You':'Unnamed player')}),r.me&&r.name?el('small',{textContent:' You'}):null),el('td',{textContent:clock(r.sec)}));
-  const lead=y?!today?`You finished number ${y.rank} of ${d.total}.`:(y.rank==1?(d.total>1?`You’re in first place out of ${d.total}. Hold on to it.`:'You’re the first to finish. Now see if anyone can catch you.'):`You’re number ${y.rank} of ${d.total}${y.rank<d.total?`, faster than ${Math.floor((d.total-y.rank)/(d.total-1)*100)}% of the others`:''}.`):d.why?(d.mine!=null&&d.why=='casual'?`You finished in ${clock(d.mine)}. `:'')+(WHY[d.why]||''):today?(wins[day]?.why?WHY[wins[day].why]||'':wins.last?.date==day?WHY.nostart:'Finish today’s puzzle to take your place.'):'You didn’t finish this one.';
+  const lead=y?!today?`You finished number ${y.rank} of ${d.total}.`:(y.rank==1?(d.total>1?`You’re in first place out of ${d.total}. Hold on to it.`:'You’re the first to finish. Now see if anyone can catch you.'):`You’re number ${y.rank} of ${d.total}${y.rank<d.total?`, faster than ${y.pct??Math.floor((d.total-y.rank)/(d.total-1)*100)}% of the others`:''}.`):d.why?(d.mine!=null&&d.why=='casual'?`You finished in ${clock(d.mine)}. `:'')+(WHY[d.why]||''):today?(wins[day]?.why?WHY[wins[day].why]||'':wins.last?.date==day?WHY.nostart:'Finish today’s puzzle to take your place.'):'You didn’t finish this one.';
   const go=n=>()=>{shown=move(d.date,n);data=null;look()};
   return[el('div',{className:'lb-top'},btn('‹',go(-1),'lb-a'),el('h3',{textContent:today?'Today':pretty(d.date)}),btn('›',go(1),'lb-a')),
     el('p',{className:'lb-lead',textContent:lead}),
@@ -116,7 +116,13 @@ function name(){if(mine.name&&!naming)return el('p',{className:'lb-who'},`You pl
 const open=()=>{if(!$('lb').open)$('lb').showModal()};
 window.DZBOARD=()=>{open();look()}; // for the leaderboard icon at the top
 function label(){const w=wins.last,y=!!data&&data.date==day&&data.you;if(mine?.active)return y?(y.rank==1?'You’re in first place':`You’re number ${y.rank} of ${data.total}`):'Today’s leaderboard';return w&&w.date==day&&!w.casual?`${clock(w.sec)}. See where you rank`:'See where you rank'}
-function draw(){shops();if(!slot)return;slot.replaceChildren(el('button',{id:'lb-open',textContent:label(),onclick:open}));$('lb-open').setAttribute('aria-haspopup','dialog');
+// The daily's result also says how the time compares, for everyone with an account. It goes after the first sentence of the game's own
+// message, which the game writes anew each time. An unranked time isn't compared.
+const COMPARE=p=>p==null?'Check back later to compare your time.':p>=100?'That’s the fastest time so far.':p<1?'Most players were faster.':`That’s faster than ${p}% of players.`;
+function compare(){$('lb-pct')?.remove();const c=user&&mine?.day==day&&mine.compare,w=wins.last,m=$('msg')?.querySelector('span');m?.normalize();const t=m?.firstChild;
+  if(!c||!w||w.date!=day||w.casual||window.DZ.get().S.cur!='d'||t?.nodeType!=3)return;
+  const at=t.data.indexOf('.')+1;if(at)t.splitText(at).before(el('b',{id:'lb-pct',textContent:' '+COMPARE(c.pct)}))}
+function draw(){shops();compare();if(!slot)return;slot.replaceChildren(el('button',{id:'lb-open',textContent:label(),onclick:open}));$('lb-open').setAttribute('aria-haspopup','dialog');
   const typed=$('lb-name')?.value;box.replaceChildren(...(mine?.active?table():signed()&&!mine&&!note?[el('p',{textContent:'Loading…'})]:note&&signed()&&!mine?[]:offer()).filter(Boolean),el('p',{id:'lb-m',textContent:note},...(note&&user&&!busy&&!data?[' ',btn('Try again',look)]:[])));
   box.querySelector('#lb-m').setAttribute('role','status');const i=$('lb-name');if(i&&typed!=null&&typed!=i.value)i.value=typed;
   const a=box.querySelectorAll('.lb-a');if(a.length){a[0].setAttribute('aria-label','Day before');a[1].setAttribute('aria-label','Day after');a[1].disabled=!data||data.date>=day}}

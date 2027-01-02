@@ -1,0 +1,28 @@
+// The daily comparison on the published page, with a stand-in for the account and the server.
+// bash tools/collect.sh, then serve dist/ on port 8123, then: node compare.ui.test.js [folder for pictures]
+const{chromium}=require('/opt/node-tools/node_modules/playwright'),U='http://127.0.0.1:8123/',OUT=process.argv[2];let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,v?'':JSON.stringify(x))};
+const SIZES=[[393,659],[375,553],[320,460],[430,739],[390,844],[734,331],[553,320],[768,954],[1024,700],[1200,820],[1440,620],[950,480]];
+(async()=>{const b=await chromium.launch();
+const page=async(w,h,answer,signed=true)=>{const c=await b.newContext({serviceWorkers:'block',viewport:{width:w,height:h},deviceScaleFactor:OUT?2:1}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>ok('no page error',0,e.message));p.done=false;p.answer=answer;
+ await p.addInitScript(s=>{if(s)localStorage['dezoito-account']='1'},signed);
+ await p.route('**/account.js',r=>r.fulfill({contentType:'text/javascript',body:"export const beforeDelete=[];export const onUser=f=>f({uid:'t'});export const token=async()=>'x';"}));
+ await p.route('**/api/**',r=>{const q=r.request(),w=q.url().split('/').pop(),d=q.postDataJSON();if(w=='event'&&d.what=='done')p.done=true;r.fulfill({json:w=='me'?{active:false,trial:true,finished:9,...p.done&&p.answer!==undefined?{compare:p.answer}:{}}:{ok:true,ranked:true}})});
+ await p.goto(U+'#daily');await p.waitForTimeout(400);return p};
+const C=(p,i)=>p.evaluate(i=>document.getElementById(i).click(),i),msg=p=>p.textContent('#msg span').catch(()=>''),line=p=>p.textContent('#lb-pct',{timeout:3000}).then(t=>t.trim(),()=>null);
+const solve=async(p,undos=0)=>{await C(p,'start');await p.waitForTimeout(100);await p.evaluate(()=>document.body.click());await p.evaluate(undos=>{const $=i=>document.getElementById(i),g=()=>window.DZ.get().S.slots.d,cells=document.querySelectorAll('.cell'),tap=i=>cells[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  const e=g().val.map((v,i)=>v?-1:i).filter(i=>i>=0);for(let n=0;n<undos;n++){tap(e[n]);$('d'+g().sol[e[n]]).click();$('undo').click();if($('fair').open)$('fair-go').click()}g().sol.forEach((v,i)=>{if(!g().val[i]){tap(i);$('d'+v).click()}})},undos);await p.waitForTimeout(500)};
+for(const[pct,want]of[[72,'That’s faster than 72% of players.'],[100,'That’s the fastest time so far.'],[0,'Most players were faster.'],[null,'Check back later to compare your time.']]){
+ const p=await page(390,844,{pct});await solve(p);ok('right after solving: '+want,await line(p)==want,await msg(p));const t=await msg(p);ok('reads well',/^Solved in [\d:]+\. \S.*\. The next daily puzzle comes at midnight\.$/.test(t),t);if(OUT&&pct==72)await p.screenshot({path:OUT+'/solved.png'});
+ await C(p,'full');await p.waitForTimeout(700);ok('and on the Daily tab',await line(p)==want&&await p.locator('#lb-pct').count()==1,await msg(p));if(OUT&&pct==72){await p.waitForTimeout(6000);await p.screenshot({path:OUT+'/daily.png'})}
+ await C(p,'b-trad');await p.waitForTimeout(500);ok('not on other puzzles',!await p.locator('#lb-pct').count());await C(p,'b-d');ok('back on Daily',await line(p)==want);
+ if(pct===null){p.answer={pct:40};await C(p,'b-trad');await p.reload();await p.waitForTimeout(800);await C(p,'b-d');ok('later, with enough players',await line(p)=='That’s faster than 40% of players.',await msg(p))}await p.context().close()}
+{const p=await page(390,844,undefined);await solve(p);ok('a server without it: nothing changes',!await line(p)&&/^Solved in [\d:]+\. The next/.test(await msg(p)),await msg(p));await p.context().close()}
+{const p=await page(390,844,null);await solve(p,4);ok('more than 3 undos: not compared',!await line(p),await msg(p));await p.context().close()}
+{const p=await page(390,844,{pct:72},false);await solve(p);ok('signed out: nothing',!await line(p));await p.context().close()}
+// The longest message, on every size: a streak as well, and the home screen still fits without scrolling
+for(const[w,h]of SIZES){const tiny=w<=560&&h<=480; // there the message was too long for the Daily tab before, so the comparison stays in the game
+ const p=await page(w,h,{pct:null});await p.evaluate(()=>{const S=window.DZ.get().S,[y,m,d]=S.slots.d.date.split('-').map(Number);S.daily=S.daily||{};for(let n=1;n<120;n++)S.daily[new Date(Date.UTC(y,m-1,d-n)).toISOString().slice(0,10)]=300});await solve(p);await line(p);
+ const play=await p.evaluate(()=>{const m=document.getElementById('msg'),s=m.querySelector('span');const a=m.scrollHeight-m.clientHeight,x=document.getElementById('lb-pct'),n=x.nextSibling;x.remove();const before=m.scrollHeight-m.clientHeight;s.insertBefore(x,n);return[a,before]});
+ await C(p,'full');await p.waitForTimeout(700);await line(p);const r=await p.evaluate(()=>{const e=document.documentElement,t=document.getElementById('tabs').getBoundingClientRect().top;return{scroll:[e.scrollHeight-innerHeight,e.scrollWidth-innerWidth],low:[...document.querySelectorAll('main>*,#side *')].filter(x=>{const q=x.getBoundingClientRect();return q.height&&!x.closest('#board')&&q.bottom>t+1}).map(x=>x.id||x.tagName),board:Math.round(document.getElementById('plate').getBoundingClientRect().width),line:!!document.getElementById('lb-pct').offsetWidth}});
+ ok(`${w}x${h} fits`,r.scroll[0]<=0&&r.scroll[1]<=0&&(tiny?!r.line:!r.low.length&&r.line),r);console.log('      board',r.board,'message in the game scrolls by',play[0]+', without the comparison by',play[1]);if(OUT)await p.screenshot({path:`${OUT}/c_${w}x${h}.png`});await p.context().close()}
+console.log(bad?bad+' PROBLEMS':'all ok');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});
