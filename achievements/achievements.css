@@ -1,0 +1,11 @@
+/* Achievements: the button in Your stats, the window, and the note that one is earned */
+#b-ach{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;margin-bottom:6px;text-align:left}#b-ach span{display:block}#b-ach b{display:block;font:700 18px/1.2 var(--hand)}#b-ach small{font:400 14px/1.3 "Nunito Sans",sans-serif}#b-ach .pics{flex:none;display:flex;gap:2px}#b-ach svg{width:44px;height:44px}
+:is(#ach,#b-ach,#ach-new) svg text{text-anchor:middle;dominant-baseline:central;font-family:var(--hand);font-weight:700;fill:#13213f}
+:is(#ach,#b-ach) svg.off{opacity:.5}
+#ach ul{list-style:none;margin:0;padding:0}#ach li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #ffffff33}#ach li:first-child{border-top:0}#ach li svg{width:64px;height:64px;display:block}
+#ach li :is(b,span,small){display:block}#ach li b{font:700 18px/1.25 var(--hand)}#ach li span{font-size:15px;line-height:1.35}#ach li small{font-size:14px;line-height:1.35;margin-top:3px;color:#ffffffd9}#ach .got small{color:var(--lemon)}
+#ach i{display:block;height:6px;margin-top:7px;border-radius:3px;background:#ffffff33;overflow:hidden}#ach u{display:block;height:100%;border-radius:3px;background:var(--lemon)}
+#ach-new{position:fixed;z-index:10;top:64px;left:50%;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%);animation:ach-in .5s cubic-bezier(.2,1.3,.4,1)}
+#ach-in{display:flex;align-items:center;gap:12px;padding:8px 18px 8px 10px;border-radius:20px;text-align:left;background:#fdfdf9;color:var(--ink);box-shadow:0 14px 34px #03132e8c}#ach-in:hover{background:#fff}#ach-in svg{flex:none;width:56px;height:56px}#ach-in small{display:block;font:700 14px/1.3 "Nunito Sans",sans-serif;color:#3d5588}#ach-in b{display:block;font:700 19px/1.2 var(--hand)}
+@keyframes ach-in{from{transform:translate(-50%,-150px)}}
+@media(max-width:360px){#ach h2{font-size:24px}}

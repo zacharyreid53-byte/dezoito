@@ -65,20 +65,25 @@ async function record(uid,{what,date,sec,casual,val,wait}){
 
 const count=async q=>(await q.count().get()).data().count;
 const field=date=>db.collection('plays').where('date','==',date);
+// How a ranked time compares with the day's other ranked times: the share of them that it beats, in percent. Equal times aren't beaten.
+const beats=async(date,score,total)=>total>1?Math.floor(await count(field(date).where('score','>',score))/(total-1)*100):null;
+const ENOUGH=5; // With fewer ranked times in a day, a percentage says little and would nearly give the others away
+// For everyone with an account: only the percentage. The rank, the names and the times belong to the subscription (board).
+async function compare(date,p,total){return p?.score==null?null:{pct:total<ENOUGH?null:await beats(date,p.score,total)}}
 async function me(uid,{date}){if(!okDate(date,Date.now()))throw new Oops('date');
-  const[s,n]=await Promise.all([sub(uid),count(field(date).where('score','>=',0))]),d=s||{};
+  const[s,n,p]=await Promise.all([sub(uid),count(field(date).where('score','>=',0)),play(date,uid).get()]),d=s||{},compared=await compare(date,p.data(),n);
   // paid: there is a real subscription, also for someone who has a code. A code's until only covers visits without a connection.
   // apple: the same for a subscription through Apple, which only Apple can change.
   const now=Date.now(),paid=active(d,now),viaApple=apple.view(d,now);
   // cents: what this player's own subscription costs a month
-  return{active:member(d),paid,cents:paid?d.cents||WAS:null,apple:viaApple,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,now+30*864e5):viaApple?Math.max(viaApple.until,paid?d.until:0):d.until||null,ends:!!d.ends,trial:!d.trialUsed&&!d.apple?.trial,...owned(d),finished:n}}
+  return{active:member(d),paid,cents:paid?d.cents||WAS:null,apple:viaApple,gift:!!d.gift,maker:!!d.maker,name:d.name||null,status:d.status||null,until:d.gift?Math.max(d.until||0,now+30*864e5):viaApple?Math.max(viaApple.until,paid?d.until:0):d.until||null,ends:!!d.ends,trial:!d.trialUsed&&!d.apple?.trial,...owned(d),finished:n,compare:compared}}
 
 async function board(uid,{date}){if(!/^\d{4}-\d\d-\d\d$/.test(date||''))throw new Oops('date');
   const s=(await sub(uid));if(!member(s))throw new Oops('subscribe',402);
   const q=field(date),[top,mine,total]=await Promise.all([q.orderBy('score').limit(50).get(),play(date,uid).get(),count(q.where('score','>=',0))]);
   const row=p=>({name:p.name||null,sec:p.sec,score:p.score,me:p.uid==uid}),rows=top.docs.map(d=>row(d.data()));
   rows.forEach((r,i)=>r.rank=i&&rows[i-1].score==r.score?rows[i-1].rank:i+1);
-  const m=mine.data();let you=null;if(m?.score!=null)you={...row(m),rank:1+await count(q.where('score','<',m.score))};
+  const m=mine.data();let you=null;if(m?.score!=null){const[ahead,pct]=await Promise.all([count(q.where('score','<',m.score)),beats(date,m.score,total)]);you={...row(m),rank:1+ahead,pct}}
   return{date,total,rows,you,why:m?.why||null,mine:m?.done?m.sec:null,open:!!m&&!m.done}}
 
 async function rename(uid,{name}){const n=clean(name);if(!n)throw new Oops('name');const s=subs(uid),want=db.doc('names/'+key(n));
